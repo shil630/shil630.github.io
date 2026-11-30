@@ -15,7 +15,7 @@ url: "https://shiliang.me"
 social:
   github: "shil630"
   instagram: "shiliangbj12"
-  twitter: "shiliangbj12"
+  twitter: "shiliang_ev"
   linkedin: "https://www.linkedin.com/in/liang-shi-105172128/"
 
 # --- Analytics & 邮件订阅 (填好 ID 后自动生效，留空则不渲染) ---
@@ -28,7 +28,7 @@ buttondown_username: "shiliangbj12"
 
 # --- SEO / 社交分享卡片 ---
 twitter:
-  username: "shiliangbj12"
+  username: "shiliang_ev"
   card: "summary_large_image"
 logo: "/assets/images/avatar-blog-512.png"
 # 站点级默认分享图，可换成自己设计的 og 卡片 (建议 1200x630)
