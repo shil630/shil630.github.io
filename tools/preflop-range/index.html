@@ -1049,30 +1049,12 @@ tool_id: preflop-range
       font-size: 13px;
     }
 
-    .tool-subscribe-card .subscribe-form {
-      display: flex;
-      gap: 10px;
-      max-width: 420px;
-      margin: 0 auto;
-    }
 
-    .tool-subscribe-card input[type="email"] {
-      flex: 1;
-      min-width: 0;
-      padding: 10px 14px;
-      background: var(--input-bg);
-      border: 1px solid var(--sand);
-      border-radius: var(--radius-control);
-      font-size: 14px;
-      color: var(--ink);
-    }
 
-    .tool-subscribe-card input[type="email"]:focus {
-      border-color: var(--accent);
-      outline: none;
-    }
 
-    .tool-subscribe-card button[type="submit"] {
+    .newsletter-cta {
+      display: inline-block;
+      text-decoration: none;
       padding: 10px 20px;
       cursor: pointer;
       color: #fff;
@@ -1085,7 +1067,7 @@ tool_id: preflop-range
       transition: background 160ms ease;
     }
 
-    .tool-subscribe-card button[type="submit"]:hover {
+    .newsletter-cta:hover {
       background: var(--accent-hover);
     }
 
@@ -1290,11 +1272,8 @@ tool_id: preflop-range
         padding: 24px 16px;
       }
 
-      .tool-subscribe-card .subscribe-form {
-        flex-direction: column;
-      }
 
-      .tool-subscribe-card button[type="submit"] {
+      .newsletter-cta {
         width: 100%;
       }
 
@@ -1492,15 +1471,9 @@ tool_id: preflop-range
       <span class="tool-subscribe-kicker">NEWSLETTER</span>
       <h3 class="tool-subscribe-title">订阅正EV实验</h3>
       <p class="tool-subscribe-desc">不定期更新关于设计、投资、德州与决策的文章。无喊单，无噪音。</p>
-      <form class="subscribe-form"
-            data-track-cta
-            data-cta-type="newsletter"
-            data-placement="tool_footer"
-            action="https://buttondown.com/api/emails/embed-subscribe/shiliangbj12"
-            method="post" target="_blank">
-        <input type="email" name="email" placeholder="you@example.com" required aria-label="Email address">
-        <button type="submit">加入实验</button>
-      </form>
+      <a class="newsletter-cta" href="{{ site.newsletter_url | escape }}" target="_blank" rel="noopener"
+         data-track-cta data-cta-type="newsletter" data-placement="tool_footer"
+         data-en="Subscribe on Substack" data-zh="在 Substack 订阅">在 Substack 订阅</a>
     </section>
 
     <footer>

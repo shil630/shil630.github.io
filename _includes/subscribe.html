@@ -1,4 +1,4 @@
-{% if site.buttondown_username != "" and site.buttondown_username %}
+{% if site.newsletter_url %}
 <section class="subscribe wrap" id="subscribe">
   <div class="subscribe-box">
     <div class="subscribe-copy">
@@ -6,16 +6,9 @@
       <h3 class="subscribe-title" data-en="Subscribe to the Positive EV Lab" data-zh="订阅正EV实验">订阅正EV实验</h3>
       <p class="subscribe-desc" data-en="Occasional essays on design, investing, poker, and decision-making. No signals. No noise." data-zh="不定期更新关于设计、投资、德州与决策的文章。无喊单，无噪音。">不定期更新关于设计、投资、德州与决策的文章。无喊单，无噪音。</p>
     </div>
-    <form class="subscribe-form"
-          data-track-cta
-          data-cta-type="newsletter"
-          data-placement="{% if page.layout == 'post' %}article_footer{% elsif page.url == '/' %}home_footer{% else %}page_footer{% endif %}"
-          action="https://buttondown.com/api/emails/embed-subscribe/{{ site.buttondown_username }}"
-          method="post" target="_blank">
-      <input type="email" name="email" placeholder="you@example.com" required
-             aria-label="Email address">
-      <button type="submit" data-en="Subscribe" data-zh="加入实验">加入实验</button>
-    </form>
+    <a class="newsletter-cta" href="{{ site.newsletter_url | escape }}" target="_blank" rel="noopener"
+       data-track-cta data-cta-type="newsletter" data-placement="{% if page.layout == 'post' %}article_footer{% elsif page.url == '/' %}home_footer{% else %}page_footer{% endif %}"
+       data-en="Subscribe on Substack" data-zh="在 Substack 订阅">在 Substack 订阅</a>
   </div>
 </section>
 {% endif %}

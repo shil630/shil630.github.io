@@ -188,7 +188,8 @@ tool_ids.each do |tool_id|
     next if uri.host && uri.host != "shiliang.me"
     assert!(File.file?(File.join(build_dir, uri.path.sub(%r{\A/}, ""))), "#{tool_id} 资源不存在：#{url}")
   end
-  assert!(doc.css('form.subscribe-form').size >= 1, "#{tool_id} 缺少订阅表单")
+  expected_links = tool_id == "wechat-formatter" ? 2 : 1
+  assert!(doc.css('a[data-track-cta][data-cta-type="newsletter"][href="https://shiliangev.substack.com/subscribe"]').size == expected_links, "#{tool_id} 缺少 Substack 订阅入口")
   assert!(doc.css('a[data-cta-type="tool_related_article"]').size >= 1, "#{tool_id} 缺少深度文章推荐")
   if tool_id == "investment-checklist"
     assert!(doc.css('#copyMdBtn').size == 1, "investment-checklist 缺少复制 Markdown 按钮")

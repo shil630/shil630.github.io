@@ -826,23 +826,9 @@ tool_id: investment-checklist
       font-size: 21px;
     }
     .tool-subscribe-desc { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
-    .tool-subscribe-card .subscribe-form {
-      display: flex;
-      gap: 10px;
-      max-width: 420px;
-      margin: 0 auto;
-    }
-    .tool-subscribe-card input[type="email"] {
-      flex: 1;
-      min-width: 0;
-      padding: 10px 14px;
-      border: 1px solid var(--sand);
-      border-radius: 6px;
-      background: var(--input-bg);
-      font-size: 14px;
-      color: var(--ink);
-    }
-    .tool-subscribe-card button[type="submit"] {
+    .newsletter-cta {
+      display: inline-block;
+      text-decoration: none;
       padding: 10px 18px;
       border: 1px solid var(--red);
       border-radius: 6px;
@@ -853,7 +839,7 @@ tool_id: investment-checklist
       cursor: pointer;
       white-space: nowrap;
     }
-    .tool-subscribe-card button[type="submit"]:hover { opacity: 0.9; }
+    .newsletter-cta:hover { opacity: 0.9; }
     .bottom-note {
       margin-top: 28px;
       color: var(--muted);
@@ -891,8 +877,7 @@ tool_id: investment-checklist
       .deep-notes summary { padding: 14px 15px; flex-direction: column; align-items: flex-start; gap: 2px; }
       .deep-body { padding: 4px 15px 18px; }
       .tool-subscribe-card { padding: 22px 16px; }
-      .tool-subscribe-card .subscribe-form { flex-direction: column; }
-      .tool-subscribe-card button[type="submit"] { width: 100%; }
+      .newsletter-cta { width: 100%; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -1275,15 +1260,9 @@ tool_id: investment-checklist
       <span class="tool-subscribe-kicker">NEWSLETTER</span>
       <h3 class="tool-subscribe-title">订阅正EV实验</h3>
       <p class="tool-subscribe-desc">不定期更新关于设计、投资、德州与决策的文章。无喊单，无噪音。</p>
-      <form class="subscribe-form"
-            data-track-cta
-            data-cta-type="newsletter"
-            data-placement="tool_footer"
-            action="https://buttondown.com/api/emails/embed-subscribe/shiliangbj12"
-            method="post" target="_blank">
-        <input type="email" name="email" placeholder="you@example.com" required aria-label="Email address">
-        <button type="submit">加入实验</button>
-      </form>
+      <a class="newsletter-cta" href="{{ site.newsletter_url | escape }}" target="_blank" rel="noopener"
+         data-track-cta data-cta-type="newsletter" data-placement="tool_footer"
+         data-en="Subscribe on Substack" data-zh="在 Substack 订阅">在 Substack 订阅</a>
     </section>
 
     <p class="bottom-note">本文工具仅为个人学习记录与决策练习，不构成任何投资建议。工具不会判断标的好坏，也不会输出目标价、建议仓位或买卖信号。投资有风险，决策需独立，盈亏请自负。</p>

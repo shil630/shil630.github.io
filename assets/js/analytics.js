@@ -88,16 +88,6 @@
     });
   });
 
-  document.querySelectorAll(".subscribe-form").forEach(function (form) {
-    form.addEventListener("submit", function () {
-      track("newsletter_signup", {
-        method: "buttondown",
-        content_slug: contentSlug(form),
-        placement: form.getAttribute("data-placement") || "unknown",
-        page_location: window.location.pathname
-      });
-    });
-  });
 
   window.siteAnalytics = {
     track: track,
