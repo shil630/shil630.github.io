@@ -259,19 +259,9 @@ tool_id: wechat-formatter
       color: var(--muted);
       line-height: 1.4;
     }
-    .sidebar-subscribe { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
-    .sidebar-subscribe input[type="email"] {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--sand);
-      border-radius: 4px;
-      background: var(--surface);
-      font-size: 12px;
-      color: var(--ink);
-      box-sizing: border-box;
-    }
-    .sidebar-subscribe input[type="email"]:focus { border-color: var(--red); outline: none; }
-    .sidebar-subscribe button[type="submit"] {
+    .newsletter-cta {
+      display: inline-block;
+      text-decoration: none;
       width: 100%;
       padding: 8px 12px;
       border: 1px solid var(--red);
@@ -283,7 +273,7 @@ tool_id: wechat-formatter
       cursor: pointer;
       transition: background .15s;
     }
-    .sidebar-subscribe button[type="submit"]:hover { background: var(--red-hover); }
+    .newsletter-cta:hover { background: var(--red-hover); }
 
     /* Workspace */
     .workspace {
@@ -1009,15 +999,9 @@ tool_id: wechat-formatter
       </div>
       <hr>
       <p class="label">订阅正EV实验</p>
-      <form class="subscribe-form sidebar-subscribe"
-            data-track-cta
-            data-cta-type="newsletter"
-            data-placement="tool_sidebar"
-            action="https://buttondown.com/api/emails/embed-subscribe/shiliangbj12"
-            method="post" target="_blank">
-        <input type="email" name="email" placeholder="you@example.com" required aria-label="Email address">
-        <button type="submit">加入实验</button>
-      </form>
+      <a class="newsletter-cta" href="{{ site.newsletter_url | escape }}" target="_blank" rel="noopener"
+         data-track-cta data-cta-type="newsletter" data-placement="tool_sidebar"
+         data-en="Subscribe on Substack" data-zh="在 Substack 订阅">在 Substack 订阅</a>
     </aside>
 
     <!-- Workspace (Editor) -->
@@ -1185,15 +1169,9 @@ tool_id: wechat-formatter
           </div>
           <hr style="border:0;border-top:1px solid var(--line);margin:16px 0;">
           <p class="label">订阅正EV实验</p>
-          <form class="subscribe-form sidebar-subscribe"
-                data-track-cta
-                data-cta-type="newsletter"
-                data-placement="tool_sidebar"
-                action="https://buttondown.com/api/emails/embed-subscribe/shiliangbj12"
-                method="post" target="_blank">
-            <input type="email" name="email" placeholder="you@example.com" required aria-label="Email address">
-            <button type="submit">加入实验</button>
-          </form>
+          <a class="newsletter-cta" href="{{ site.newsletter_url | escape }}" target="_blank" rel="noopener"
+             data-track-cta data-cta-type="newsletter" data-placement="tool_sidebar"
+             data-en="Subscribe on Substack" data-zh="在 Substack 订阅">在 Substack 订阅</a>
         </div>
       </div>
     </section>
