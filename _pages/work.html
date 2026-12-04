@@ -78,9 +78,20 @@ image: "/assets/images/work/unifi-site-manager.png"
     <div class="work-contact-copy">
       <strong data-en="Want to see full case studies?" data-zh="想了解完整案例细节？">想了解完整案例细节？</strong>
       <span data-en="Detailed design process and metrics can be shared in a conversation." data-zh="具体推导过程与业务指标可在交流中进一步展开。">具体推导过程与业务指标可在交流中进一步展开。</span>
+      <span class="work-contact-email" id="work-contact-email">{{ site.email }}</span>
     </div>
-    <a class="work-contact-btn" href="mailto:{{ site.email }}">
-      <span data-en="Get in touch →" data-zh="发邮件交流 →">发邮件交流 →</span>
-    </a>
+    <div class="work-contact-actions">
+      <a class="work-contact-btn" href="mailto:{{ site.email }}" data-track-cta data-cta-type="contact_email" data-placement="work_contact">
+        <span data-en="Get in touch →" data-zh="发邮件交流 →">发邮件交流 →</span>
+      </a>
+      <span class="copy-action">
+        <button type="button" class="copy-email-btn copy-email-btn--pill" command="--copy" commandfor="work-contact-email" data-track-cta data-cta-type="copy_email" data-placement="work_contact">
+          <svg class="copy-icon copy-icon-default" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="copy-icon copy-icon-done" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="copy-btn-text" data-en="Copy email" data-zh="复制邮箱">复制邮箱</span>
+        </button>
+        <span class="copy-status" role="status"></span>
+      </span>
+    </div>
   </div>
 </section>
