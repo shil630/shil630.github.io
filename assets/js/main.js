@@ -91,25 +91,31 @@
     }
   });
 
-  /* ---------- Hero Option 1: Interactive Magnetic Vector Field ---------- */
+  /* ---------- Hero: Antigravity Hollow Radial Particle Ring ---------- */
   var vectorCanvas = document.getElementById("hero-vector-field");
   var heroSection = document.getElementById("hero");
   if (vectorCanvas && heroSection && vectorCanvas.getContext) {
     var ctx = vectorCanvas.getContext("2d");
     var reducedMotionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
     var prefersReduced = reducedMotionQuery ? reducedMotionQuery.matches : false;
-    var cells = [];
+    var particles = [];
     var width = 0;
     var height = 0;
     var dpr = 1;
-    var radius = 260;
-    var TARGET_ANGLE = -Math.PI / 4;
+    var innerEye = 180;
+    var outerBand = 380;
     var restX = 0;
     var restY = 0;
-    var lensX = 0;
-    var lensY = 0;
+    var focusX = 0;
+    var focusY = 0;
+    var focusVx = 0;
+    var focusVy = 0;
+    var flowVx = 0;
+    var flowVy = 0;
     var targetX = 0;
     var targetY = 0;
+    var pulseActive = false;
+    var pulseStart = 0;
     var rafId = null;
     var isHeroVisible = true;
     var isCompact = false;
@@ -117,8 +123,10 @@
     var isTouchAmbient = !!(hoverNoneQuery && hoverNoneQuery.matches);
     var ambientPauseUntil = 0;
     var darkActive = false;
-    var fgRgb = [30, 29, 27];
-    var accentRgb = [182, 75, 59];
+    var neutralRgb = [230, 232, 235];
+    var accentRgb = [229, 113, 95];
+    var warmRgb = [224, 164, 88];
+    var coolRgb = [122, 162, 200];
 
     function parseCssColor(str, fallback) {
       var s = (str || "").trim();
@@ -142,15 +150,22 @@
 
     function syncVectorColors() {
       darkActive = isDarkSchemeActive();
-      var cs = getComputedStyle(document.documentElement);
-      fgRgb = parseCssColor(
-        cs.getPropertyValue(darkActive ? "--fg-dark" : "--fg-light"),
-        darkActive ? [230, 232, 235] : [30, 29, 27]
-      );
-      accentRgb = parseCssColor(
-        cs.getPropertyValue(darkActive ? "--accent-dark" : "--accent-light"),
-        darkActive ? [229, 113, 95] : [182, 75, 59]
-      );
+      var cs = typeof getComputedStyle === "function" ? getComputedStyle(document.documentElement) : null;
+      var fgRaw = cs ? cs.getPropertyValue(darkActive ? "--fg-dark" : "--fg-light") : "";
+      var accentRaw = cs ? cs.getPropertyValue(darkActive ? "--accent-dark" : "--accent-light") : "";
+      var fgRgb = parseCssColor(fgRaw, darkActive ? [230, 232, 235] : [30, 29, 27]);
+
+      if (darkActive) {
+        neutralRgb = fgRgb;
+        accentRgb = parseCssColor(accentRaw, [229, 113, 95]);
+        warmRgb = [224, 164, 88];
+        coolRgb = [122, 162, 200];
+      } else {
+        neutralRgb = [62, 59, 55];
+        accentRgb = parseCssColor(accentRaw, [182, 75, 59]);
+        warmRgb = [184, 124, 46];
+        coolRgb = [70, 103, 137];
+      }
     }
 
     function shortestAngleDiff(from, to) {
@@ -160,7 +175,15 @@
       return diff;
     }
 
-    function buildVectorGrid() {
+    function createRng(initialSeed) {
+      var seed = initialSeed >>> 0;
+      return function () {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+    }
+
+    function buildParticleRing() {
       var rect = heroSection.getBoundingClientRect();
       width = rect.width;
       height = rect.height;
@@ -171,50 +194,81 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       isCompact = width < 640;
-      var step = isCompact ? 28 : 38;
-      var cols = Math.max(4, Math.floor((width - 24) / step) + 1);
-      var rows = Math.max(4, Math.floor((height - 24) / step) + 1);
-      var offsetX = (width - (cols - 1) * step) / 2;
-      var offsetY = (height - (rows - 1) * step) / 2;
-      radius = isCompact
-        ? Math.min(Math.max(width * 0.44, 155), 210)
-        : Math.min(Math.max(width * 0.27, 175), 310);
+      var count = isCompact ? 165 : 340;
+      var minDim = Math.min(width, height);
+      restX = width * 0.5;
+      restY = height * 0.48;
+      focusX = targetX = restX;
+      focusY = targetY = restY;
+      focusVx = 0;
+      focusVy = 0;
+      flowVx = 0;
+      flowVy = 0;
+      pulseActive = false;
+      pulseStart = 0;
 
-      restX = isCompact ? width * 0.62 : width * 0.72;
-      restY = isCompact ? height * 0.34 : height * 0.42;
-      lensX = targetX = restX;
-      lensY = targetY = restY;
+      innerEye = isCompact
+        ? Math.max(width * 0.26, 98)
+        : Math.min(Math.max(minDim * 0.25, 165), 225);
+      outerBand = isCompact
+        ? Math.max(width * 0.62, 220)
+        : Math.min(Math.max(minDim * 0.44, 300), 420);
+      var maxSpan = Math.max(outerBand * 1.26 - innerEye, 72);
 
-      cells = [];
-      for (var r = 0; r < rows; r++) {
-        for (var c = 0; c < cols; c++) {
-          var x = offsetX + c * step;
-          var y = offsetY + r * step;
-          var baseAngle = Math.sin(c * 1.73 + r * 0.91) * 1.25 + Math.cos(c * 0.61 - r * 1.37) * 1.1;
-          var dist = Math.hypot(x - restX, y - restY);
-          var t = dist < radius ? 0.5 * (1 + Math.cos(Math.PI * dist / radius)) : 0;
-          var influence = t * t;
-          var edgeV = Math.min(y / 56, (height - y) / 56, 1);
-          var edgeH = Math.min(x / 36, (width - x) / 36, 1);
-          var dxText = (x - width * 0.5) / (isCompact ? 150 : 280);
-          var dyText = (y - height * 0.5) / 64;
-          var textMask = 1 - 0.68 * Math.exp(-(dxText * dxText + dyText * dyText));
-          var cueMask = 1;
-          if (!isCompact) {
-            var dxCue = (x - width * 0.5) / 44;
-            var dyCue = (y - (height - 46)) / 34;
-            cueMask = 1 - 0.85 * Math.exp(-(dxCue * dxCue + dyCue * dyCue));
-          }
-          var edgeFade = Math.max(0.15, Math.min(edgeV, edgeH)) * textMask * cueMask;
-          cells.push({
-            x: x,
-            y: y,
-            baseAngle: baseAngle,
-            angle: baseAngle + shortestAngleDiff(baseAngle, TARGET_ANGLE) * influence,
-            glow: influence,
-            edgeFade: edgeFade
-          });
+      var rand = createRng(isCompact ? 0x51a7c3 : 0x9e3779b9);
+      particles = [];
+      for (var i = 0; i < count; i++) {
+        var slot = (Math.PI * 2) / count;
+        var baseAngle = i * slot + (rand() - 0.5) * slot * 0.85;
+        var layerRoll = rand();
+        var normBand;
+        if (layerRoll < 0.65) {
+          normBand = 0.14 + rand() * 0.48;
+        } else if (layerRoll < 0.85) {
+          normBand = rand() * 0.16;
+        } else {
+          normBand = 0.60 + rand() * 0.40;
         }
+        var baseRadius = innerEye + normBand * maxSpan;
+        var phase = rand() * Math.PI * 2;
+        var slopeAlign = Math.cos(baseAngle + Math.PI / 4);
+        var warmBias = 0.5 + slopeAlign * 0.28 + (rand() - 0.5) * 0.7;
+        var tone = "neutral";
+        if (warmBias > 0.60) {
+          tone = "accent";
+        } else if (warmBias > 0.50) {
+          tone = "warm";
+        } else if (warmBias < 0.16) {
+          tone = "cool";
+        }
+
+        var initAng = baseAngle + Math.sin(1800 * 0.00038 + phase) * 0.09;
+        var initDeform = Math.max(
+          0.68,
+          1 +
+            Math.sin(initAng * 2 - 1800 * 0.00052) * 0.13 +
+            Math.sin(initAng * 3 + 1800 * 0.00078 + 1.1) * 0.095 +
+            Math.cos(initAng * 4 - 1800 * 0.00041 + 2.4) * 0.045
+        );
+        var initRadius = baseRadius * initDeform;
+
+        particles.push({
+          baseAngle: baseAngle,
+          baseRadius: baseRadius,
+          normBand: normBand,
+          follow: 0.025 + rand() * 0.070,
+          phase: phase,
+          breathSpeed: 0.0007 + rand() * 0.0006,
+          breathAmp: 6 + rand() * (isCompact ? 10 : 18),
+          angDrift: (rand() - 0.5) * 0.00018,
+          lenScale: 0.7 + rand() * 0.65,
+          weight: 1.15 + rand() * 0.85,
+          tone: tone,
+          x: restX + Math.cos(initAng) * initRadius,
+          y: restY + Math.sin(initAng) * initRadius,
+          vx: 0,
+          vy: 0
+        });
       }
     }
 
@@ -226,77 +280,162 @@
     function renderVectorFrame(instant, now) {
       if (!width || !height) return;
       var snap = instant || prefersReduced;
-      var maxDelta = 0;
       var clock = getClockNow(now);
+      var animClock = snap ? 1800 : clock;
 
       if (!snap && isTouchAmbient && isHeroVisible && !document.hidden && clock >= ambientPauseUntil) {
-        targetX = restX + Math.sin(clock * 0.00045) * width * 0.14;
-        targetY = restY + Math.cos(clock * 0.00032) * height * 0.10;
+        targetX = restX + Math.sin(clock * 0.00042) * width * 0.14;
+        targetY = restY + Math.cos(clock * 0.00031) * height * 0.11;
       }
 
       if (snap) {
-        lensX = targetX;
-        lensY = targetY;
+        focusX = targetX;
+        focusY = targetY;
+        focusVx = 0;
+        focusVy = 0;
+        flowVx = 0;
+        flowVy = 0;
       } else {
-        var dxLens = targetX - lensX;
-        var dyLens = targetY - lensY;
-        lensX += dxLens * 0.12;
-        lensY += dyLens * 0.12;
-        maxDelta = Math.max(maxDelta, Math.abs(dxLens) * 0.01, Math.abs(dyLens) * 0.01);
+        focusVx = focusVx * 0.78 + (targetX - focusX) * 0.045;
+        focusVy = focusVy * 0.78 + (targetY - focusY) * 0.045;
+        focusX += focusVx;
+        focusY += focusVy;
+        flowVx += (focusVx - flowVx) * 0.18;
+        flowVy += (focusVy - flowVy) * 0.18;
+      }
+
+      var moveSpeed = Math.min(Math.hypot(flowVx, flowVy), 28);
+      var moveAngle = Math.atan2(flowVy, flowVx);
+      var stretchAmt = snap ? 0 : Math.min(moveSpeed / 14, 1);
+
+      var pullDx = (focusX - restX) / Math.max(width * 0.5, 1);
+      var pullDy = (focusY - restY) / Math.max(height * 0.5, 1);
+      var pullMag = Math.min(Math.hypot(pullDx, pullDy), 1);
+      var pullAngle = Math.atan2(pullDy, pullDx);
+
+      var pulseRadius = 0;
+      var pulseStrength = 0;
+      if (pulseActive && !snap) {
+        var pulseElapsed = clock - pulseStart;
+        if (pulseElapsed >= 950 || pulseElapsed < 0) {
+          if (pulseElapsed >= 950) pulseActive = false;
+        } else {
+          pulseRadius = innerEye * 0.7 + pulseElapsed * 0.52;
+          pulseStrength = Math.sin((1 - pulseElapsed / 950) * Math.PI * 0.5);
+        }
       }
 
       ctx.clearRect(0, 0, width, height);
 
-      // Soft ambient spotlight halo matching the magnetic focus zone
-      var haloRadius = radius * 1.08;
-      var grad = ctx.createRadialGradient(lensX, lensY, 0, lensX, lensY, haloRadius);
-      var haloAlpha = isCompact ? (darkActive ? 0.18 : 0.11) : (darkActive ? 0.14 : 0.085);
-      grad.addColorStop(0, "rgba(" + accentRgb[0] + "," + accentRgb[1] + "," + accentRgb[2] + "," + haloAlpha + ")");
-      grad.addColorStop(0.55, "rgba(" + accentRgb[0] + "," + accentRgb[1] + "," + accentRgb[2] + "," + (haloAlpha * 0.35) + ")");
+      var haloRadius = outerBand * 0.92;
+      var haloAlpha = darkActive ? 0.045 : 0.025;
+      var grad = ctx.createRadialGradient(focusX, focusY, innerEye * 0.4, focusX, focusY, haloRadius);
+      grad.addColorStop(0, "rgba(" + accentRgb[0] + "," + accentRgb[1] + "," + accentRgb[2] + ",0)");
+      grad.addColorStop(0.55, "rgba(" + accentRgb[0] + "," + accentRgb[1] + "," + accentRgb[2] + "," + haloAlpha + ")");
       grad.addColorStop(1, "rgba(" + accentRgb[0] + "," + accentRgb[1] + "," + accentRgb[2] + ",0)");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, width, height);
 
       ctx.lineCap = "round";
-      var baseAlpha = isCompact ? 0.18 : (darkActive ? 0.14 : 0.15);
-      var peakAlpha = darkActive ? 0.74 : 0.64;
 
-      for (var i = 0; i < cells.length; i++) {
-        var cell = cells[i];
-        var dist = Math.hypot(cell.x - lensX, cell.y - lensY);
-        var t = dist < radius ? 0.5 * (1 + Math.cos(Math.PI * dist / radius)) : 0;
-        var influence = t * t;
-        var desiredAngle = cell.baseAngle + shortestAngleDiff(cell.baseAngle, TARGET_ANGLE) * influence;
+      for (var i = 0; i < particles.length; i++) {
+        var p = particles[i];
+        var ang = p.baseAngle + Math.sin(animClock * 0.00038 + p.phase) * 0.09 + (snap ? 0 : clock * p.angDrift);
+        var mode2 = Math.sin(ang * 2 - animClock * 0.00052) * 0.13;
+        var mode3 = Math.sin(ang * 3 + animClock * 0.00078 + 1.1) * 0.095;
+        var mode4 = Math.cos(ang * 4 - animClock * 0.00041 + 2.4) * 0.045;
 
-        if (snap) {
-          cell.angle = desiredAngle;
-          cell.glow = influence;
-        } else {
-          var da = shortestAngleDiff(cell.angle, desiredAngle);
-          var dg = influence - cell.glow;
-          cell.angle += da * 0.12;
-          cell.glow += dg * 0.12;
-          maxDelta = Math.max(maxDelta, Math.abs(da), Math.abs(dg));
+        var alignMove = Math.cos(ang - moveAngle);
+        var axisStretch = Math.cos(2 * (ang - moveAngle));
+        var squashStretch = axisStretch * stretchAmt * 0.24 - alignMove * stretchAmt * 0.14 * p.normBand;
+
+        var pullAlign = Math.cos(ang - pullAngle);
+        var pullSkew = pullAlign * pullMag * (0.11 + 0.07 * p.normBand);
+
+        var pulsePush = 0;
+        if (pulseActive && !snap && pulseStrength > 0) {
+          var distToWave = p.baseRadius - pulseRadius;
+          var waveBand = Math.exp(-(distToWave * distToWave) / (2 * 64 * 64));
+          pulsePush = waveBand * pulseStrength * (isCompact ? 20 : 32);
         }
 
-        var halfLen = (9.5 + cell.glow * 4) * 0.5;
-        var cosA = Math.cos(cell.angle);
-        var sinA = Math.sin(cell.angle);
-        var rCol = Math.round(fgRgb[0] + (accentRgb[0] - fgRgb[0]) * cell.glow);
-        var gCol = Math.round(fgRgb[1] + (accentRgb[1] - fgRgb[1]) * cell.glow);
-        var bCol = Math.round(fgRgb[2] + (accentRgb[2] - fgRgb[2]) * cell.glow);
-        var alpha = (baseAlpha + (peakAlpha - baseAlpha) * cell.glow) * cell.edgeFade;
+        var breath = snap ? 0 : Math.sin(clock * p.breathSpeed + p.phase) * p.breathAmp;
+        var deformFactor = Math.max(0.68, 1 + mode2 + mode3 + mode4 + squashStretch + pullSkew);
+        var r = p.baseRadius * deformFactor + breath + pulsePush;
+        var tx = focusX + Math.cos(ang) * r;
+        var ty = focusY + Math.sin(ang) * r;
 
-        ctx.strokeStyle = "rgba(" + rCol + "," + gCol + "," + bCol + "," + alpha.toFixed(3) + ")";
-        ctx.lineWidth = 1.1 + cell.glow * 0.4;
+        if (snap) {
+          p.x = tx;
+          p.y = ty;
+          p.vx = 0;
+          p.vy = 0;
+        } else {
+          var dx = tx - p.x;
+          var dy = ty - p.y;
+          p.vx = p.vx * 0.74 + dx * p.follow * 0.46;
+          p.vy = p.vy * 0.74 + dy * p.follow * 0.46;
+          p.x += p.vx;
+          p.y += p.vy;
+        }
+
+        var rx = p.x - focusX;
+        var ry = p.y - focusY;
+        var radialAngle = Math.atan2(ry, rx);
+        var speed = Math.min(Math.hypot(p.vx, p.vy), 12);
+        var flowAngle = speed > 0.35
+          ? radialAngle + shortestAngleDiff(radialAngle, Math.atan2(p.vy, p.vx)) * Math.min(0.45, speed * 0.05)
+          : radialAngle;
+
+        var ringProfile = Math.sin(Math.min(1, Math.max(0, p.normBand)) * Math.PI);
+        var minDash = isCompact ? 1.6 : 1.8;
+        var maxDash = isCompact ? 8.0 : 10.5;
+        var strain = Math.max(0, (deformFactor - 0.92) * 1.4 + pulsePush * 0.025);
+        var dashLen = (minDash + (maxDash - minDash) * ringProfile * (0.72 + Math.min(strain, 0.9) * 0.75)) * p.lenScale + speed * 0.55;
+        var halfLen = dashLen * 0.5;
+
+        var edgeV = Math.min(p.y / 36, (height - p.y) / 36, 1);
+        var edgeH = Math.min(p.x / 28, (width - p.x) / 28, 1);
+        var edgeFade = Math.max(0, Math.min(edgeV, edgeH));
+        var dxText = (p.x - width * 0.5) / (isCompact ? 148 : 260);
+        var dyText = (p.y - height * 0.5) / (isCompact ? 62 : 76);
+        var textMask = 1 - 0.76 * Math.exp(-(dxText * dxText + dyText * dyText));
+        var cueMask = 1;
+        if (!isCompact) {
+          var dxCue = (p.x - width * 0.5) / 52;
+          var dyCue = (p.y - (height - 46)) / 38;
+          cueMask = 1 - 0.85 * Math.exp(-(dxCue * dxCue + dyCue * dyCue));
+        }
+
+        var rgb = neutralRgb;
+        var toneAlpha = darkActive ? 0.34 : 0.32;
+        if (p.tone === "accent") {
+          rgb = accentRgb;
+          toneAlpha = darkActive ? 0.72 : 0.62;
+        } else if (p.tone === "warm") {
+          rgb = warmRgb;
+          toneAlpha = darkActive ? 0.58 : 0.50;
+        } else if (p.tone === "cool") {
+          rgb = coolRgb;
+          toneAlpha = darkActive ? 0.48 : 0.44;
+        }
+
+        var strainLift = Math.min(1.18, 0.92 + strain * 0.3);
+        var alpha = Math.min(0.95, toneAlpha * strainLift * (0.28 + 0.72 * ringProfile) * edgeFade * textMask * cueMask);
+        if (alpha < 0.015) continue;
+
+        var cosA = Math.cos(flowAngle);
+        var sinA = Math.sin(flowAngle);
+
+        ctx.strokeStyle = "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + "," + alpha.toFixed(3) + ")";
+        ctx.lineWidth = p.weight;
         ctx.beginPath();
-        ctx.moveTo(cell.x - cosA * halfLen, cell.y - sinA * halfLen);
-        ctx.lineTo(cell.x + cosA * halfLen, cell.y + sinA * halfLen);
+        ctx.moveTo(p.x - cosA * halfLen, p.y - sinA * halfLen);
+        ctx.lineTo(p.x + cosA * halfLen, p.y + sinA * halfLen);
         ctx.stroke();
       }
 
-      var keepAmbient = isTouchAmbient && !snap && isHeroVisible && !document.hidden;
-      if ((!snap && isHeroVisible && maxDelta > 0.0015) || keepAmbient) {
+      if (!snap && isHeroVisible && !document.hidden) {
         rafId = window.requestAnimationFrame(function (ts) { renderVectorFrame(false, ts); });
       } else {
         rafId = null;
@@ -328,8 +467,10 @@
       var rect = heroSection.getBoundingClientRect();
       targetX = e.clientX - rect.left;
       targetY = e.clientY - rect.top;
+      pulseActive = true;
+      pulseStart = getClockNow();
       if (isTouchAmbient) {
-        ambientPauseUntil = getClockNow() + 2600;
+        ambientPauseUntil = pulseStart + 2600;
       }
       wakeVectorField();
     });
@@ -345,9 +486,9 @@
     window.addEventListener("resize", function () {
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(function () {
-        buildVectorGrid();
+        buildParticleRing();
         renderVectorFrame(true);
-        if (isTouchAmbient) wakeVectorField();
+        wakeVectorField();
       }, 120);
     });
 
@@ -357,7 +498,7 @@
         if (!isHeroVisible && rafId !== null) {
           window.cancelAnimationFrame(rafId);
           rafId = null;
-        } else if (isHeroVisible && isTouchAmbient) {
+        } else if (isHeroVisible) {
           wakeVectorField();
         }
       }, { threshold: 0.02 });
@@ -368,7 +509,7 @@
       if (document.hidden && rafId !== null) {
         window.cancelAnimationFrame(rafId);
         rafId = null;
-      } else if (!document.hidden && isHeroVisible && isTouchAmbient) {
+      } else if (!document.hidden && isHeroVisible) {
         wakeVectorField();
       }
     });
@@ -376,24 +517,32 @@
     if (hoverNoneQuery && hoverNoneQuery.addEventListener) {
       hoverNoneQuery.addEventListener("change", function (e) {
         isTouchAmbient = e.matches;
-        if (isTouchAmbient) wakeVectorField();
+        wakeVectorField();
       });
     }
 
     if (reducedMotionQuery && reducedMotionQuery.addEventListener) {
       reducedMotionQuery.addEventListener("change", function (e) {
         prefersReduced = e.matches;
+        if (prefersReduced && rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
         targetX = restX;
         targetY = restY;
         renderVectorFrame(true);
-        if (!prefersReduced && isTouchAmbient) wakeVectorField();
+        if (!prefersReduced) wakeVectorField();
       });
     }
 
     syncVectorColors();
-    buildVectorGrid();
-    renderVectorFrame(true);
-    if (isTouchAmbient) wakeVectorField();
+    buildParticleRing();
+    if (prefersReduced) {
+      renderVectorFrame(true);
+    } else {
+      renderVectorFrame(true);
+      wakeVectorField();
+    }
   }
 
   /* ---------- Post language & series filter (home + archive) ---------- */
