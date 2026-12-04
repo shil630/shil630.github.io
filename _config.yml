@@ -37,7 +37,7 @@ og_image: "/assets/images/blog-home-og-1200x630.png"
 markdown: kramdown
 highlighter: rouge
 permalink: /posts/:year/:month/:day/:title/
-paginate: 8
+paginate: 5
 paginate_path: "/page/:num/"
 
 kramdown:

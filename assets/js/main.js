@@ -1373,4 +1373,114 @@
       if (cmdPalette.open) renderCmdResults(cmdInput.value);
     });
   }
+
+  /* ---------- Copy buttons (Invoker Commands + progressive fallback) ---------- */
+  var copyTimers = typeof WeakMap === "function" ? new WeakMap() : null;
+  var lastCopyMessage = "";
+
+  function legacyCopy(text) {
+    if (!document.body || typeof document.execCommand !== "function") return false;
+    var previousFocus = document.activeElement;
+    var field = document.createElement("textarea");
+    field.value = text;
+    field.setAttribute("readonly", "");
+    field.style.cssText = "position:fixed;inset-block-start:0;opacity:0";
+    document.body.appendChild(field);
+    field.select();
+    try {
+      return document.execCommand("copy");
+    } catch (e) {
+      return false;
+    } finally {
+      if (field.parentNode) field.parentNode.removeChild(field);
+      if (previousFocus && typeof previousFocus.focus === "function") {
+        try {
+          previousFocus.focus({ preventScroll: true });
+        } catch (err) {
+          previousFocus.focus();
+        }
+      }
+    }
+  }
+
+  function reportCopyState(button, ok) {
+    if (!button) return;
+    var tip = button.nextElementSibling;
+    if (copyTimers) {
+      clearTimeout(copyTimers.get(button));
+    }
+    button.removeAttribute("data-copied");
+    button.removeAttribute("data-failed");
+
+    var lang = getLang();
+    var message = ok
+      ? (lang === "en" ? "Copied" : "已复制")
+      : (lang === "en" ? "Copy failed" : "复制失败");
+    if (message === lastCopyMessage) {
+      message += "\u00A0";
+    }
+    lastCopyMessage = message;
+
+    if (tip) tip.textContent = "";
+    void button.offsetWidth;
+    button.setAttribute(ok ? "data-copied" : "data-failed", "");
+
+    if (tip) {
+      if (typeof window.requestAnimationFrame === "function") {
+        window.requestAnimationFrame(function () {
+          tip.textContent = message;
+        });
+      } else {
+        tip.textContent = message;
+      }
+    }
+
+    var timer = setTimeout(function () {
+      button.removeAttribute("data-copied");
+      button.removeAttribute("data-failed");
+      if (tip) tip.textContent = "";
+    }, 2200);
+    if (copyTimers) copyTimers.set(button, timer);
+  }
+
+  function copyFromTarget(button, target) {
+    if (!button || !target) return;
+    var raw = target.matches && target.matches("input, textarea")
+      ? target.value
+      : (typeof target.innerText === "string" ? target.innerText : target.textContent);
+    var text = (raw || "").trim();
+    if (!text) return;
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      try {
+        Promise.resolve(navigator.clipboard.writeText(text)).then(
+          function () { reportCopyState(button, true); },
+          function () { reportCopyState(button, legacyCopy(text)); }
+        );
+        return;
+      } catch (e) {
+        reportCopyState(button, legacyCopy(text));
+        return;
+      }
+    }
+    reportCopyState(button, legacyCopy(text));
+  }
+
+  if ("CommandEvent" in window) {
+    document.addEventListener("command", function (event) {
+      if (!event || !event.command || event.command.indexOf("--copy") !== 0) return;
+      if (event.source && event.target) {
+        copyFromTarget(event.source, event.target);
+      }
+    }, true);
+  } else {
+    document.addEventListener("click", function (event) {
+      if (!event || event.defaultPrevented) return;
+      var button = event.target && event.target.closest ? event.target.closest('button[command^="--copy"]') : null;
+      if (!button) return;
+      var targetId = button.getAttribute("commandfor");
+      var target = targetId ? document.getElementById(targetId) : null;
+      if (target) copyFromTarget(button, target);
+    });
+  }
 })();
