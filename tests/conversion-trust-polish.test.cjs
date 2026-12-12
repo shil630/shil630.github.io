@@ -184,7 +184,9 @@ function bootCopyRuntime({
 
 test('product-thesisee-card include is shared between homepage and /tools/ without polluting home-tool-card count', () => {
   assert.match(thesiseeInclude, /class="tool-external-card"/);
-  assert.match(thesiseeInclude, /href="https:\/\/thesisee\.com"/);
+  assert.match(thesiseeInclude, /<a\b[^>]*\shref="https:\/\/thesisee\.com\/?"/);
+  assert.match(thesiseeInclude, /<a\b[^>]*\shref="https:\/\/thesisee\.com\/cases\/"/);
+  assert.match(thesiseeInclude, /<a\b[^>]*\shref="https:\/\/thesisee\.com\/how-we-verify\/"/);
   assert.match(thesiseeInclude, /data-placement="\{\{\s*include\.placement\s*\|\s*default:\s*'tool_directory'\s*\}\}"/);
 
   assert.match(indexHtml, /\{%\s*include\s+product-thesisee-card\.html\s+placement="home_tools"\s*%\}/);
