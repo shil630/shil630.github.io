@@ -49,7 +49,10 @@ test('batched dots preserve their aspect on tall and wide canvases without resta
       setAttribute(key, value) { this[key] = value; }
     };
   }
-  const field = Object.assign(element(), { clientWidth: 375, clientHeight: 380 });
+  const field = Object.assign(element(), {
+    clientWidth: 0, clientHeight: 0, width: 375,
+    getBoundingClientRect() { return { width: this.width, height: 380 }; }
+  });
   const { draw, scaleDots, batches } = require('node:vm').runInNewContext(
     source.slice(source.indexOf('// Each peak'), source.indexOf('  draw();')) +
     '\n({ draw, scaleDots, batches })',
@@ -59,10 +62,11 @@ test('batched dots preserve their aspect on tall and wide canvases without resta
   const peak = field.children[0];
   assert.ok(batches.length > 0 && batches.length <= 96);
   for (const width of [375, 1920]) {
-    field.clientWidth = width;
+    field.width = width;
     scaleDots();
     assert.equal(field.children[0], peak);
     for (const { path, dots } of batches) {
+      assert.ok(path.d, 'SVG geometry uses the rendered bounds even when clientWidth is zero');
       assert.equal(path.d.split('M').length - 1, dots.length);
       const [, rx, ry] = path.d.match(/a([\d.]+) ([\d.]+) /);
       assert.ok(Math.abs(rx * width / 1440 - ry * 380 / 600) < .02);
@@ -223,6 +227,17 @@ test('layout changes keep details and its offset regardless of scroll/resize ord
   env.innerHeight = 580;
   events.resize();
   scroll(730, 'intro', 240);
+});
+
+test('viewport-only resizing during a gesture does not replay the previous scroll offset', () => {
+  const { env, events, scroll } = aboutPage(880);
+  env.innerHeight += 48;
+  scroll(920, 'details', 920);
+  env.innerHeight -= 48;
+  env.scrollY = 960;
+  events.resize();
+  assert.equal(env.scrollY, 960);
+  scroll(960, 'details', 960);
 });
 
 test('focus in either panel and the separate footer is kept inside the usable viewport', () => {

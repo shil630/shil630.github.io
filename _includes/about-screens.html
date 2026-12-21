@@ -50,14 +50,17 @@ document.addEventListener('DOMContentLoaded', () => {
   function measure() {
     if (reduced.matches) return false;
     const screen = page.dataset.aboutScreen;
-    if (screen && detailsStart === intro.offsetHeight &&
-        headerHeight === header.offsetHeight && viewportHeight === innerHeight) return false;
-    release();
-    cancelTurn();
+    const boundaryMoved = detailsStart !== intro.offsetHeight;
+    if (screen && !boundaryMoved && headerHeight === header.offsetHeight && viewportHeight === innerHeight) return false;
     detailsStart = intro.offsetHeight;
     headerHeight = header.offsetHeight;
     viewportHeight = innerHeight;
     introEnd = Math.max(0, detailsStart + headerHeight - viewportHeight);
+    // Browser chrome can resize the viewport mid-gesture without moving the
+    // panel boundary. Preserve this frame's scroll rather than replaying offset.
+    if (screen === 'details' && !boundaryMoved) return false;
+    release();
+    cancelTurn();
     if (!screen) {
       if (scrollY < (introEnd + detailsStart) / 2) show('intro', Math.min(scrollY, introEnd));
       else show('details', Math.max(scrollY, detailsStart));

@@ -47,8 +47,9 @@
   // Correct for viewport aspect ratio at layout time, not on animation frames.
   const batches = [];
   function scaleDots() {
-    if (!field.clientWidth || !field.clientHeight) return;
-    const ratio = Math.sqrt((field.clientHeight / 600) / (field.clientWidth / 1440));
+    const { width, height } = field.getBoundingClientRect();
+    if (!width || !height) return;
+    const ratio = Math.sqrt((height / 600) / (width / 1440));
     for (const { path, dots } of batches) {
       let d = '';
       for (const [x, y, r] of dots) {
