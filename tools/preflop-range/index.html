@@ -24,14 +24,16 @@ tool_id: preflop-range
       --diff-rem-ink: var(--ink);
       --radius-cell: 4px;
     }
-    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
-      --outside-bg: var(--paper);
-      --diff-add-bg: rgba(56, 178, 128, 0.22);
-      --diff-add-border: rgba(74, 212, 152, 0.72);
-      --diff-add-ink: #b9f5d8;
-      --diff-rem-bg: rgba(133, 140, 150, 0.12);
-      --diff-rem-border: var(--body);
-      --diff-rem-ink: var(--ink);
+    @media screen {
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+        --outside-bg: var(--paper);
+        --diff-add-bg: rgba(56, 178, 128, 0.22);
+        --diff-add-border: rgba(74, 212, 152, 0.72);
+        --diff-add-ink: #b9f5d8;
+        --diff-rem-bg: rgba(133, 140, 150, 0.12);
+        --diff-rem-border: var(--body);
+        --diff-rem-ink: var(--ink);
+      }
     }
 
     * {

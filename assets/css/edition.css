@@ -88,6 +88,11 @@
   clip-path: polygon(0 8%,25% 6%,41% 0,95% 3%,89% 18%,78% 28%,83% 34%,75% 47%,84% 78%,96% 94%,68% 96%,54% 93%,35% 100%,0 96%,4% 67%,0 56%);
 }
 .edition-vignette.cards { left: 6%; background: url(../images/edition-pair.svg) center / contain no-repeat; }
+@media screen {
+  :root:has(meta[name="color-scheme"][content="dark"]) .edition-vignette.cards {
+    filter: brightness(.85) contrast(.62);
+  }
+}
 .featured-card .featured-pill,.featured-card .featured-card-desc { display: none; }
 .post-series-badge, .post-card-meta .post-series-badge {
   padding: 0; border: 0; background: transparent; border-radius: 0; font-size: inherit; color: var(--fg-soft);
@@ -123,10 +128,9 @@
 .home-tools .tool-external-card,.work-teaser,.work-teaser + .subscribe,.post-related-tool + .post-author-card,
 .wrap .subscribe.wrap { margin-top: var(--card-gap); }
 .home-tool-grid { column-gap: var(--card-gap); }
-.home-tool-desc,.tool-callout-desc,.tool-external-desc,.work-banner-desc,.subscribe-desc,.post-author-bio {
-  text-wrap: pretty;
-}
-.home-tool-desc,.post-related-title,.post-nav .ttl { text-wrap: balance; }
+/* Keep Chinese text on native line breaking in WebKit, including in English UI. */
+:is(.home-tool-desc,.tool-external-desc,.work-banner-desc,.page-subtitle,.archive-subtitle):lang(en) { text-wrap: pretty; }
+.post-related-title:lang(en) { text-wrap: balance; }
 .home-tool-card,.tool-external-body,.tool-callout-meta,.work-banner-copy,.subscribe-copy { row-gap: 7px; }
 .home-tool-eyebrow,.tool-card-eyebrow,.tool-callout-kicker,.subscribe-kicker,.post-nav .dir {
   font: 600 12px/1.5 var(--font-sans); color: var(--fg-soft); letter-spacing: .08em;
@@ -156,8 +160,8 @@
   border-right: 1px solid var(--border); letter-spacing: .07em;
 }
 .post-meta .post-series-badge:hover { text-decoration: underline; text-underline-offset: 4px; }
-.post-title { font: 700 clamp(30px,4vw,44px)/1.34 var(--font-serif); letter-spacing: -.005em; text-wrap: balance; }
-.edition-clause { display: block; max-width: 100%; text-wrap: balance; }
+.post-title { font: 700 clamp(30px,4vw,44px)/1.34 var(--font-serif); letter-spacing: -.005em; }
+.edition-clause { display: block; max-width: 100%; }
 .post-title .edition-clause { display: block; }
 .post-subtitle { margin-top: 18px; font-size: 17px; line-height: 1.75; }
 .post .post-key-points {
@@ -265,7 +269,7 @@
 .topic-links a,.topic-page .topic-tool { justify-content: flex-start; }
 .topic-page .topic-tool { gap: clamp(16px,2.5vw,28px); margin: 28px 0 42px; }
 .topic-page .page-title { font-size: clamp(30px,4vw,44px); font-weight: 700; }
-.topic-page .page-subtitle { font-size: 17px; line-height: 1.8; text-wrap: pretty; }
+.topic-page .page-subtitle { font-size: 17px; line-height: 1.8; }
 .topic-page .post-breadcrumb { margin-bottom: 20px; }
 .topic-section h2,.page .prose h2 { font: 700 23px/1.4 var(--font-serif); }
 .topic-section h2,.archive-year-header { margin-bottom: 8px; }
@@ -287,7 +291,7 @@
 .archive-series-badge { margin-left: 4px; }
 .archive-year-title { font-weight: 700; }
 .archive-title { font-size: clamp(18px,1.65vw,21px); line-height: 1.5; font-weight: 700; }
-.archive-subtitle { display: block; overflow: visible; text-wrap: pretty; line-height: 1.65; }
+.archive-subtitle { display: block; overflow: visible; line-height: 1.65; }
 :is(.archive-card:hover .archive-title,.topic-links a:hover strong,.topic-tool:hover strong,
   .section-pill-link:hover,.tool-card:hover .text-cta,.about-focus-card:hover .text-cta,
   .about-contact-card:hover .about-contact-val),.not-found a,.topic-page > a:last-child {

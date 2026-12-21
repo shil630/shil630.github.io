@@ -393,10 +393,7 @@
         var toneAlpha = darkActive ? 0.34 : 0.32;
         if (p.density > 0.60) toneAlpha = darkActive ? 0.72 : 0.62;
         else if (p.density > 0.50) toneAlpha = darkActive ? 0.58 : 0.50;
-        else if (p.density < 0.16) toneAlpha = darkActive ? 0.48 : 0.44; else if (p.tone === "cool") {
-          rgb = coolRgb;
-          toneAlpha = darkActive ? 0.48 : 0.44;
-        }
+        else if (p.density < 0.16) toneAlpha = darkActive ? 0.48 : 0.44;
 
         var strainLift = Math.min(1.18, 0.92 + strain * 0.3);
         var alpha = Math.min(0.95, toneAlpha * strainLift * (0.28 + 0.72 * ringProfile) * edgeFade * textMask * cueMask);

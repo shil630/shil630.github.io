@@ -58,6 +58,10 @@ def validate_post(data, file)
   if file.start_with?("_posts/") && (data["draft"] == true || data["private"] == true)
     abort "#{file}: 草稿或私稿不得放入 _posts"
   end
+  if data.key?("image")
+    path = data["image"].is_a?(Hash) ? data["image"]["path"] : data["image"]
+    abort "#{file}: image 请填写本地图片路径或 image.path；使用默认图请省略 image 字段" unless nonempty?(path)
+  end
   if data.key?("key_points")
     points = data["key_points"]
     unless points.is_a?(Array) && (2..4).cover?(points.size) && points.all? { |p| nonempty?(p) } && points.map(&:strip).uniq.size == points.size
@@ -235,6 +239,11 @@ default_image = config.fetch("og_image")
   assert!(entry&.dig("values", "image") == default_image, "#{kind} 默认分享图与 og_image 不一致")
 end
 
+def check_card!(file)
+  assert!(File.file?(file) && dimensions(file) == [1200, 630], "#{file} 分享图应为 1200×630")
+  assert!(File.size(file) <= 250_000, "#{file} 分享图须压缩至 250 KB 以内")
+end
+
 def check_share!(doc, expected, origin, build_dir, page)
   assert!(expected.is_a?(String) && expected.start_with?("/assets/images/") &&
           !expected.split("/").include?("..") && File.file?(File.join(build_dir, expected)),
@@ -244,12 +253,14 @@ def check_share!(doc, expected, origin, build_dir, page)
     assert!(tags.size == 1 && URI::DEFAULT_PARSER.unescape(tags.first["content"].to_s) == origin + expected,
             "#{page} #{selector} 应唯一且指向 #{expected}")
   end
-  if page == "/" || File.basename(expected) == "og.png"
-    assert!(dimensions(File.join(build_dir, expected)) == [1200, 630], "#{expected} 分享图应为 1200×630")
+  if page == "/" || File.basename(expected).match?(/\Aog\.(png|jpe?g)\z/i)
+    check_card!(File.join(build_dir, expected))
   end
 end
 
 check_share!(home_doc, default_image, origin, build_dir, "/")
+mime = { ".jpg" => "image/jpeg", ".jpeg" => "image/jpeg", ".png" => "image/png" }.fetch(File.extname(default_image).downcase)
+assert!(home_doc.at_css('meta[property="og:image:type"]')&.[]("content") == mime, "默认分享图 MIME 不匹配")
 dirs = ["_posts"]
 dirs << "_drafts" if %w[--draft -d].include?(ARGV[1])
 share_by_slug = {}
@@ -259,7 +270,8 @@ dirs.each do |dir|
     data = YAML.safe_load(header, permitted_classes: [Date, Time])
     slug = data["slug"] || File.basename(source, ".*").sub(/\A\d{4}-\d{2}-\d{2}-/, "")
     assert!(!share_by_slug.key?(slug), "文章 slug 重复，无法确认分享图：#{slug}")
-    share_by_slug[slug] = data.fetch("image", default_image)
+    image = data.fetch("image", default_image)
+    share_by_slug[slug] = image.is_a?(Hash) ? image.fetch("path") : image
   end
 end
 
@@ -287,7 +299,7 @@ article_paths.each do |file|
   prose.css("img").each do |img|
     src = img["src"].to_s.split(/[?#]/).first
     assert!(!img["alt"].to_s.strip.empty?, "#{path} 正文图片缺少说明：#{src}")
-    assert!(src != default_image && !src.to_s.end_with?("/og.png"), "#{path} 请将分享图与正文图分开")
+    assert!(src != default_image && !src.to_s.match?(%r{/og\.(png|jpe?g)$}i), "#{path} 请将分享图与正文图分开")
     next unless src&.start_with?("/assets/images/")
     asset = File.join(build_dir, src)
     assert!(!src.split("/").include?("..") && File.file?(asset), "#{path} 正文图片不存在：#{src}")
@@ -388,6 +400,7 @@ tool_ids.each do |tool_id|
   assert!(webapp["description"] && !webapp["description"].strip.empty?, "#{tool_id} WebApplication 缺少 description")
   assert!(webapp["url"] == canonical, "#{tool_id} WebApplication url 必须匹配 canonical")
   image = "#{origin}/assets/images/tools/#{tool_id}.png"
+  check_card!(File.join(build_dir, "assets/images/tools/#{tool_id}.png"))
   assert!([webapp["image"], head.at_css('meta[property="og:image"]')['content'],
            head.at_css('meta[name="twitter:image"]')['content']].all? { |url| url == image },
           "#{tool_id} 的 WebApplication、OG 和 Twitter 必须使用该工具的独立分享图")

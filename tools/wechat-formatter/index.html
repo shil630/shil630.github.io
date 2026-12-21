@@ -38,7 +38,10 @@ tool_id: wechat-formatter
     button, textarea, select, input { font: inherit; }
     /* Desktop Layout */
     .mobile-header { display: none; }
-    .mobile-actions { display: none; }
+    .mobile-actions, .edit-warning { display: none; }
+    @media (max-width: 899px) {
+      .edit-warning:not([hidden]) { display: block; }
+    }
     .mobile-preview-cta { display: none; }
     .mobile-drawer { display: none; }
 
@@ -240,7 +243,6 @@ tool_id: wechat-formatter
       transition: border-color .16s ease, color .16s ease, background .16s ease;
     }
     .tool-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--paper); }
- }
     .toolbar-actions {
       flex: 0 0 auto;
       display: flex;
@@ -380,7 +382,7 @@ tool_id: wechat-formatter
     .button:hover { background: var(--ghost-hover); }
     .button.primary { color: var(--paper); background: var(--accent); font-weight: 600; }
     .button.primary:hover { background: var(--accent-hover); }
-    .button[data-copied] { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
+    .button[data-copied] { box-shadow: inset 0 0 0 1px currentColor; }
 
     /* Theme Bar & Tuning */
     .theme-bar {
@@ -425,7 +427,7 @@ tool_id: wechat-formatter
       .preview-head { flex-wrap: wrap; }
     }
     .theme-notice { margin: 0 0 12px; font-size: 12px; color: var(--body); }
-    .theme-dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+    .theme-dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent); }
     .tune-toggle-btn {
       display: inline-flex;
       align-items: center;
@@ -933,6 +935,8 @@ tool_id: wechat-formatter
       </details>
       <div class="workspace-sticky-header">
         <p class="tool-save-warning" id="sourceWarning" role="status" hidden>原稿未保存，请在离开前另存 Markdown。</p>
+        <p class="tool-save-warning edit-warning" id="editSettingsWarning" role="status" hidden>排版设置未保存，刷新后可能恢复为旧设置。</p>
+        <p class="tool-save-warning edit-warning" id="editImageWarning" role="status" hidden></p>
         <div class="toolbar">
           <div class="insert-tools" role="group" aria-label="插入格式">
             <button class="tool-btn insert-btn" data-insert="## 小标题" aria-label="插入二级标题"><span>二级标题</span></button>
@@ -1206,7 +1210,7 @@ tool_id: wechat-formatter
       } else {
         if (saved) unsavedSettings.delete(key);
         else unsavedSettings.add(key);
-        $('#settingsWarning').hidden = unsavedSettings.size === 0;
+        $('#settingsWarning').hidden = $('#editSettingsWarning').hidden = unsavedSettings.size === 0;
       }
     }
 
@@ -1691,10 +1695,11 @@ tool_id: wechat-formatter
       }
       const report = {};
       preview.innerHTML = render(source.value, report);
-      const warning = $('#imageWarning');
-      warning.hidden = !report.missingImages;
-      warning.textContent = report.missingImages
-        ? `有 ${report.missingImages} 张图片需在公众号补充。复制和下载仅保留占位与图片说明。` : '';
+      for (const warning of [$('#imageWarning'), $('#editImageWarning')]) {
+        warning.hidden = !report.missingImages;
+        warning.textContent = report.missingImages
+          ? `有 ${report.missingImages} 张图片需在公众号补充。复制和下载仅保留占位与图片说明。` : '';
+      }
       const stats = computeStats(source.value);
       const desktopLabel = stats.words > 0 ? `约 ${stats.words} 字 · ${stats.minutes} 分钟` : '0 字 · 0 分钟';
       const mobileLabel = stats.words > 0 ? `${stats.words} 字 · ${stats.minutes}分` : '0 字';
@@ -2105,6 +2110,11 @@ tool_id: wechat-formatter
       }
     }
 
+    function exportNotice(message) {
+      const warning = $('#imageWarning');
+      notice(warning.hidden ? message : message + '。' + warning.textContent);
+    }
+
     async function handleCopy(e) {
       const triggerBtn = e?.currentTarget || $('#copyBtn');
       window.toolAnalytics?.action('copy_rich');
@@ -2119,7 +2129,7 @@ tool_id: wechat-formatter
           })]);
           window.toolAnalytics?.complete('copy_rich');
           reportCopyBtn(triggerBtn, true, '已复制 ✓');
-          notice('已复制富文本，可粘贴进公众号');
+          exportNotice('已复制富文本，可粘贴进公众号');
           return;
         }
       } catch {}
@@ -2127,7 +2137,7 @@ tool_id: wechat-formatter
       if (legacyRichCopy(wrappedHtml)) {
         window.toolAnalytics?.complete('copy_rich');
         reportCopyBtn(triggerBtn, true, '已复制 ✓');
-        notice('已复制富文本，可粘贴进公众号');
+        exportNotice('已复制富文本，可粘贴进公众号');
         return;
       }
 
@@ -2136,7 +2146,7 @@ tool_id: wechat-formatter
           await navigator.clipboard.writeText(plainText);
           window.toolAnalytics?.complete('copy_text');
           reportCopyBtn(triggerBtn, true, '已复制文字');
-          notice('浏览器限制：已复制纯文字');
+          exportNotice('浏览器限制：已复制纯文字');
           return;
         }
       } catch {}
@@ -2156,7 +2166,7 @@ tool_id: wechat-formatter
       a.click();
       URL.revokeObjectURL(a.href);
       window.toolAnalytics?.complete('download_html');
-      notice('已发起 HTML 下载');
+      exportNotice('已发起 HTML 下载');
     }
 
     $('#copyBtn').addEventListener('click', handleCopy);

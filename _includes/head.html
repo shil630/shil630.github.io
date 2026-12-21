@@ -28,8 +28,8 @@
   <link rel="stylesheet" href="{{ '/assets/css/editorial-tokens.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   <link rel="stylesheet" href="{{ '/assets/css/edition.css' | relative_url }}?v={{ site.time | date: '%s' }}">
-  <link rel="icon" href="{{ '/assets/images/favicon.svg' | relative_url }}?v=4" type="image/svg+xml">
-  <link rel="alternate icon" href="{{ '/assets/images/favicon.png' | relative_url }}?v=4" type="image/png">
+  <link rel="icon" href="{{ '/assets/images/favicon.svg' | relative_url }}?v=5" type="image/svg+xml">
+  <link rel="alternate icon" href="{{ '/assets/images/favicon.png' | relative_url }}?v=5" type="image/png">
   <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="{{ '/feed.xml' | relative_url }}">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,7 +42,7 @@
   {% capture linked_author %}"author":{ {% include author-identity.html %} }{% endcapture %}
   {{ seo_tags | replace_first: default_author, linked_author }}
   {% if page.image == site.og_image %}
-  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   {% endif %}

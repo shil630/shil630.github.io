@@ -34,6 +34,15 @@ const events = page => page.evaluate(() => Array.from(window.dataLayer || []).fi
     });
     const page = await context.newPage();
     const errors = [];
+    const css = (selector, prop) => page.locator(selector).first().evaluate(
+      (node, key) => getComputedStyle(node).getPropertyValue(key).trim(), prop);
+    const testPrint = async (variable, screenColor, printColor) => {
+      await page.locator('meta[name="color-scheme"]').evaluate(meta => { meta.content = 'dark'; });
+      assert.equal(await css('html', variable), screenColor);
+      await page.emulateMedia({ media: 'print' });
+      assert.equal(await css('html', variable), printColor);
+      await page.emulateMedia({ media: 'screen' });
+    };
     page.on('pageerror', e => errors.push(e.message));
 
     await page.goto('https://shiliang.me/tools/investment-checklist/?private=test#secret');
@@ -55,7 +64,20 @@ const events = page => page.evaluate(() => Array.from(window.dataLayer || []).fi
     await page.locator('#printBtn').click();
     assert.equal((await events(page)).filter(e => e[0] === 'tool_complete').length, 1);
     assert.ok(!JSON.stringify(await events(page)).includes('PRIVATE_TEST_INPUT'));
-    console.log('PASS checklist: input, save/restore, copy success/failure, print intent, private data excluded');
+    await testPrint('--ok-fg', '#6fd3a2', '#1f6b47');
+    await page.locator('.quick-chip').first().hover();
+    assert.notEqual(await css('.quick-chip', 'outline-style'), 'solid');
+    const portfolio = page.locator('[name="calc_portfolio"]');
+    await portfolio.fill('5000');
+    await page.locator('.emotion-chip').first().click();
+    await page.evaluate(() => { Storage.prototype.setItem = () => { throw Error('quota'); }; });
+    page.once('dialog', d => d.accept());
+    await page.locator('#resetBtn').click();
+    assert.equal(await asset.inputValue(), '');
+    assert.equal(await portfolio.inputValue(), '5000');
+    assert.equal(await page.locator('.emotion-chip[aria-pressed="true"]').count(), 0);
+    assert.ok(await page.locator('#draftWarning').isVisible());
+    console.log('PASS checklist: save/restore, blocked reset, copy, print, privacy');
 
     await page.goto('https://shiliang.me/tools/wechat-formatter/');
     assert.deepEqual((await events(page)).map(e => e[0]), ['tool_view']);
@@ -73,7 +95,25 @@ const events = page => page.evaluate(() => Array.from(window.dataLayer || []).fi
     assert.deepEqual((await events(page)).filter(e => e[0] === 'tool_complete').map(e => e[1].action), ['copy_rich', 'copy_text', 'download_html']);
     assert.equal(await page.locator('#preview table').count(), 1);
     assert.ok(!JSON.stringify(await events(page)).includes('PRIVATE_TEST_INPUT'));
-    console.log('PASS formatter: input, theme, table rendering, rich/plain/failed copy, download initiation');
+    assert.equal(await css('.toolbar-actions', 'display'), 'flex');
+    await page.setViewportSize({ width: 360, height: 780 });
+    assert.equal(await css('.toolbar-actions', 'display'), 'flex');
+    await page.locator('#source').fill('![示意](./local.png)');
+    assert.ok(await page.locator('#editImageWarning').isVisible());
+    await page.evaluate(() => { window.copyMode = 'success'; });
+    await page.locator('#mobileCopyBtn').click();
+    await page.locator('#mobileCopyBtn[data-copied]').waitFor();
+    assert.match(await page.locator('#toast').textContent(), /1 张/);
+    await page.locator('#tabPreview').click();
+    assert.ok(await page.locator('#imageWarning').isVisible());
+    await page.locator('.mobile-header .tool-theme-toggle').click();
+    assert.notEqual(await css('.theme-dot', 'box-shadow'), 'none');
+    await page.evaluate(() => { Storage.prototype.setItem = () => { throw Error('quota'); }; });
+    await page.locator('[data-theme]').first().click();
+    await page.locator('#tabEdit').click();
+    assert.ok(await page.locator('#editSettingsWarning').isVisible());
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    console.log('PASS formatter: table, copy, download, toolbar, mobile warnings and swatches');
 
     await page.goto('https://shiliang.me/tools/preflop-range/');
     assert.deepEqual((await events(page)).map(e => e[0]), ['tool_view']);
@@ -95,9 +135,17 @@ const events = page => page.evaluate(() => Array.from(window.dataLayer || []).fi
     }
     assert.ok((await events(page)).some(([e, p]) => e === 'tool_action' && p.action === 'select_position'));
     assert.ok((await events(page)).some(([e, p]) => e === 'tool_action' && p.action === 'edit_range'));
+    await testPrint('--diff-add-ink', '#b9f5d8', '#175c3a');
     assert.deepEqual(errors, []);
-    console.log('PASS preflop: keyboard selection, edit, copy success/failure, clear/restore; no script errors');
+    console.log('PASS preflop: keyboard, edit, copy, reset, print');
     await page.goto('https://shiliang.me/archive/?private=test#secret');
+    const originalTitle = await page.title();
+    await page.locator('#lang-toggle').click();
+    assert.match(await page.title(), /^Articles/);
+    assert.equal(await page.locator('[data-year-unit]').first().textContent(), 'articles');
+    await page.locator('#lang-toggle').click();
+    assert.equal(await page.title(), originalTitle);
+    assert.equal(await page.locator('[data-year-unit]').first().textContent(), '篇');
     for (const [selector, cta, placement, source] of [
       ['.topic-links a[href="/topics/investing/"]', 'topic_hub', 'archive_investment-checklist', 'archive'],
       ['.topic-tool', 'topic_tool', 'topic_header', 'investment-checklist-topic'],

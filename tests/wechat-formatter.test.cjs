@@ -19,6 +19,8 @@ test('front matter stays private, numbers align and missing images are counted',
   assert.match(html, /text-align:center;[^>]*>10/);
   assert.match(html, /text-align:right;[^>]*>12/);
   assert.match(env.mockElements.imageWarning.textContent, /1 张/);
+  assert.equal(env.mockElements.editImageWarning.textContent, env.mockElements.imageWarning.textContent);
+  assert.equal(env.mockElements.editImageWarning.hidden, false);
   env.mockElements.source.value = '![示意图](<./local draft (1).png>)';
   env.eval('update()');
   assert.doesNotMatch(env.mockElements.preview.innerHTML, /local draft/);
@@ -26,6 +28,7 @@ test('front matter stays private, numbers align and missing images are counted',
   env.mockElements.source.value = 'ok';
   env.eval('update()');
   assert.equal(env.mockElements.imageWarning.hidden, true);
+  assert.equal(env.mockElements.editImageWarning.hidden, true);
 });
 
 test('saving the source does not dismiss an unsaved theme warning', () => {
@@ -38,6 +41,7 @@ test('saving the source does not dismiss an unsaved theme warning', () => {
   env.context.localStorage.setItem = write;
   env.eval('update(); saveTuning()');
   assert.equal(env.mockElements.sourceWarning.hidden, true);
+  assert.equal(env.mockElements.editSettingsWarning.hidden, false);
   assert.equal(env.mockElements.settingsWarning.hidden, false);
   env.eval('safeSetStorage(THEME_KEY, T.id)');
   assert.equal(env.mockElements.settingsWarning.hidden, true);
@@ -59,6 +63,8 @@ function createEnv(initialStorage = {}) {
     toast: { textContent: '', classList: { add: () => {}, remove: () => {} } },
     sourceWarning: { hidden: true },
     settingsWarning: { hidden: true },
+    editSettingsWarning: { hidden: true },
+    editImageWarning: { hidden: true },
     imageWarning: { hidden: true },
     wordCount: { textContent: '' },
     mobileWordCount: { textContent: '' },

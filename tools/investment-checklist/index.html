@@ -21,15 +21,17 @@ tool_id: investment-checklist
       --danger-bg: #fae9e6;
       --danger-border: #e5a399;
     }
-    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
-      --ok-fg: #6fd3a2;
-      --ok-bg: rgba(74, 181, 129, 0.13);
-      --ok-border: rgba(74, 181, 129, 0.36);
-      --warn-fg: #f0b865;
-      --warn-bg: rgba(240, 184, 101, 0.13);
-      --warn-border: rgba(240, 184, 101, 0.38);
-      --danger-bg: rgba(229, 113, 95, 0.15);
-      --danger-border: rgba(229, 113, 95, 0.45);
+    @media screen {
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+        --ok-fg: #6fd3a2;
+        --ok-bg: rgba(74, 181, 129, 0.13);
+        --ok-border: rgba(74, 181, 129, 0.36);
+        --warn-fg: #f0b865;
+        --warn-bg: rgba(240, 184, 101, 0.13);
+        --warn-border: rgba(240, 184, 101, 0.38);
+        --danger-bg: rgba(229, 113, 95, 0.15);
+        --danger-border: rgba(229, 113, 95, 0.45);
+      }
     }
     * { box-sizing: border-box; }
     body {
@@ -273,12 +275,12 @@ tool_id: investment-checklist
       flex-shrink: 0;
       transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
     }
-    .quick-chip:hover,
     .emotion-chip[aria-pressed="true"] {
       outline: 2px solid currentColor;
       outline-offset: -2px;
     }
 
+    .quick-chip:hover,
     .emotion-chip:hover {
       border-color: var(--accent);
       color: var(--ink);
@@ -1538,7 +1540,7 @@ tool_id: investment-checklist
         state.textContent = draftWarning.hidden ? '输入自动暂存当前浏览器' : '';
       }, delay);
     };
-    const writeDraft = data => {
+    const writeDraft = (data, failureMessage = "未能写入浏览器。请在离开前下载 .md 备份。") => {
       window.clearTimeout(autosaveTimer);
       autosaveTimer = null;
       try {
@@ -1546,6 +1548,7 @@ tool_id: investment-checklist
         draftWarning.hidden = true;
         return true;
       } catch {
+        draftWarning.textContent = failureMessage;
         draftWarning.hidden = false;
         showMessage('');
         return false;
@@ -1869,7 +1872,6 @@ tool_id: investment-checklist
       if (!confirm('确认清空当前标的记录吗？（账户总资金将为你保留）')) return;
       const savedPortfolio = value(fields(), 'calc_portfolio');
       const savedCurrency = value(fields(), 'calc_currency') || '$';
-      if (!writeDraft({ __version: 5, __cleared: true, calc_portfolio: savedPortfolio, calc_currency: savedCurrency })) return;
       form?.reset();
       const portInput = form?.querySelector('[name="calc_portfolio"]');
       if (portInput) portInput.value = savedPortfolio;
@@ -1878,7 +1880,10 @@ tool_id: investment-checklist
       syncEmotionButtonsUI();
       ensureCurrentDate();
       renderRiskAndGate();
-      showMessage('已清空当前标的');
+      const cleared = { __version: 5, __cleared: true, calc_portfolio: savedPortfolio, calc_currency: savedCurrency };
+      if (writeDraft(cleared, '当前表单已清空，但浏览器无法更新本地草稿。刷新后可能恢复旧记录。')) {
+        showMessage('已清空当前标的');
+      }
     });
 
     restore();
