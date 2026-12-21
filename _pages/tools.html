@@ -18,7 +18,8 @@ permalink: /tools/
         <span class="tool-card-tag" data-en="EV · SIZE · EXIT" data-zh="EV · SIZE · EXIT">EV · SIZE · EXIT</span>
       </div>
       <h2 class="tool-card-title" data-en="Investment Decision Checklist" data-zh="投资决策检查清单">投资决策检查清单</h2>
-      <p class="tool-card-desc" data-en="90-second pre-trade risk calculator & decision gate: quantify max loss, thesis, and exit triggers." data-zh="下单前 90 秒风险算账与决策门禁：算清最大亏损与净值冲击，写下命题与退出底线。">下单前 90 秒风险算账与决策门禁：算清最大亏损与净值冲击，写下命题与退出底线。</p>
+      {% assign checklist = site.data.tools["investment-checklist"] %}
+      <p class="tool-card-desc" data-en="{{ checklist.desc_en | escape }}" data-zh="{{ checklist.desc_zh | escape }}">{{ checklist.desc_zh | escape }}</p>
       <span class="tool-card-cta text-cta"><span data-en="Open tool" data-zh="打开工具">打开工具</span> →</span>
     </a>
 

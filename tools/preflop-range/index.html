@@ -1,6 +1,7 @@
 ---
 title: "德州扑克翻前开池范围工具"
 description: "查看、编辑和复制 8 人桌、200BB 以上现金桌的各位置翻前开池范围。适用于前面无人入池时的个人学习参考。"
+image: /assets/images/tools/preflop-range.png
 tool_id: preflop-range
 ---
 <!doctype html>
@@ -24,7 +25,6 @@ tool_id: preflop-range
       --accent-deep: #ffd6cf;
       --accent-soft: rgba(229, 113, 95, 0.2);
       --open-border: rgba(229, 113, 95, 0.62);
-      --note-bg: rgba(21, 24, 29, 0.88);
       --input-bg: #111419;
       --hero-glow: rgba(229, 113, 95, 0.08);
       --shadow-subtle: rgba(0, 0, 0, 0.28);
@@ -57,7 +57,6 @@ tool_id: preflop-range
       --accent-deep: #744033;
       --accent-soft: #f1e4da;
       --open-border: rgba(182, 75, 59, 0.58);
-      --note-bg: rgba(255, 253, 249, 0.6);
       --input-bg: #fff;
       --hero-glow: rgba(182, 75, 59, 0.055);
       --shadow-subtle: rgba(30, 29, 27, 0.08);
@@ -911,33 +910,6 @@ tool_id: preflop-range
       font-weight: 600;
     }
 
-    .notes {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-      margin-top: 16px;
-    }
-
-    .note-card {
-      padding: 20px;
-      background: var(--note-bg);
-      border: 1px solid var(--sand);
-      border-radius: var(--radius-card);
-    }
-
-    .note-card h3 {
-      margin-bottom: 8px;
-      font-family: var(--font-serif);
-      font-size: 17px;
-    }
-
-    .note-card p {
-      margin-bottom: 0;
-      color: var(--body);
-      font-size: 13px;
-      text-wrap: pretty;
-    }
-
     .tool-related-posts {
       margin-top: 36px;
       padding-top: 24px;
@@ -1260,10 +1232,6 @@ tool_id: preflop-range
         flex: 1;
       }
 
-      .notes {
-        grid-template-columns: 1fr;
-      }
-
       .tool-posts-grid {
         grid-template-columns: 1fr;
       }
@@ -1320,9 +1288,10 @@ tool_id: preflop-range
   </style>
 </head>
 <body>
-  <main class="page">
+  <main class="page" id="tool-top">
     <div class="tool-topbar">
       <a class="back-link" href="/tools/" aria-label="返回工具目录">← 返回工具</a>
+      <a class="guide-link" href="#guide">读表说明 ↓</a>
       {% include tool-theme-toggle.html %}
     </div>
     <header class="masthead">
@@ -1435,15 +1404,26 @@ tool_id: preflop-range
       </div>
     </section>
 
-    <section class="notes" aria-label="使用说明">
-      <div class="note-card">
-        <h3>如何读这张表</h3>
-        <p>对角线是口袋对子；右上区域是同花牌（s）；左下区域是不同花牌（o）。砖红浅底表示当前开池范围；开启对比视图时，绿色标注新增/多松（+），虚线灰框标注收紧移除（−）。</p>
-      </div>
-      <div class="note-card">
-        <h3>这版范围的边界</h3>
-        <p>这是我为8人桌位置结构、200BB以上现金桌整理的一版个人开池参考，不是通用答案。9人桌新增前位暂未覆盖；具体决定仍会随人数、尺度和桌况变化。</p>
-      </div>
+    <section class="tool-guide" id="guide" aria-labelledby="guide-title">
+      <h2 id="guide-title">翻前开池范围怎么看？<a class="guide-link" href="#tool-top">返回矩阵 ↑</a></h2>
+      <dl>
+        <div>
+          <dt>什么时候用这张表？</dt>
+          <dd>这是一份 8 人现金桌、200BB 以上的个人学习参考。RFI 指前面玩家都弃牌，轮到你第一个加注入池。已有玩家跟入或加注、短筹码和锦标赛场景都不适用。</dd>
+        </div>
+        <div>
+          <dt>如何选位置、查手牌？</dt>
+          <dd>从枪口位 UTG 到小盲位 SB，先选自己的位置，再点牌格。对角线是对子（AA），右上是同花（AKs），左下是不同花（AKo）。例如选庄家位 BTN，点 A5s 可查看这手牌在七个位置的开池情况。</dd>
+        </div>
+        <div>
+          <dt>百分比和加减号代表什么？</dt>
+          <dd>底色标出当前范围。百分比按选中的组合数占全部 1,326 种组合计算，不是胜率。比如 AA 有 6 种、AKs 有 4 种、AKo 有 12 种。对比前一位置或作者基准时，＋表示新增，− 表示移除。</dd>
+        </div>
+        <div>
+          <dt>如何保存自己的范围？</dt>
+          <dd>切到「编辑模式」增删牌格，或用「导入范围」粘贴缩写。比如 55+ 表示从 55 到 AA 的对子。「覆盖导入」会替换当前位置的范围，「追加合并」会保留已有手牌。点「复制范围」即可保存为文本。</dd>
+        </div>
+      </dl>
     </section>
 
     <section class="tool-related-posts" aria-label="相关思考与方法论">

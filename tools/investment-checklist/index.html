@@ -1,6 +1,7 @@
 ---
 title: "投资决策检查清单"
-description: "下单前 90 秒风险算账与决策门禁：用 EV、SIZE、EXIT 算清真实最大亏损与总净值冲击，写下核心命题与退出条件，纯浏览器本地运行。"
+description: "投资决策检查清单：输入账户资金、仓位上限与止损幅度，估算止损时的亏损金额和净值影响。记录投资命题与退出条件，可导出 Markdown。"
+image: /assets/images/tools/investment-checklist.png
 tool_id: investment-checklist
 ---
 <!doctype html>
@@ -912,9 +913,10 @@ tool_id: investment-checklist
   </style>
 </head>
 <body data-content-slug="investment-checklist">
-  <main class="page">
+  <main class="page" id="tool-top">
     <div class="tool-topbar">
       <a class="back-link" href="/tools/">← 返回工具</a>
+      <a class="guide-link" href="#guide">使用说明 ↓</a>
       {% include tool-theme-toggle.html %}
     </div>
 
@@ -1006,7 +1008,7 @@ tool_id: investment-checklist
               <h2>真实资金风险算账</h2>
             </div>
           </div>
-          <p class="panel-note">不把抽象百分比当安全感。直接算出真金白银的最大亏损额与对总账户净值的冲击。</p>
+          <p class="panel-note">按仓位上限估算触及止损时的亏损额与净值变化。实际亏损可能更高。</p>
           <div class="fields-size">
             <label>总账户资金（换标的清空时保留）
               <div class="input-with-prefix">
@@ -1234,6 +1236,28 @@ tool_id: investment-checklist
       <option value="核心底仓">
       <option value="防守对冲仓">
     </datalist>
+
+    <section class="tool-guide" id="guide" aria-labelledby="guide-title">
+      <h2 id="guide-title">投资决策清单怎么用？<a class="guide-link" href="#tool-top">返回清单 ↑</a></h2>
+      <dl>
+        <div>
+          <dt>下单前要写什么？</dt>
+          <dd>写下标的、仓位角色和一句话投资命题，再写明什么事实会推翻它、何时复核。记录当下的情绪，方便日后对照当时的判断。</dd>
+        </div>
+        <div>
+          <dt>止损 20%，账户会亏多少？</dt>
+          <dd>假设总资金 100,000，仓位硬顶 5%，按上限投入就是 5,000。若以亏损 20% 退出，预计亏损 1,000，净值下降 1%（5% × 20%）。这里的「最大痛感亏损」是情景估算，跳空或滑点可能让实际亏损更大。</dd>
+        </div>
+        <div>
+          <dt>如何理解赔率和门禁？</dt>
+          <dd>预期上涨空间除以止损幅度得到盈亏比。例如 40% ÷ 20% = 2 倍，不代表胜率。门禁会列出缺项和风险；「可按计划执行」只表示通过清单规则，不构成投资建议。</dd>
+        </div>
+        <div>
+          <dt>如何保留记录？</dt>
+          <dd>草稿自动保存在当前浏览器，不跨设备同步。切换标的前可先下载 .md 文件。「清空」会保留账户资金和币种，共用设备上请留意。</dd>
+        </div>
+      </dl>
+    </section>
 
     <section class="tool-related-posts" aria-label="相关思考与方法论">
       <div class="tool-section-head">

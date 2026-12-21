@@ -69,7 +69,7 @@ assets/js/main.js    语言切换 + 文章筛选
 
 ## 工具基础设施 / BLOG-012
 
-三个工具通过 front matter 声明 `title`、`description`、`tool_id`，共享 `_includes/tool-head.html` 和 `_includes/tool-scripts.html`。保留独立工具布局、URL 和现有本地数据；分享图暂复用站点图，可用 `image` 字段覆盖。`./check` 同时检查三页的唯一元数据、GTM、事件脚本、静态资源与 sitemap。
+三个工具通过 front matter 声明 `title`、`description`、`tool_id` 和 `image`，共享 `_includes/tool-head.html` 和 `_includes/tool-scripts.html`。每页在原 URL 提供静态使用说明（`section#guide`），使用独立的 1200×630 分享图 `/assets/images/tools/<tool_id>.png`。`./check` 检查说明入口、OG / Twitter / WebApplication 图片一致性、唯一元数据、GTM、事件脚本、静态资源与 sitemap。
 
 工具事件复用 GTM 加载的 Google 标签，通过标准 `gtag` 命令队列和 `send_to` 指向现有 GA4；不新增第二份 gtag.js，也不再同时发送同名 GTM 自定义事件。普通 `./preview` 不发送工具事件。原清单的 `tool_copy` 已被下表统一口径替代，`tool_start` 参数改用 `tool_id`。
 

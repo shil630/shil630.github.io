@@ -5,12 +5,12 @@ investment-checklist:
   title_en: "Investment Decision Checklist"
   eyebrow_zh: "投资工具"
   eyebrow_en: "Investing Tool"
-  desc_zh: "下单前 90 秒风险算账与决策门禁：算清真实最大亏损与净值冲击，写下核心命题与退出底线。"
-  desc_en: "90-second pre-trade risk calculator & decision gate: quantify max dollar pain, thesis, and exit triggers."
+  desc_zh: "下单前 90 秒：估算触及止损时的亏损金额与净值冲击，写下核心命题与退出底线。"
+  desc_en: "A 90-second pre-trade check: estimate loss at your stop and portfolio impact, then record your thesis and exit triggers."
   cta_zh: "打开检查清单"
   cta_en: "Open checklist"
   application_category: "FinanceApplication"
-  feature_list: "90秒下单前决策门禁、仓位与止损真实亏损算账、净值冲击与赔率计算、情绪温度自检、本地自动草稿保存、Markdown 导出、持见长期追踪衔接"
+  feature_list: "90秒下单前决策门禁、仓位与止损亏损估算、净值冲击与赔率计算、情绪温度自检、本地自动草稿保存、Markdown 导出、持见长期追踪衔接"
 
 preflop-range:
   id: "preflop-range"
