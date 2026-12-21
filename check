@@ -71,6 +71,43 @@ def assert!(condition, message)
   abort message unless condition
 end
 
+def check_author!(author, page)
+  assert!(author && author["@type"] == "Person" && author["name"] == "石亮" &&
+          author["@id"] == "https://shiliang.me/#person" && author["url"] == "https://shiliang.me/about/" &&
+          Array(author["alternateName"]).sort == ["Liang Shi", "石亮正EV"], "#{page} 作者身份或档案链接不正确")
+end
+
+origin = "https://shiliang.me"
+redirects = {
+  "/posts/2026/08/15/left-right-entry-costs/" => "/posts/2026/08/15/left-right-trade-costs/",
+  "/posts/2026/08/23/investment-tilt-rules/" => "/posts/2026/09/01/investment-tilt-reset/"
+}
+sitemap = Nokogiri::XML(File.read(File.join(build_dir, "sitemap.xml"))) { |cfg| cfg.strict.nonet }
+urls = sitemap.remove_namespaces!.xpath("/urlset/url/loc").map(&:text)
+assert!(urls.uniq == urls, "sitemap 存在重复 URL")
+%w[/ /about/ /archive/ /work/ /tools/].each do |path|
+  assert!(urls.include?(origin + path), "sitemap 缺少 #{path}")
+end
+urls.each do |url|
+  assert!(url.start_with?(origin + "/") && !url.split("/").include?(".."), "sitemap 地址错误：#{url}")
+  path = URI.parse(url).path
+  file = File.join(build_dir, path)
+  file = File.join(file, "index.html") if path.end_with?("/")
+  assert!(File.file?(file), "sitemap 指向不存在的产物：#{url}")
+  doc = Nokogiri::HTML(File.read(file, encoding: "UTF-8"))
+  assert!(doc.css('meta[name="robots"]').none? { |m| m["content"].to_s.match?(/\b(noindex|none)\b/i) },
+          "sitemap 不应包含 noindex 页面：#{url}")
+  assert!(doc.css('link[rel="canonical"]').map { |n| n["href"] } == [url], "sitemap 与 canonical 不一致：#{url}")
+end
+redirects.each do |old, target|
+  doc = Nokogiri::HTML(File.read(File.join(build_dir, old, "index.html"), encoding: "UTF-8"))
+  assert!(!urls.include?(origin + old) && urls.include?(origin + target), "#{old} 重定向收录错误")
+  assert!(doc.at_css('meta[http-equiv="refresh"]')&.[]("content") == "0; url=#{origin}#{target}" &&
+          doc.at_css('link[rel="canonical"]')&.[]("href") == origin + target &&
+          doc.at_css('a')&.[]("href") == origin + target, "#{old} 应直接跳转到 #{target}")
+end
+puts "✓ sitemap #{urls.size} 个 URL 均与 canonical 一致且无 noindex，#{redirects.size} 条历史链接跳转正常"
+
 home = File.read(File.join(build_dir, "index.html"), encoding: "UTF-8")
 home_doc = Nokogiri::HTML(home)
 assert!(home.include?('<html lang="zh">'), "首页 html[lang] 不是 zh")
@@ -83,8 +120,20 @@ markers = ["精选", "最新文章", "自建决策工具", "UX 作品集", "订�
 positions = markers.map { |marker| home.index(marker) }
 assert!(positions.none?(&:nil?) && positions == positions.sort, "首页内容顺序不符合预期")
 
-article_paths = Dir.glob(File.join(build_dir, "posts", "**", "index.html"))
+article_paths = Dir.glob(File.join(build_dir, "posts", "**", "index.html")).reject do |file|
+  redirects.key?(file.delete_prefix(build_dir).delete_suffix("index.html"))
+end
 assert!(!article_paths.empty?, "未生成任何文章页")
+article_paths.each do |file|
+  path = file.delete_prefix(build_dir).delete_suffix("index.html")
+  doc = Nokogiri::HTML(File.read(file, encoding: "UTF-8"))
+  posts = doc.css('script[type="application/ld+json"]').map { |n| JSON.parse(n.text) }
+             .select { |node| node["@type"] == "BlogPosting" }
+  assert!(posts.size == 1 && posts.first["url"] == origin + path, "#{path} BlogPosting 缺失、重复或 URL 错误")
+  assert!(urls.include?(origin + path), "sitemap 缺少文章：#{path}") unless doc.at_css('meta[name="robots"][content*="noindex"]')
+  check_author!(posts.first["author"], path)
+end
+puts "✓ #{article_paths.size} 篇文章均关联统一作者"
 article = File.read(article_paths.max, encoding: "UTF-8")
 assert!(article.include?('<html lang="zh">'), "文章页 html[lang] 不是 zh")
 assert!(article.include?('<article class="post wrap" lang="zh">'), "文章正文 lang 不是 zh")
@@ -113,7 +162,6 @@ tool_ids = tool_dirs.sort
 assert!(tool_ids.size >= 3, "工具目录少于预期：#{tool_ids.inspect}")
 tool_titles = []
 tool_descriptions = []
-sitemap = File.read(File.join(build_dir, "sitemap.xml"))
 tool_ids.each do |tool_id|
   relative_path = "tools/#{tool_id}/index.html"
   assert!(File.file?(File.join(build_dir, relative_path)), "工具页缺失：#{tool_id}")
@@ -162,7 +210,7 @@ tool_ids.each do |tool_id|
   assert!(webapp["browserRequirements"] == "Requires JavaScript. Requires HTML5.", "#{tool_id} WebApplication browserRequirements 声明不正确")
   assert!(webapp["isAccessibleForFree"] == true, "#{tool_id} WebApplication isAccessibleForFree 必须为 true")
   assert!(webapp.dig("offers", "@type") == "Offer" && webapp.dig("offers", "price") == "0", "#{tool_id} WebApplication offers 必须为免费 Offer")
-  assert!(webapp.dig("author", "@type") == "Person" && webapp.dig("author", "name") == "石亮 / Liang Shi", "#{tool_id} WebApplication author 声明不正确")
+  check_author!(webapp["author"], tool_id)
   assert!(webapp["permissions"] && webapp["permissions"].include?("浏览器本地运行"), "#{tool_id} WebApplication permissions 必须包含本地运行隐私声明")
   assert!(webapp["featureList"] && !webapp["featureList"].strip.empty?, "#{tool_id} WebApplication featureList 缺少功能特性清单")
 
@@ -179,7 +227,7 @@ tool_ids.each do |tool_id|
   trackers = doc.css('script[src^="/assets/js/tool-analytics.js"]')
   assert!(trackers.size == 1 && trackers.first['data-tool-id'] == tool_id && trackers.first['data-measurement-id'] == 'G-MQH963M94G', "#{tool_id} 工具埋点配置不正确")
   assert!(!html.include?("{%") && !html.include?("{{"), "#{tool_id} 存在未渲染 Liquid")
-  assert!(sitemap.include?(canonical), "#{tool_id} 未进入 sitemap")
+  assert!(urls.include?(canonical), "#{tool_id} 未进入 sitemap")
   resources = doc.css('script[src], link[rel="icon"], link[rel="alternate icon"]').map { |el| el['src'] || el['href'] }
   resources << head.at_css('meta[property="og:image"]')['content']
   resources << head.at_css('meta[name="twitter:image"]')['content']
@@ -261,6 +309,10 @@ about_graph = about_schemas.flat_map { |s| s["@graph"] || [s] }
 profile_node = about_graph.find { |n| n["@type"] == "ProfilePage" }
 person_node = about_graph.find { |n| n["@type"] == "Person" && n["@id"] == "https://shiliang.me/#person" }
 assert!(profile_node && person_node, "about 页缺少 ProfilePage / Person 结构化数据")
+check_author!(person_node, "/about/")
+assert!(profile_node.dig("mainEntity", "@id") == person_node["@id"], "ProfilePage 未指向统一作者")
+website = home_doc.css('script[type="application/ld+json"]').map { |n| JSON.parse(n.text) }.find { |n| n["@type"] == "WebSite" }
+check_author!(website&.dig("author"), "/")
 assert!(person_node["sameAs"].is_a?(Array) && !person_node["sameAs"].empty?, "about 页 Person 缺少 sameAs 社交档案关联")
 assert!(person_node["jobTitle"].to_s.include?("体验设计总监"), "about 页 Person jobTitle 未同步体验设计总监")
 assert!(about_doc.at_css('.about-intro a[href="https://thesisee.com"]'), "about 页简介缺少持见 thesisee.com 超链接")
@@ -284,16 +336,15 @@ article_schemas = article_doc.css('script[type="application/ld+json"]').map { |n
 article_breadcrumb = article_schemas.find { |s| s["@type"] == "BreadcrumbList" }
 assert!(article_breadcrumb && article_breadcrumb["itemListElement"]&.size == 3, "文章页缺少 3 级 BreadcrumbList 结构化数据")
 
-%w[drafts/index.html 404.html page/2/index.html].each do |rel|
+paginated = Dir.glob("page/*/index.html", base: build_dir)
+(%w[drafts/index.html 404.html] + paginated).each do |rel|
   fpath = File.join(build_dir, rel)
   next unless File.file?(fpath)
   rdoc = Nokogiri::HTML(File.read(fpath, encoding: "UTF-8"))
   robots = rdoc.at_css('meta[name="robots"]')&.[]("content").to_s
   assert!(robots.include?("noindex"), "#{rel} 必须输出 meta robots noindex")
 end
-assert!(!sitemap.include?("404.html"), "sitemap.xml 不应包含 404.html")
-assert!(!sitemap.include?("/drafts/"), "sitemap.xml 不应包含 /drafts/")
-assert!(!sitemap.include?("google104eaf0e822d4aad.html"), "sitemap.xml 不应包含站点验证文件")
+assert!(urls.none? { |url| url.end_with?("404.html", "/drafts/", "google104eaf0e822d4aad.html") }, "sitemap 不应包含错误页、草稿或验证文件")
 puts "✓ 核心页面 Meta/OG、ProfilePage+Person、文章 BreadcrumbList/作者卡 与 noindex/sitemap 清理正常"
 
 latest_count = home.scan('class="post-item"').length

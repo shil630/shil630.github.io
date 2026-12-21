@@ -14,11 +14,7 @@
       }
     },
     {
-      "@type": "Person",
-      "@id": "{{ '/' | absolute_url }}#person",
-      "name": "石亮",
-      "alternateName": "Liang Shi",
-      "url": "{{ '/about/' | absolute_url }}",
+      {% include author-identity.html %},
       "mainEntityOfPage": "{{ '/about/' | absolute_url }}",
       "image": "{{ site.logo | absolute_url }}",
       "email": "mailto:{{ site.email }}",

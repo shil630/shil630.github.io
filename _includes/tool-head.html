@@ -53,11 +53,7 @@
         "price": "0",
         "priceCurrency": "CNY"
       },
-      "author": {
-        "@type": "Person",
-        "name": {{ site.author | jsonify }},
-        "url": "{{ '/about/' | absolute_url }}"
-      },
+      "author": { {% include author-identity.html %} },
       "inLanguage": "zh-CN",
       "image": "{{ tool_image }}",
       "featureList": {{ app_features | jsonify }},

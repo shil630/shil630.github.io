@@ -48,6 +48,7 @@ plugins:
   - jekyll-feed
   - jekyll-seo-tag
   - jekyll-paginate
+  - jekyll-redirect-from
   - jekyll-sitemap
 
 # 把 _pages 里的页面纳入构建
@@ -69,6 +70,12 @@ defaults:
       image: "/assets/images/blog-home-og-1200x630.png"
   - scope:
       path: "google104eaf0e822d4aad.html"
+    values:
+      sitemap: false
+  # jekyll-paginate 输出的 /page/:num/ 保留 noindex, follow，不提交给搜索引擎。
+  - scope:
+      path: "page"
+      type: "pages"
     values:
       sitemap: false
 
