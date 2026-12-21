@@ -1,0 +1,36 @@
+{% comment %}Development only: show the last CTA across same-tab navigations, without GTM.{% endcomment %}
+<script id="cta-preview-script">
+(function () {
+  try {
+    var key = "preview-cta";
+    if (new URLSearchParams(location.search).get("cta_debug") === "1") {
+      sessionStorage.setItem(key, JSON.stringify({ count: 0 }));
+    }
+    var last = JSON.parse(sessionStorage.getItem(key));
+    if (!last || !window.siteAnalytics) return;
+    var panel = document.createElement("output");
+    panel.style.cssText = "display:block;position:fixed;bottom:12px;left:12px;max-width:calc(100% - 24px);box-sizing:border-box;z-index:99999;background:#17212b;color:white;padding:10px 14px;border-radius:8px;font:13px/1.6 monospace;overflow-wrap:anywhere";
+    var label = document.createElement("span");
+    var close = document.createElement("button");
+    close.type = "button";
+    close.textContent = "关闭";
+    close.style.cssText = "margin-left:10px;color:white;background:transparent;border:0;text-decoration:underline;cursor:pointer";
+    close.onclick = function () {
+      sessionStorage.removeItem(key);
+      panel.remove();
+      window.siteAnalytics.track = original;
+    };
+    panel.append(label, close);
+    document.body.appendChild(panel);
+    label.textContent = last.text || "本地验收 · 请点击专题或工具卡片";
+    var original = window.siteAnalytics.track;
+    window.siteAnalytics.track = function (name, params) {
+      if (name !== "cta_click") return original(name, params);
+      last.text = "本地 #" + (++last.count) + " " + name + " · " +
+        [params.cta_type, params.placement, params.content_slug].join(" / ");
+      label.textContent = last.text;
+      try { sessionStorage.setItem(key, JSON.stringify(last)); } catch (_) {}
+    };
+  } catch (_) { /* Storage may be disabled. */ }
+})();
+</script>

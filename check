@@ -163,6 +163,18 @@ urls.each do |url|
   file = File.join(file, "index.html") if path.end_with?("/")
   assert!(File.file?(file), "sitemap 指向不存在的产物：#{url}")
   doc = Nokogiri::HTML(File.read(file, encoding: "UTF-8"))
+  assert!(!doc.at_css('script#cta-preview-script'), "#{path} 不应发布本地 CTA 验收面板")
+  if doc.at_css('[data-track-cta]')
+    cta_scripts = doc.css('script[src^="/assets/js/analytics.js"]')
+    assert!(cta_scripts.size == 1 && cta_scripts.first['data-measurement-id'] == 'G-MQH963M94G',
+            "#{path} CTA 脚本缺失、重复或 GA4 配置不正确")
+    assert!(doc.css('script').count { |s| s.text.include?('googletagmanager.com/gtm.js') } == 1,
+            "#{path} GTM 缺失或重复")
+    doc.css('[data-track-cta]').each do |cta|
+      assert!(%w[data-cta-type data-placement].all? { |key| !cta[key].to_s.strip.empty? },
+              "#{path} CTA 缺少类型或位置")
+    end
+  end
   assert!(doc.css('meta[name="robots"]').none? { |m| m["content"].to_s.match?(/\b(noindex|none)\b/i) },
           "sitemap 不应包含 noindex 页面：#{url}")
   assert!(doc.css('link[rel="canonical"]').map { |n| n["href"] } == [url], "sitemap 与 canonical 不一致：#{url}")
@@ -475,10 +487,11 @@ topics = {"investing" => ["投资", "investment-checklist"], "poker" => ["德州
 topics.each do |slug, (series, tool_id)|
   path = "/topics/#{slug}/"
   assert!(urls.include?(origin + path) && llms.include?(origin + path) && llms_full.include?(origin + path), "#{path} 未进入站点或 AI 索引")
-  assert!(archive_doc.at_css(%Q(.topic-links a[href="#{path}"])) && cmd_pages.count(path) == 1, "#{path} 缺少归档或快捷搜索入口")
+  assert!(archive_doc.at_css(%Q(.topic-links a[href="#{path}"][data-track-cta][data-cta-type="topic_hub"])) && cmd_pages.count(path) == 1, "#{path} 缺少归档埋点或快捷搜索入口")
   doc = Nokogiri::HTML(File.read(File.join(build_dir, path, "index.html"), encoding: "UTF-8"))
   assert!(doc.css("h1").size == 1 && doc.at_css('meta[name="description"]') && doc.at_css('meta[property="og:image"]'), "#{path} 缺少标题、摘要或分享图")
   links = doc.css(".topic-section a.archive-card").map { |a| a["href"] }
+  assert!(doc.css('.topic-section a.archive-card[data-track-cta][data-cta-type="topic_article"]').size == links.size, "#{path} 专题文章埋点缺失")
   config = YAML.safe_load(File.read("_pages/#{slug}.html").split(/^---$/, 3)[1])
   picks = doc.css('a[data-placement="topic_picks"]').map { |a| File.basename(a["href"]) }
   assert!(picks == config.fetch("picks"), "#{path} 导读文章缺失或顺序有误，请检查 slug 和发布状态")
@@ -487,11 +500,12 @@ topics.each do |slug, (series, tool_id)|
   assert!(!native.empty? && (native - links).empty?, "#{path} 未完整覆盖本系列")
   native.each do |href|
     post = Nokogiri::HTML(File.read(File.join(build_dir, href, "index.html"), encoding: "UTF-8"))
-    assert!(post.at_css(%Q(a.post-series-badge[href="#{path}"])), "#{href} 系列徽章未返回对应专题")
+    assert!(post.at_css(%Q(a.post-series-badge[href="#{path}"][data-track-cta][data-cta-type="article_series"])), "#{href} 系列徽章的专题链接或埋点缺失")
   end
   tool_path = "/tools/#{tool_id}/"
   tool = Nokogiri::HTML(File.read(File.join(build_dir, tool_path, "index.html"), encoding: "UTF-8"))
-  assert!(doc.at_css(%Q(.topic-tool[href="#{tool_path}"][data-cta-type="topic_tool"])) && tool.at_css(%Q(.tool-topic-link[href="#{path}"])), "#{path} 与工具未双向链接")
+  assert!(doc.at_css(%Q(.topic-tool[href="#{tool_path}"][data-track-cta][data-cta-type="topic_tool"])) &&
+          tool.at_css(%Q(.tool-topic-link[href="#{path}"][data-track-cta][data-cta-type="tool_topic"])), "#{path} 与工具的双向链接或埋点缺失")
   schemas = doc.css('script[type="application/ld+json"]').map { |n| JSON.parse(n.text) }
   crumbs = schemas.find { |node| node["@type"] == "BreadcrumbList" }
   assert!(crumbs&.fetch("itemListElement")&.map { |c| c["item"] } == [origin + "/", origin + "/archive/", origin + path], "#{path} 面包屑路径不正确")

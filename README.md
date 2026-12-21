@@ -121,7 +121,9 @@ node tests/discovery-report.cjs 2026-11 ai
 
 三个工具通过 front matter 声明 `title`、`description`、`tool_id` 和 `image`，共享 `_includes/tool-head.html` 和 `_includes/tool-scripts.html`。每页在原 URL 提供静态使用说明（`section#guide`），使用独立的 1200×630 分享图 `/assets/images/tools/<tool_id>.png`。`./check` 检查说明入口、OG / Twitter / WebApplication 图片一致性、唯一元数据、GTM、事件脚本、静态资源与 sitemap。
 
-工具事件复用 GTM 加载的 Google 标签，通过标准 `gtag` 命令队列和 `send_to` 指向现有 GA4；不新增第二份 gtag.js，也不再同时发送同名 GTM 自定义事件。普通 `./preview` 不发送工具事件。原清单的 `tool_copy` 已被下表统一口径替代，`tool_start` 参数改用 `tool_id`。
+工具事件和 `cta_click` 复用 GTM 加载的 Google 标签，通过标准 `gtag` 命令队列和 `send_to` 指向现有 GA4；不新增第二份 gtag.js，也不再同时发送同名 GTM 自定义事件。普通预览不发送这些事件。原清单的 `tool_copy` 已被下表统一口径替代，`tool_start` 参数改用 `tool_id`。
+
+开发预览打开 `/archive/?cta_debug=1`，同一标签页点击「投资决策 → 投资决策检查清单 → 浏览投资决策专题」。底栏按顺序显示次数、`cta_type`、`placement`、`content_slug`（来源），点击「关闭」清除记录。此面板仅验证页面点击和参数，正式收数需部署后在 GA4 复验。
 
 实现依据：[Google 标签事件 API](https://developers.google.com/tag-platform/gtagjs/reference)、[事件路由与 send_to](https://developers.google.com/tag-platform/gtagjs/routing)。
 

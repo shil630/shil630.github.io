@@ -1,4 +1,4 @@
 {% assign topic = site.pages | where: "layout", "topic" | where: "tool_id", page.tool_id | first %}
 {% if topic %}
-<a class="tool-post-link tool-topic-link" href="{{ topic.url | relative_url }}">浏览{{ topic.title }}专题 →</a>
+<a class="tool-post-link tool-topic-link" href="{{ topic.url | relative_url }}" data-track-cta data-cta-type="tool_topic" data-placement="tool_footer">浏览{{ topic.title }}专题 →</a>
 {% endif %}

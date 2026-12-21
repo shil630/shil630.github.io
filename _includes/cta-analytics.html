@@ -1,0 +1,4 @@
+<script src="{{ '/assets/js/analytics.js' | relative_url }}?v={{ site.time | date: '%s' }}"
+  {% if include.tool_id %}data-tool-id="{{ include.tool_id | escape }}"{% endif %}
+  {% if jekyll.environment == 'production' and site.google_tag_manager and site.google_tag_manager != '' and site.google_analytics and site.google_analytics != '' %}data-measurement-id="{{ site.google_analytics | escape }}"{% endif %}></script>
+{% if jekyll.environment == 'development' %}{% include cta-preview.html %}{% endif %}
