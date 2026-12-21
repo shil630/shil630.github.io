@@ -33,7 +33,7 @@
             </a>
           </li>
           <li>
-            <a href="{{ '/archive/' | relative_url }}"{% if page.url contains 'archive' %} class="active" aria-current="page"{% endif %}>
+            <a href="{{ '/archive/' | relative_url }}"{% if page.url contains 'archive' %} class="active" aria-current="page"{% elsif page.layout == 'topic' %} class="active" aria-current="location"{% endif %}>
               <span data-en="Articles" data-zh="文章">文章</span>
             </a>
           </li>

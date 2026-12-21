@@ -567,15 +567,20 @@
       c.classList.toggle("active", c.getAttribute("data-filter") === currentLangFilter);
     });
     seriesChips.forEach(function (c) {
-      c.classList.toggle("active", c.getAttribute("data-series") === currentSeriesFilter);
+      var active = c.getAttribute("data-series") === currentSeriesFilter;
+      c.classList.toggle("active", active);
+      if (active) c.setAttribute("aria-current", "true");
+      else c.removeAttribute("aria-current");
     });
     // Hide archive year groups that have no visible items
     document.querySelectorAll(".archive-year").forEach(function (group) {
       var groupItems = group.querySelectorAll(".archive-item");
-      var any = Array.prototype.some.call(groupItems, function (i) {
+      var count = Array.prototype.filter.call(groupItems, function (i) {
         return i.style.display !== "none";
-      });
-      group.style.display = any ? "" : "none";
+      }).length;
+      var counter = group.querySelector("[data-year-count]");
+      if (counter) counter.textContent = count;
+      group.style.display = count ? "" : "none";
     });
     // Hide featured section when all its items are hidden
     document.querySelectorAll(".featured-section").forEach(function (section) {

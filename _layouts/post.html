@@ -16,7 +16,8 @@ layout: default
       <span class="post-updated">· <span data-en="Updated" data-zh="更新于">更新于</span> <time datetime="{{ page.last_modified_at | date_to_xmlschema }}">{{ page.last_modified_at | date: "%Y-%m-%d" }}</time></span>
       {% endif %}
       {% if page.series %}
-      <a class="post-series-badge" href="{{ '/archive/' | relative_url }}?series={{ page.series | url_encode }}">{{ page.series }}</a>
+      {% assign topic = site.pages | where: "layout", "topic" | where: "topic_series", page.series | first %}
+      <a class="post-series-badge" href="{% if topic %}{{ topic.url | relative_url }}{% else %}{{ '/archive/' | relative_url }}?series={{ page.series | url_encode }}{% endif %}" data-track-cta data-cta-type="article_series" data-placement="post_header">{{ page.series | escape }}</a>
       {% endif %}
       {% assign has_zh = false %}{% assign has_en = false %}
       {% for post in site.posts %}{% if post.draft != true %}{% if post.lang == 'zh' %}{% assign has_zh = true %}{% elsif post.lang == 'en' %}{% assign has_en = true %}{% endif %}{% endif %}{% endfor %}
