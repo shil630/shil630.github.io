@@ -9,6 +9,13 @@ tags: [投资系统, 仓位管理, 决策清单, 期望值]
 description: "从一笔 PayPal 的价值陷阱，到 LITE 的小仓试错：我怎样用 EV、SIZE、EXIT 把买入前最容易跳过的问题写下来。"
 series: 投资
 related_tool: investment-checklist
+sources:
+  - title: "NVIDIA 与 Lumentum 多年战略合作公告"
+    publisher: "Lumentum"
+    url: "https://investor.lumentum.com/financial-news-releases/news-details/2026/NVIDIA-Announces-Strategic-Partnership-With-Lumentum-to-Develop-State-of-the-Art-Optics-Technology/default.aspx"
+  - title: "Lumentum FY2026 Q3 财报 · 8-K 附件 99.1"
+    publisher: "SEC EDGAR"
+    url: "https://www.sec.gov/Archives/edgar/data/1633978/000162828026030530/lite_ex991xq3fy26.htm"
 ---
 
 我买 PayPal 时，脑子里只有一句话：**都跌成这样了，还能差到哪儿去？**

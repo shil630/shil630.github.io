@@ -24,6 +24,29 @@ Liang Shi · Positive EV, built with Jekyll & GitHub Pages.
 3. 正文用 Markdown 编写。图片放 `assets/images/`,用 `![说明](/assets/images/xxx.jpg)` 引用。
 4. `git add . && git commit -m "new post" && git push`。约 1–2 分钟后自动发布。
 
+### 可选的文章资料
+
+以下字段由内容作者按需提供。没有资料时直接省略，不会显示空白模块。
+
+```yaml
+key_points:
+  - "第一条核心结论"
+  - "第二条核心结论"
+last_modified_at: 2026-07-10 12:00:00 -0400
+sources:
+  - title: "资料标题"
+    url: "https://example.org/report"
+    publisher: "发布机构"
+    date: "2026-07-01"
+```
+
+- `key_points` 为 2–4 条不同的非空纯文本；`last_modified_at` 仅用于实际修订，带时区，不早于发布且不晚于当前时间。
+- `sources` 按填写顺序展示在正文末尾，并同步到 `/llms-full.txt`。每条必填标题和唯一 HTTPS 链接；机构和原资料发布日期（YYYY-MM-DD）选填。校验格式，不代替核实来源。
+- 页面自带 H1，正文从 `##` 开始，不跳级。检查以生成的正文为准，代码示例里的井号不会被当作标题。
+- 正文图片使用 `![说明](/assets/images/posts/.../图.png)`。新增或替换图片后运行 `./check --update-images` 更新 `_data/post_images.yml`，再运行 `./check` 验证并随文章提交尺寸表。PNG、SVG 直接读取，其他格式使用 macOS 的 sips。外部图片不会下载。
+
+本地静态预览的 `text/plain` 响应未指定字符集，因此仅在 development 模式给两份 `llms*.txt` 输出 UTF-8 BOM，避免浏览器误判中文编码。生产环境保留无 BOM 的 Markdown 标题开头。
+
 ## 目录结构 / Structure
 
 ```

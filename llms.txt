@@ -3,7 +3,7 @@ permalink: /llms.txt
 layout: null
 sitemap: false
 ---
-# {{ site.title }}
+{% if jekyll.environment == "development" %}{{ "%EF%BB%BF" | url_decode }}{% endif %}# {{ site.title }}
 
 > {{ site.description }}
 

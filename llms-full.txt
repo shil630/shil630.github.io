@@ -3,7 +3,7 @@ permalink: /llms-full.txt
 layout: null
 sitemap: false
 ---
-# {{ site.title }} — 完整语料索引 (Full Corpus)
+{% if jekyll.environment == "development" %}{{ "%EF%BB%BF" | url_decode }}{% endif %}# {{ site.title }} — 完整语料索引 (Full Corpus)
 
 > {{ site.description }}
 
@@ -53,6 +53,9 @@ sitemap: false
 - 摘要: {{ post.description | default: post.subtitle | strip_html | strip_newlines }}{% if post.key_points.size > 0 %}
 - 核心结论:
 {% for point in post.key_points %}  - {{ point }}
+{% endfor %}{% endif %}{% if post.sources.size > 0 %}
+- 参考来源:
+{% for source in post.sources %}  - {{ source.title }}{% if source.publisher %} · {{ source.publisher }}{% endif %}{% if source.date %} · {{ source.date | date: "%Y-%m-%d" }}{% endif %} — {{ source.url }}
 {% endfor %}{% endif %}
 
 {{ post.content | strip_html | replace: "

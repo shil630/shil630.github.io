@@ -38,7 +38,7 @@ layout: default
     <p class="post-key-points-title" data-en="Key takeaways" data-zh="核心结论">核心结论</p>
     <ul>
       {% for point in page.key_points %}
-      <li>{{ point }}</li>
+      <li>{{ point | escape }}</li>
       {% endfor %}
     </ul>
   </aside>
@@ -47,8 +47,39 @@ layout: default
   <nav class="post-minimap" id="post-minimap" aria-label="章节导航" hidden></nav>
 
   <div class="prose">
-    {{ content | replace: '<img src=', '<img loading="lazy" decoding="async" src=' }}
+    {%- assign fragments = content | split: '<img src="' -%}
+    {%- for fragment in fragments -%}
+      {%- unless forloop.first -%}
+        {%- assign src = fragment | split: '"' | first | split: '?' | first | split: '#' | first -%}
+        {%- assign size = site.data.post_images[src] -%}
+        {%- assign attributes = fragment | split: '>' | first -%}
+        <img loading="lazy" decoding="async"{% if size %}{% unless attributes contains ' width=' %} width="{{ size[0] }}"{% endunless %}{% unless attributes contains ' height=' %} height="{{ size[1] }}"{% endunless %}{% endif %} src="
+      {%- endunless -%}
+      {{- fragment -}}
+    {%- endfor -%}
   </div>
+
+  {% if page.sources.size > 0 %}
+  <section class="post-sources" id="sources" aria-labelledby="sources-title">
+    <h2 id="sources-title" data-zh="参考来源" data-en="Sources">参考来源</h2>
+    <ol>
+      {% for source in page.sources %}
+      {% assign scheme = source.url | slice: 0, 8 %}
+      {% if scheme == 'https://' and source.title != blank %}
+      <li>
+        <a href="{{ source.url | escape }}" rel="external noopener noreferrer" target="_blank">{{ source.title | escape }}<span aria-hidden="true">&nbsp;↗</span></a>
+        {% if source.publisher or source.date %}
+        <div class="post-source-meta">
+          {% if source.publisher %}<span>{{ source.publisher | escape }}</span>{% endif %}
+          {% if source.date %}<time datetime="{{ source.date | date: '%Y-%m-%d' }}">{{ source.date | date: '%Y-%m-%d' }}</time>{% endif %}
+        </div>
+        {% endif %}
+      </li>
+      {% endif %}
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
 
   {% if page.related_tool and site.data.tools[page.related_tool] %}
   {% assign tool = site.data.tools[page.related_tool] %}

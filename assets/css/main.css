@@ -3027,6 +3027,38 @@ a.text-cta:hover { text-decoration: underline; }
   text-decoration: none;
 }
 
+/* ---------- Article sources ---------- */
+.post-sources {
+  margin: 40px 0 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 96px;
+}
+.post-sources h2 { margin: 0 0 12px; font-size: 1.125rem; }
+.post-sources ol { margin: 0; padding-left: 1.5em; }
+.post-sources li { padding-left: 4px; font-size: .9375rem; line-height: 1.65; }
+.post-sources li + li { margin-top: 14px; }
+.post-sources li::marker { color: var(--fg-faint); font-variant-numeric: tabular-nums; }
+.post-sources a {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.post-sources a span, .post-sources a:hover { color: var(--accent); }
+.post-source-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 2px;
+  color: var(--fg-faint);
+  font-size: .8125rem;
+  overflow-wrap: anywhere;
+}
+.post-source-meta time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
 /* ---------- Post Author Attribution Card ---------- */
 .post-author-card {
   display: flex;
