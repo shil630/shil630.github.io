@@ -423,8 +423,9 @@
   .page .about-details .about-resume-grid + h2 { margin-top: 32px; }
   .site-main .about-details :is(.about-focus-card, .about-contact-card) { padding-block: 14px; }
 }
+/* History restoration starts before the panel controller is initialized. */
+html:has(body[data-content-slug="about"]) { scroll-behavior: auto; overflow-anchor: none; }
 @media screen and (prefers-reduced-motion: no-preference) {
-  html:has([data-about-screen]) { scroll-behavior: auto; overflow-anchor: none; }
   /* Keep both panels in reading and tab order, even while one is offscreen. */
   [data-about-screen="intro"] :is(.about-details, .site-footer),
   [data-about-screen="details"] .about-opening { opacity: 0; }

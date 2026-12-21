@@ -200,6 +200,13 @@ test('fresh keyboard, touch and reverse gestures release the landing immediately
   scroll(790, 'intro', 160);
 });
 
+test('history restores the second panel before any turn, including its reading position', () => {
+  assert.match(css, /html:has\(body\[data-content-slug="about"\]\)\s*\{[^}]*scroll-behavior: auto/);
+  const { env, dataset } = aboutPage(898);
+  assert.equal(dataset.aboutScreen, 'details');
+  assert.equal(env.scrollY, 898);
+});
+
 test('layout changes keep details and its offset regardless of scroll/resize ordering', () => {
   const { env, intro, scroll, events, header } = aboutPage(875);
   intro.offsetHeight = 700;
