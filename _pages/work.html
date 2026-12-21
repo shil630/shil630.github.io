@@ -1,6 +1,7 @@
 ---
 layout: default
 title: "UX 作品集"
+title_en: Work
 description: "石亮（Liang Shi）的企业级 UX 设计作品集：涵盖 UniFi Site Manager 等复杂系统的 UX 策略、端到端工作流、跨平台体验与设计系统实践。"
 permalink: /work/
 image: "/assets/images/work/unifi-site-manager.png"
@@ -8,46 +9,26 @@ image: "/assets/images/work/unifi-site-manager.png"
 <section class="work wrap">
   <header class="page-header sr-only">
     <h1 class="page-title" data-en="Work" data-zh="作品">作品</h1>
-    <p class="page-subtitle" data-en="Enterprise product strategy, core workflows, and design systems across hardware and software." data-zh="企业级软硬件产品的 UX 策略、核心流程与设计系统实践。">企业级软硬件产品的 UX 策略、核心流程与设计系统实践。</p>
+    <p class="page-subtitle" data-en="UX strategy, workflows, and design systems for enterprise hardware and software." data-zh="企业级软硬件产品的 UX 策略、核心流程与设计系统实践。">企业级软硬件产品的 UX 策略、核心流程与设计系统实践。</p>
   </header>
 
   <div class="work-list">
     {% for work in site.data.works.works %}
     <article class="work-item" id="{{ work.slug }}">
-      <div class="work-item-header">
-        <div class="work-item-heading">
-          <div class="work-item-meta">
-            <span class="work-item-eyebrow">0{{ forloop.index }}</span>
-            {% if work.subtitle_zh %}
-            <span class="work-item-sub" data-en="{{ work.subtitle_en }}" data-zh="{{ work.subtitle_zh }}">{{ work.subtitle_zh }}</span>
-            {% endif %}
-          </div>
-          <h2 class="work-item-title">{{ work.title }}</h2>
-        </div>
-        <div class="work-tags">
-          {% for tag in work.tags %}<span>{{ tag }}</span>{% endfor %}
-        </div>
+      <div class="work-item-copy">
+        <p class="work-item-meta">
+          <span class="work-item-number" aria-hidden="true">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
+          {{ work.title | escape }}
+        </p>
+        <h2 class="work-item-title" data-en="{{ work.challenge_en | escape }}" data-zh="{{ work.challenge_zh | escape }}">{{ work.challenge_zh | escape }}</h2>
+        <p class="work-item-summary" data-en="{{ work.description_en | escape }}" data-zh="{{ work.description_zh | escape }}">{{ work.description_zh | escape }}</p>
       </div>
-
-      <div class="work-item-media work-media--{{ work.media | default: 'flush' }}">
-        <button type="button" class="media-zoom-btn" data-lightbox-src="{{ work.image | relative_url }}" data-lightbox-alt="{{ work.alt }}" data-lightbox-title="{{ work.title }}" data-lightbox-sub-zh="{{ work.subtitle_zh }}" data-lightbox-sub-en="{{ work.subtitle_en }}">
-          <img src="{{ work.image | relative_url }}" alt="{{ work.alt }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}" decoding="async">
-          <span class="media-zoom-hint" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-            <span data-en="Inspect" data-zh="放大检视">放大检视</span>
-          </span>
-        </button>
-      </div>
-
-      <div class="work-item-grid">
-        <div class="work-detail-card">
-          <span class="work-detail-kicker" data-en="Overview" data-zh="核心目标">核心目标</span>
-          <p data-en="{{ work.description_en }}" data-zh="{{ work.description_zh }}">{{ work.description_zh }}</p>
-        </div>
-        <div class="work-detail-card work-detail-challenge">
-          <span class="work-detail-kicker" data-en="Design Question" data-zh="设计命题">设计命题</span>
-          <p data-en="{{ work.challenge_en }}" data-zh="{{ work.challenge_zh }}">{{ work.challenge_zh }}</p>
-        </div>
+      <div class="work-item-media">
+        {% if forloop.first %}
+          {% include work-image.html entry=work loading="eager" %}
+        {% else %}
+          {% include work-image.html entry=work %}
+        {% endif %}
       </div>
     </article>
     {% endfor %}
@@ -56,19 +37,12 @@ image: "/assets/images/work/unifi-site-manager.png"
   <h2 class="work-section-title" data-en="Beyond Products" data-zh="产品之外">产品之外</h2>
   <div class="capability-grid">
     {% for item in site.data.works.capabilities %}
-    <article class="capability-card">
+    <article class="capability-item">
+      <p class="capability-eyebrow" data-en="{{ item.eyebrow_en | escape }}" data-zh="{{ item.eyebrow_zh | escape }}">{{ item.eyebrow_zh | escape }}</p>
+      <h3 class="capability-title" data-en="{{ item.title_en | escape }}" data-zh="{{ item.title_zh | escape }}">{{ item.title_zh | escape }}</h3>
+      <p class="capability-desc" data-en="{{ item.description_en | escape }}" data-zh="{{ item.description_zh | escape }}">{{ item.description_zh | escape }}</p>
       <div class="capability-media">
-        <button type="button" class="media-zoom-btn" data-lightbox-src="{{ item.image | relative_url }}" data-lightbox-alt="{{ item.alt }}" data-lightbox-title-zh="{{ item.title_zh }}" data-lightbox-title-en="{{ item.title_en }}" data-lightbox-sub-zh="{{ item.eyebrow_zh }}" data-lightbox-sub-en="{{ item.eyebrow_en }}">
-          <img src="{{ item.image | relative_url }}" alt="{{ item.alt }}" loading="lazy" decoding="async">
-          <span class="media-zoom-hint" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-          </span>
-        </button>
-      </div>
-      <div class="capability-body">
-        <span class="capability-eyebrow" data-en="{{ item.eyebrow_en }}" data-zh="{{ item.eyebrow_zh }}">{{ item.eyebrow_zh }}</span>
-        <strong class="capability-title" data-en="{{ item.title_en }}" data-zh="{{ item.title_zh }}">{{ item.title_zh }}</strong>
-        <p class="capability-desc" data-en="{{ item.description_en }}" data-zh="{{ item.description_zh }}">{{ item.description_zh }}</p>
+        {% include work-image.html entry=item %}
       </div>
     </article>
     {% endfor %}
@@ -76,19 +50,19 @@ image: "/assets/images/work/unifi-site-manager.png"
 
   <div class="work-contact-card">
     <div class="work-contact-copy">
-      <strong data-en="Want to see full case studies?" data-zh="想了解完整案例细节？">想了解完整案例细节？</strong>
-      <span data-en="Detailed design process and metrics can be shared in a conversation." data-zh="具体推导过程与业务指标可在交流中进一步展开。">具体推导过程与业务指标可在交流中进一步展开。</span>
+      <strong data-en="Want to Discuss a Project?" data-zh="想了解完整案例细节？">想了解完整案例细节？</strong>
+      <span data-en="I can walk you through the design decisions and business metrics." data-zh="具体推导过程与业务指标可在交流中进一步展开。">具体推导过程与业务指标可在交流中进一步展开。</span>
       <span class="work-contact-email" id="work-contact-email">{{ site.email }}</span>
     </div>
     <div class="work-contact-actions">
       <a class="work-contact-btn" href="mailto:{{ site.email }}" data-track-cta data-cta-type="contact_email" data-placement="work_contact">
-        <span data-en="Get in touch →" data-zh="发邮件交流 →">发邮件交流 →</span>
+        <span data-en="Get in Touch" data-zh="发邮件交流">发邮件交流</span>
       </a>
       <span class="copy-action">
         <button type="button" class="copy-email-btn copy-email-btn--pill" command="--copy" commandfor="work-contact-email" data-track-cta data-cta-type="copy_email" data-placement="work_contact">
           <svg class="copy-icon copy-icon-default" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           <svg class="copy-icon copy-icon-done" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-          <span class="copy-btn-text" data-en="Copy email" data-zh="复制邮箱">复制邮箱</span>
+          <span class="copy-btn-text" data-en="Copy Email" data-zh="复制邮箱">复制邮箱</span>
         </button>
         <span class="copy-status" role="status"></span>
       </span>

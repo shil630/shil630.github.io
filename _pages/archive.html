@@ -1,24 +1,24 @@
 ---
 layout: default
 title: "全部文章"
+title_en: Articles
 description: "石亮正EV全部深度文章归档：聚焦投资决策系统、期望值（EV）思维、仓位尺度、退出纪律与德州扑克复盘，按时间倒序整理。"
 permalink: /archive/
 ---
 <section class="archive wrap">
   <header class="page-header sr-only">
     <h1 class="page-title" data-en="Articles" data-zh="文章">文章</h1>
-    <p class="page-subtitle" data-en="Essays and post-mortems on investing systems, poker strategy, and +EV decisions." data-zh="围绕投资系统、德州扑克与正EV决策的长期写作与复盘。">围绕投资系统、德州扑克与正EV决策的长期写作与复盘。</p>
+    <p class="page-subtitle" data-en="Articles and reflections on investing, poker, and making decisions with positive expected value." data-zh="围绕投资系统、德州扑克与正EV决策的长期写作与复盘。">围绕投资系统、德州扑克与正EV决策的长期写作与复盘。</p>
   </header>
 
   {% assign topics = site.pages | where: "layout", "topic" | sort: "url" %}
-  <nav class="topic-links" aria-label="主题导读">
+  <nav class="topic-links" aria-label="主题导读" data-aria-label-zh="主题导读" data-aria-label-en="Topics">
     {% for topic in topics %}
     <a href="{{ topic.url | relative_url }}" data-track-cta data-cta-type="topic_hub" data-placement="archive_{{ topic.tool_id }}">
       <span>
         <strong class="home-tool-title" data-zh="{{ topic.title }}" data-en="{{ topic.title_en }}">{{ topic.title }}</strong>
         <span class="topic-summary" data-zh="{{ topic.summary }}" data-en="{{ topic.summary_en }}">{{ topic.summary }}</span>
       </span>
-      <span class="topic-arrow" aria-hidden="true">→</span>
     </a>
     {% endfor %}
   </nav>
@@ -28,15 +28,16 @@ permalink: /archive/
   {% assign published_posts = site.posts | where_exp: "post", "post.draft != true" %}
   {% assign series_groups = published_posts | where_exp: "post", "post.series" | group_by: "series" %}
   {% if series_groups.size > 0 %}
-  <nav class="archive-series-bar" aria-label="按系列筛选">
+  <nav class="archive-series-bar" aria-label="按系列筛选" data-aria-label-zh="按系列筛选" data-aria-label-en="Filter by Series">
     <span class="archive-series-label" data-en="Filter" data-zh="筛选">筛选</span>
     <a class="archive-series-chip active" href="{{ '/archive/' | relative_url }}" data-series="all">
       <span data-en="All" data-zh="全部">全部</span>
       <span class="archive-chip-count">{{ published_posts.size }}</span>
     </a>
     {% for group in series_groups %}
+    {% assign series_topic = topics | where: "topic_series", group.name | first %}
     <a class="archive-series-chip" href="{{ '/archive/' | relative_url }}?series={{ group.name | url_encode }}" data-series="{{ group.name }}">
-      <span>{{ group.name }}</span>
+      <span data-zh="{{ group.name | escape }}" data-en="{{ series_topic.title_en | default: group.name | escape }}">{{ group.name | escape }}</span>
       <span class="archive-chip-count">{{ group.items.size }}</span>
     </a>
     {% endfor %}
@@ -48,7 +49,7 @@ permalink: /archive/
   <div class="archive-year">
     <div class="archive-year-header">
       <h2 class="archive-year-title">{{ year.name }}</h2>
-      <span class="archive-year-count"><span data-year-count>{{ year.items.size }}</span> <span data-en="posts" data-zh="篇">篇</span></span>
+      <span class="archive-year-count"><span data-year-count>{{ year.items.size }}</span> <span data-year-unit data-en="{% if year.items.size == 1 %}article{% else %}articles{% endif %}" data-zh="篇">篇</span></span>
     </div>
     <ul class="archive-list">
       {% for post in year.items %}
@@ -57,7 +58,8 @@ permalink: /archive/
           <div class="archive-card-meta">
             <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%m-%d" }}</time>
             {% if post.series %}
-            <span class="archive-series-badge">{{ post.series }}</span>
+            {% assign series_topic = topics | where: "topic_series", post.series | first %}
+            <span class="archive-series-badge" data-zh="{{ post.series | escape }}" data-en="{{ series_topic.title_en | default: post.series | escape }}">{{ post.series | escape }}</span>
             {% endif %}
             {% if has_zh and has_en %}
             <span class="post-lang-badge">{% if post.lang == 'en' %}EN{% else %}中文{% endif %}</span>
@@ -69,12 +71,11 @@ permalink: /archive/
             <span class="archive-subtitle">{{ post.subtitle }}</span>
             {% endif %}
           </div>
+          {% if post.featured %}
           <div class="archive-card-end">
-            {% if post.featured %}
             <span class="featured-pill" data-en="Featured" data-zh="精选">精选</span>
-            {% endif %}
-            <span class="archive-arrow" aria-hidden="true">→</span>
           </div>
+          {% endif %}
         </a>
       </li>
       {% endfor %}

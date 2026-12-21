@@ -316,7 +316,9 @@ test('homepage #home-tools uses lightweight cards without tool-thumb while /tool
   assert.ok(homeToolsSection, 'Expected #home-tools section in index.html');
   assert.ok(!homeToolsSection[0].includes('tool-thumb.html'), 'Homepage tool cards must omit tool-thumb.html');
   assert.match(homeToolsSection[0], /class="home-tool-head"/);
-  assert.match(homeToolsSection[0], /class="home-tool-arrow"/);
+  assert.match(homeToolsSection[0], /<a class="home-tool-card" href=/);
+  assert.match(homeToolsSection[0], /class="home-tool-title"/);
+  assert.doesNotMatch(homeToolsSection[0], /home-tool-arrow|[→↗]/);
   assert.ok(!homeToolsSection[0].includes('home-tool-cta'), 'Homepage tool cards must omit duplicate bottom CTA line');
   assert.match(toolsHtml, /\{%\s*include\s+tool-thumb\.html/);
 });

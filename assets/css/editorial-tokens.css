@@ -1,0 +1,29 @@
+/* Shared by the publication and its standalone tools. */
+:root {
+  --bg-light: #f5f1ea;
+  --bg-soft-light: #ede8df;
+  --fg-light: #1e1d1b;
+  --fg-soft-light: #514c46;
+  --fg-faint-light: #6a635c;
+  --border-light: #cdc5b9;
+  --bg-dark: #1e1d1b;
+  --bg-soft-dark: #272623;
+  --fg-dark: #f5f1ea;
+  --fg-soft-dark: #d0c9bd;
+  --fg-faint-dark: #aea69a;
+  --border-dark: #504d47;
+  --accent-dark: var(--fg-dark);
+  --accent-light: var(--fg-light);
+  --accent-soft-dark: rgba(245,241,234,.08);
+  --accent-soft-light: rgba(30,29,27,.07);
+  --code-bg-light: #ebe5dc;
+  --code-bg-dark: #2c2a27;
+  --font-serif: Georgia, "Songti SC", STSong, "Source Han Serif SC", "Noto Serif CJK SC", serif;
+  --card-inset: clamp(18px,2vw,24px);
+  --card-gap: 14px;
+  --card-radius: 8px;
+  --button-radius: 4px;
+}
+@media (max-width: 660px) {
+  :root { --card-gap: 12px; }
+}

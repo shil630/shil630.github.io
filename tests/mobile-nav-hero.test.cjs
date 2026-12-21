@@ -204,12 +204,16 @@ test('main.css styles 54px single-row mobile header, accessible popover transiti
 
   assert.match(css, /@media\s*\(min-width:\s*681px\)\s*\{[\s\S]*?\.site-header:not\(\.is-collapsed\)\s+\.site-menu\s*\{/);
 
-  const mobile600 = css.match(/@media\s*\(max-width:\s*600px\)\s*\{([\s\S]*)$/);
-  assert.ok(mobile600, 'Expected @media (max-width: 600px)');
-  assert.match(mobile600[1], /\.hero-fullscreen\s*\{[^}]*min-height:\s*clamp\(340px,\s*56dvh,\s*460px\);/);
-  assert.match(mobile600[1], /\.hero-fullscreen\s+\.hero-title\s*\{[^}]*font-size:\s*clamp\(1\.875rem,\s*1\.15rem \+ 3\.2vw,\s*2\.375rem\);/);
-  assert.match(mobile600[1], /\.hero-scroll-cue\s*\{\s*display:\s*none;\s*\}/);
-  assert.match(mobile600[1], /\.hero-fullscreen\s*\+\s*\.posts\s*\{\s*padding-top:\s*28px;/);
+  const edition = fs.readFileSync(path.join(rootDir, 'assets/css/edition.css'), 'utf8');
+  assert.match(headHtml, /<link rel="stylesheet" href="[^"]*editorial-tokens\.css/);
+  assert.match(headHtml, /<link rel="stylesheet" href="[^"]*edition\.css/);
+  const mobile = edition.match(/@media\s*\(max-width:\s*660px\)\s*\{([\s\S]*?)\n\}/);
+  assert.ok(mobile, 'Expected the compact editorial hero');
+  assert.match(mobile[1], /\.hero-fullscreen\s*\{[^}]*min-height:\s*clamp\(340px,\s*49svh,\s*420px\);/);
+  assert.match(mobile[1], /\.hero-fullscreen\s+\.hero-title\s*\{[^}]*font-size:\s*clamp\(31px,\s*9\.6vw,\s*42px\);/);
+  assert.match(mobile[1], /\.hero-scroll-cue\s*\{\s*display:\s*none;\s*\}/);
+  assert.match(mobile[1], /\.hero-fullscreen\s*\+\s*\.posts\s*\{\s*padding-top:\s*24px;/);
+  assert.doesNotMatch(edition, /\[data-edition/);
 });
 
 test('main.js collapses mobile nav with popover="auto", syncs aria-expanded, and opens command palette from mobile search button', () => {

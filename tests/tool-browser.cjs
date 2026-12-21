@@ -9,7 +9,7 @@ const type = file => ({ '.html': 'text/html', '.js': 'text/javascript', '.css': 
 const events = page => page.evaluate(() => Array.from(window.dataLayer || []).filter(e => e[0] === 'event').map(e => [e[1], { ...e[2] }]));
 
 (async () => {
-  const browser = await chromium.launch({ headless: true, ...(process.argv[3] ? { executablePath: process.argv[3] } : {}) });
+  const browser = await chromium.launch({ headless: true, ...(process.argv[3] && process.argv[3] !== '--offline' ? { executablePath: process.argv[3] } : {}) });
   try {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1440, height: 1000 } });
     await context.route('**/*', async route => {
@@ -38,11 +38,15 @@ const events = page => page.evaluate(() => Array.from(window.dataLayer || []).fi
 
     await page.goto('https://shiliang.me/tools/investment-checklist/?private=test#secret');
     assert.deepEqual((await events(page)).map(e => e[0]), ['tool_view']);
-    await page.locator('[data-bind="context_asset"]').fill('PRIVATE_TEST_INPUT');
+    const asset = page.locator('[name="context_asset"]');
+    await asset.fill('PRIVATE_TEST_INPUT');
+    await asset.fill('PRIVATE_TEST_INPUT_2');
+    assert.equal((await events(page)).filter(([event]) => event === 'tool_start').length, 1);
+    assert.equal((await events(page)).filter(([event, params]) => event === 'tool_action' && params.action === 'edit').length, 1);
     await page.locator('#saveBtn').click();
     assert.ok((await events(page)).some(([e, p]) => e === 'tool_complete' && p.action === 'save'));
     await page.reload();
-    assert.equal(await page.locator('[data-bind="context_asset"]').inputValue(), 'PRIVATE_TEST_INPUT');
+    assert.equal(await asset.inputValue(), 'PRIVATE_TEST_INPUT_2');
     assert.deepEqual((await events(page)).map(e => e[0]), ['tool_view']);
     await page.locator('#copyBtn').click();
     assert.equal((await events(page)).filter(e => e[0] === 'tool_complete').length, 1);
@@ -74,19 +78,47 @@ const events = page => page.evaluate(() => Array.from(window.dataLayer || []).fi
     await page.goto('https://shiliang.me/tools/preflop-range/');
     assert.deepEqual((await events(page)).map(e => e[0]), ['tool_view']);
     await page.locator('#tab-UTG').press('ArrowRight');
-    await page.locator('#matrix [data-hand="AA"]').click();
+    const hand = page.locator('#matrix [data-hand="AA"]');
+    await hand.click();
+    assert.ok(!(await events(page)).some(([, p]) => p.action === 'edit_range'));
+    await page.locator('#mode-edit').click();
+    await hand.click();
     await page.locator('#copy-button').click();
     assert.equal((await events(page)).filter(e => e[0] === 'tool_complete').length, 1);
     await page.evaluate(() => { window.copyMode = 'fail'; });
     await page.locator('#copy-button').click();
     assert.equal((await events(page)).filter(e => e[0] === 'tool_complete').length, 1);
-    await page.locator('#clear-range').click();
-    await page.locator('#restore-range').click();
+    for (const [id, action] of [['clear-range', 'clear_range'], ['restore-range', 'restore_range']]) {
+      page.once('dialog', dialog => dialog.accept());
+      await page.locator('#' + id).click();
+      assert.ok((await events(page)).some(([e, p]) => e === 'tool_action' && p.action === action));
+    }
     assert.ok((await events(page)).some(([e, p]) => e === 'tool_action' && p.action === 'select_position'));
     assert.ok((await events(page)).some(([e, p]) => e === 'tool_action' && p.action === 'edit_range'));
     assert.deepEqual(errors, []);
     console.log('PASS preflop: keyboard selection, edit, copy success/failure, clear/restore; no script errors');
+    await page.goto('https://shiliang.me/archive/?private=test#secret');
+    for (const [selector, cta, placement, source] of [
+      ['.topic-links a[href="/topics/investing/"]', 'topic_hub', 'archive_investment-checklist', 'archive'],
+      ['.topic-tool', 'topic_tool', 'topic_header', 'investment-checklist-topic'],
+      ['.tool-topic-link', 'tool_topic', 'tool_footer', 'investment-checklist']
+    ]) {
+      // Keep this document alive to inspect its outgoing command before navigating.
+      const link = page.locator(selector);
+      await link.evaluate(el => el.addEventListener('click', event => event.preventDefault(), { once: true }));
+      await link.click();
+      const clicks = (await events(page)).filter(([name]) => name === 'cta_click');
+      assert.equal(clicks.length, 1);
+      assert.deepEqual(clicks[0][1], {
+        cta_type: cta, placement, content_slug: source,
+        page_location: page.url().split(/[?#]/)[0], page_referrer: '', send_to: 'G-MQH963M94G'
+      });
+      await page.goto(new URL(await link.getAttribute('href'), page.url()).href);
+    }
+    assert.equal(new URL(page.url()).pathname, '/topics/investing/');
+    console.log('PASS CTA: archive to investing topic to checklist and back');
     await context.close();
+    if (process.argv.includes('--offline')) return;
 
     // Prove the deployed GTM container consumes the new standard commands.
     // Download public tag scripts only; collect/beacon requests are fulfilled locally.

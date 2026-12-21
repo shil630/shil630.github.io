@@ -12,139 +12,52 @@ tool_id: investment-checklist
   {% include tool-head.html %}
   <style>
     :root {
-      --paper: #0e1013;
-      --ink: #e6e8eb;
-      --body: #b6bcc6;
-      --muted: #858c96;
-      --red: #e5715f;
-      --red-soft: rgba(229, 113, 95, 0.14);
-      --sand: #262b33;
-      --divider: #20252d;
-      --white: #15181d;
-      --soft: #1b1f26;
-      --input-bg: #111419;
-      --step-bg: rgba(21, 24, 29, 0.72);
-      --chip-bg: #191d24;
-      --chip-active-bg: rgba(229, 113, 95, 0.18);
-      --ok-fg: #6fd3a2;
-      --ok-bg: rgba(74, 181, 129, 0.13);
-      --ok-border: rgba(74, 181, 129, 0.36);
-      --warn-fg: #f0b865;
-      --warn-bg: rgba(240, 184, 101, 0.13);
-      --warn-border: rgba(240, 184, 101, 0.38);
-      --danger-fg: #f08e7e;
-      --danger-bg: rgba(229, 113, 95, 0.15);
-      --danger-border: rgba(229, 113, 95, 0.45);
-      --shadow-subtle: rgba(0, 0, 0, 0.32);
-      --font-brand: "Space Grotesk", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-    }
-    :root:has(> head > meta[name="color-scheme"][content="light"]) {
-      --paper: #faf7f2;
-      --ink: #1e1d1b;
-      --body: #5d5750;
-      --muted: #6b665f;
-      --red: #b64b3b;
-      --red-soft: rgba(182, 75, 59, 0.1);
-      --sand: #d9cfc3;
-      --divider: #e7ded4;
-      --white: #fffdf9;
-      --soft: #f2ece3;
-      --input-bg: #fffefa;
-      --step-bg: rgba(255, 255, 255, 0.56);
-      --chip-bg: #f6f0e8;
-      --chip-active-bg: #f4dfd8;
       --ok-fg: #1f6b47;
       --ok-bg: #e5f3ec;
       --ok-border: #9bd1b5;
       --warn-fg: #9a5d10;
       --warn-bg: #fdf2e0;
       --warn-border: #e7c083;
-      --danger-fg: #a93b2c;
       --danger-bg: #fae9e6;
       --danger-border: #e5a399;
-      --shadow-subtle: rgba(30, 29, 27, 0.07);
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      --ok-fg: #6fd3a2;
+      --ok-bg: rgba(74, 181, 129, 0.13);
+      --ok-border: rgba(74, 181, 129, 0.36);
+      --warn-fg: #f0b865;
+      --warn-bg: rgba(240, 184, 101, 0.13);
+      --warn-border: rgba(240, 184, 101, 0.38);
+      --danger-bg: rgba(229, 113, 95, 0.15);
+      --danger-border: rgba(229, 113, 95, 0.45);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       color: var(--ink);
       background: var(--paper);
-      font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-family: var(--font-sans);
       line-height: 1.65;
       -webkit-font-smoothing: antialiased;
-    }
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
     }
     .page {
       width: min(100%, 1120px);
       margin: 0 auto;
       padding: 24px 28px 64px;
     }
-    .tool-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin: 0 0 16px;
-    }
-    .back-link {
-      display: inline-block;
-      margin: 0;
-      color: var(--muted);
-      font-size: 13px;
-      text-decoration: none;
-      letter-spacing: 0.02em;
-    }
-    .back-link:hover { color: var(--red); }
-    .tool-theme-toggle {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      width: 30px;
-      height: 30px;
-      padding: 0;
-      color: var(--muted);
-      background: var(--soft);
-      border: 1px solid var(--sand);
-      border-radius: 999px;
-      cursor: pointer;
-      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
-    }
-    .tool-theme-toggle:hover { color: var(--red); border-color: var(--red); }
-    .theme-opt { align-items: center; justify-content: center; }
-    .theme-opt-to-light { display: inline-flex; }
-    .theme-opt-to-dark { display: none; }
-    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-to-light { display: inline-flex; }
-    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-to-dark { display: none; }
-    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-opt-to-light { display: none; }
-    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-opt-to-dark { display: inline-flex; }
-
     .masthead {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       gap: 20px;
-      border-bottom: 1px solid var(--sand);
-      padding-bottom: 20px;
       margin-bottom: 24px;
     }
     .brand { display: flex; gap: 12px; align-items: center; min-width: 0; }
-    .tool-brand-mark { display: block; flex-shrink: 0; color: var(--ink); }
     h1 {
       margin: 0;
-      font-family: var(--font-brand);
+      font-family: var(--font-serif);
       font-size: 31px;
-      font-weight: 600;
+      font-weight: 700;
       line-height: 1.25;
       letter-spacing: 0.01em;
     }
@@ -171,9 +84,9 @@ tool_id: investment-checklist
       align-items: center;
       gap: 7px;
       border: 1px solid var(--sand);
-      border-radius: 999px;
+      border-radius: var(--button-radius);
       padding: 6px 12px;
-      background: var(--white);
+      background: var(--surface);
       cursor: pointer;
       font-size: 12px;
       color: var(--ink);
@@ -181,14 +94,14 @@ tool_id: investment-checklist
       flex-shrink: 0;
       transition: border-color 0.15s ease, transform 0.15s ease;
     }
-    .sample-btn:hover { border-color: var(--red); transform: translateY(-1px); }
+    .sample-btn:hover { border-color: var(--accent); }
     .sample-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
       flex-shrink: 0;
     }
-    .sample-dot.warn { background: var(--red); }
+    .sample-dot.warn { background: var(--danger-fg); }
     .sample-dot.success { background: var(--ok-fg); }
 
     /* Desktop 2-column workbench */
@@ -205,9 +118,8 @@ tool_id: investment-checklist
     }
     .panel {
       padding: 22px 24px;
-      border: 1px solid var(--sand);
-      border-radius: 10px;
-      background: var(--white);
+      border-radius: var(--card-radius);
+      background: var(--surface);
     }
     .panel-head {
       display: flex;
@@ -223,7 +135,7 @@ tool_id: investment-checklist
       min-width: 0;
     }
     .panel-num {
-      color: var(--red);
+      color: var(--accent);
       font: 700 13px Georgia, serif;
       letter-spacing: 0.06em;
       white-space: nowrap;
@@ -231,7 +143,7 @@ tool_id: investment-checklist
     }
     .panel h2 {
       margin: 0;
-      font-family: "Newsreader", "Songti SC", "STSong", serif;
+      font-family: var(--font-serif);
       font-size: 20px;
       font-weight: 600;
       line-height: 1.35;
@@ -271,7 +183,7 @@ tool_id: investment-checklist
     textarea, input, select {
       width: 100%;
       border: 1px solid var(--sand);
-      border-radius: 6px;
+      border-radius: var(--button-radius);
       outline: 0;
       padding: 10px 12px;
       color: var(--ink);
@@ -284,23 +196,24 @@ tool_id: investment-checklist
     }
     textarea { min-height: 82px; resize: vertical; }
     textarea.compact { min-height: 68px; }
+    textarea[rows="2"] { field-sizing: content; max-height: 12em; }
     input:focus, textarea:focus, select:focus {
-      border-color: var(--red);
-      box-shadow: 0 0 0 3px var(--red-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
     .input-with-prefix {
       display: flex;
       align-items: stretch;
       border: 1px solid var(--sand);
-      border-radius: 6px;
+      border-radius: var(--button-radius);
       background: var(--input-bg);
       overflow: hidden;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .input-with-prefix:focus-within {
-      border-color: var(--red);
-      box-shadow: 0 0 0 3px var(--red-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
     .input-with-prefix input {
       border: 0;
@@ -315,7 +228,7 @@ tool_id: investment-checklist
       border-right: 1px solid var(--sand);
       border-radius: 0;
       padding: 0 11px;
-      background: var(--soft);
+      background: var(--paper);
       color: var(--ink);
       font-size: 13px;
       font-weight: 700;
@@ -323,7 +236,7 @@ tool_id: investment-checklist
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .currency-btn:hover { color: var(--red); background: var(--chip-bg); }
+    .currency-btn:hover { background: var(--accent-soft); }
     .input-suffix {
       display: inline-flex;
       align-items: center;
@@ -331,7 +244,7 @@ tool_id: investment-checklist
       color: var(--muted);
       font-size: 13px;
       font-weight: 600;
-      background: var(--soft);
+      background: var(--paper);
       border-left: 1px solid var(--sand);
       user-select: none;
     }
@@ -349,9 +262,9 @@ tool_id: investment-checklist
       align-items: center;
       gap: 5px;
       border: 1px solid var(--sand);
-      border-radius: 999px;
+      border-radius: var(--button-radius);
       padding: 4px 10px;
-      background: var(--chip-bg);
+      background: var(--paper);
       color: var(--body);
       font-size: 12px;
       line-height: 1.4;
@@ -361,14 +274,19 @@ tool_id: investment-checklist
       transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
     }
     .quick-chip:hover,
+    .emotion-chip[aria-pressed="true"] {
+      outline: 2px solid currentColor;
+      outline-offset: -2px;
+    }
+
     .emotion-chip:hover {
-      border-color: var(--red);
+      border-color: var(--accent);
       color: var(--ink);
     }
     .quick-chip[aria-pressed="true"] {
-      border-color: var(--red);
-      background: var(--chip-active-bg);
-      color: var(--red);
+      border-color: var(--accent);
+      background: var(--ink);
+      color: var(--paper);
       font-weight: 600;
     }
     .emotion-chip[aria-pressed="true"][data-tone="ok"] {
@@ -412,7 +330,7 @@ tool_id: investment-checklist
       padding: 11px 12px;
       border: 1px solid var(--sand);
       border-radius: 8px;
-      background: var(--soft);
+      background: var(--paper);
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -431,14 +349,14 @@ tool_id: investment-checklist
       background: var(--danger-bg);
     }
     .calc-label {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .calc-value {
-      font-family: var(--font-brand);
+      font-family: var(--font-sans);
       font-size: 17px;
       font-weight: 700;
       color: var(--ink);
@@ -458,9 +376,8 @@ tool_id: investment-checklist
 
     /* Optional deep research accordion */
     .deep-notes {
-      border: 1px solid var(--sand);
-      border-radius: 10px;
-      background: var(--white);
+      border-radius: var(--card-radius);
+      background: var(--surface);
       padding: 0;
       overflow: hidden;
     }
@@ -478,7 +395,7 @@ tool_id: investment-checklist
       user-select: none;
     }
     .deep-notes summary::-webkit-details-marker { display: none; }
-    .deep-notes summary:hover { color: var(--red); }
+    .deep-notes summary:hover { background: var(--accent-soft); }
     .deep-summary-sub {
       font-size: 12px;
       font-weight: 400;
@@ -514,7 +431,7 @@ tool_id: investment-checklist
       position: absolute;
       left: 10px;
       top: 10px;
-      color: var(--red);
+      color: var(--accent);
       font: 700 12px Georgia, serif;
     }
     .numbered textarea { padding-left: 32px; }
@@ -542,10 +459,8 @@ tool_id: investment-checklist
     }
     .gate-card {
       padding: 18px 18px 16px;
-      border: 1px solid var(--sand);
-      border-radius: 10px;
-      background: var(--white);
-      box-shadow: 0 6px 22px var(--shadow-subtle);
+      border-radius: var(--card-radius);
+      background: var(--surface);
       display: grid;
       gap: 14px;
     }
@@ -553,7 +468,7 @@ tool_id: investment-checklist
       padding: 12px 14px;
       border-radius: 8px;
       border: 1px solid var(--sand);
-      background: var(--soft);
+      background: var(--paper);
     }
     .gate-banner[data-status="hold"] {
       border-color: var(--danger-border);
@@ -592,7 +507,7 @@ tool_id: investment-checklist
     .gate-banner[data-status="ready"] .gate-title { color: var(--ok-fg); }
     .gate-title {
       margin: 0 0 6px;
-      font-family: var(--font-brand);
+      font-family: var(--font-serif);
       font-size: 18px;
       font-weight: 700;
       line-height: 1.3;
@@ -618,8 +533,8 @@ tool_id: investment-checklist
       gap: 10px;
       font-size: 12.5px;
       padding: 6px 9px;
-      border-radius: 6px;
-      background: var(--soft);
+      border-radius: var(--button-radius);
+      background: var(--paper);
       border: 1px solid var(--divider);
     }
     .gate-check-name {
@@ -642,7 +557,7 @@ tool_id: investment-checklist
     .gate-check-item[data-state="warn"] .gate-dot { background: var(--warn-fg); }
     .gate-check-item[data-state="danger"] .gate-dot { background: var(--danger-fg); }
     .gate-check-note {
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--muted);
       text-align: right;
       overflow: hidden;
@@ -670,10 +585,10 @@ tool_id: investment-checklist
     }
     .btn {
       border: 1px solid var(--sand);
-      border-radius: 6px;
+      border-radius: var(--button-radius);
       padding: 9px 12px;
       color: var(--ink);
-      background: var(--soft);
+      background: var(--paper);
       cursor: pointer;
       font: inherit;
       font-size: 13px;
@@ -682,11 +597,11 @@ tool_id: investment-checklist
       white-space: nowrap;
       transition: border-color 0.15s ease, opacity 0.15s ease, background-color 0.15s ease;
     }
-    .btn:hover { border-color: var(--red); }
+    .btn:hover { border-color: var(--accent); }
     .btn.primary {
-      border-color: var(--red);
-      color: #fff;
-      background: var(--red);
+      border-color: var(--accent);
+      color: var(--paper);
+      background: var(--accent);
       font-weight: 600;
       padding: 10px 14px;
     }
@@ -697,12 +612,12 @@ tool_id: investment-checklist
       color: var(--body);
       background: transparent;
     }
-    .btn.sm:hover { color: var(--ink); background: var(--soft); }
+    .btn.sm:hover { color: var(--ink); background: var(--paper); }
     .saved {
       margin: 0;
       text-align: center;
       color: var(--muted);
-      font-size: 11.5px;
+      font-size: 12px;
       line-height: 1.4;
     }
 
@@ -713,26 +628,21 @@ tool_id: investment-checklist
       justify-content: space-between;
       gap: 12px;
       padding: 13px 15px;
-      border: 1px solid var(--sand);
-      border-radius: 10px;
-      background: var(--step-bg);
+      border-radius: var(--card-radius);
+      background: var(--surface);
       color: inherit;
       text-decoration: none;
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
-    .handoff-card:hover {
-      text-decoration: none;
-      border-color: var(--red);
-      background: var(--white);
-    }
+    .handoff-card:hover { text-decoration: none; background: color-mix(in srgb, var(--ink) 5%, var(--surface)); }
     .handoff-copy { min-width: 0; }
     .handoff-kicker {
       display: block;
-      font-size: 10.5px;
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--red);
+      color: var(--accent);
       margin-bottom: 2px;
     }
     .handoff-title {
@@ -744,103 +654,11 @@ tool_id: investment-checklist
     }
     .handoff-desc {
       display: block;
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--muted);
       line-height: 1.45;
       margin-top: 2px;
     }
-    .handoff-arrow {
-      flex-shrink: 0;
-      font-size: 14px;
-      color: var(--red);
-      font-weight: 700;
-    }
-
-    /* Footer sections */
-    .tool-related-posts {
-      margin-top: 44px;
-      padding-top: 28px;
-      border-top: 1px solid var(--sand);
-    }
-    .tool-section-head { margin-bottom: 16px; }
-    .tool-section-kicker {
-      color: var(--red);
-      font: 700 11px Georgia, serif;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-    .tool-section-title {
-      margin: 4px 0 0;
-      font-family: "Newsreader", "Songti SC", "STSong", serif;
-      font-size: 21px;
-    }
-    .tool-posts-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-    .tool-post-card {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 18px 20px;
-      border: 1px solid var(--sand);
-      border-radius: 10px;
-      background: var(--white);
-      text-decoration: none;
-      color: inherit;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .tool-post-card:hover {
-      border-color: var(--red);
-      box-shadow: 0 4px 14px var(--shadow-subtle);
-      text-decoration: none;
-    }
-    .tool-post-kicker { color: var(--muted); font-size: 11px; letter-spacing: 0.06em; }
-    .tool-post-title {
-      margin: 0;
-      font-family: "Newsreader", "Songti SC", "STSong", serif;
-      font-size: 18px;
-      line-height: 1.4;
-      color: var(--ink);
-    }
-    .tool-post-desc { margin: 0; flex: 1; color: var(--body); font-size: 13px; line-height: 1.7; }
-    .tool-post-link { color: var(--red); font-size: 13px; font-weight: 600; margin-top: 4px; }
-
-    .tool-subscribe-card {
-      margin-top: 20px;
-      padding: 28px 24px;
-      border: 1px solid var(--sand);
-      border-radius: 10px;
-      background: var(--soft);
-      text-align: center;
-    }
-    .tool-subscribe-kicker {
-      color: var(--red);
-      font: 700 11px Georgia, serif;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-    .tool-subscribe-title {
-      margin: 4px 0 6px;
-      font-family: "Newsreader", "Songti SC", "STSong", serif;
-      font-size: 21px;
-    }
-    .tool-subscribe-desc { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
-    .newsletter-cta {
-      display: inline-block;
-      text-decoration: none;
-      padding: 10px 18px;
-      border: 1px solid var(--red);
-      border-radius: 6px;
-      background: var(--red);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .newsletter-cta:hover { opacity: 0.9; }
     .bottom-note {
       margin-top: 28px;
       color: var(--muted);
@@ -855,7 +673,7 @@ tool_id: investment-checklist
     select:focus-visible,
     a:focus-visible,
     summary:focus-visible {
-      outline: 2px solid var(--red);
+      outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
 
@@ -873,12 +691,10 @@ tool_id: investment-checklist
       .page { padding: 18px 16px 44px; }
       h1 { font-size: 25px; }
       .panel { padding: 18px 15px; }
-      .fields, .fields-size, .three-pillars, .plan-row, .tool-posts-grid { grid-template-columns: 1fr; }
+      .fields, .fields-size, .three-pillars, .plan-row { grid-template-columns: 1fr; }
       .calc-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .deep-notes summary { padding: 14px 15px; flex-direction: column; align-items: flex-start; gap: 2px; }
       .deep-body { padding: 4px 15px 18px; }
-      .tool-subscribe-card { padding: 22px 16px; }
-      .newsletter-cta { width: 100%; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -892,10 +708,8 @@ tool_id: investment-checklist
       :root {
         color-scheme: light;
         --paper: #fff;
-        --white: #fff;
-        --soft: #fff;
+        --surface: #fff;
         --input-bg: #fff;
-        --chip-bg: #fff;
         --ink: #111;
         --body: #333;
         --muted: #555;
@@ -915,8 +729,8 @@ tool_id: investment-checklist
 <body data-content-slug="investment-checklist">
   <main class="page" id="tool-top">
     <div class="tool-topbar">
-      <a class="back-link" href="/tools/">← 返回工具</a>
-      <a class="guide-link" href="#guide">使用说明 ↓</a>
+      <a class="back-link" href="/tools/">返回工具</a>
+      <a class="guide-link" href="#guide">使用说明</a>
       {% include tool-theme-toggle.html %}
     </div>
 
@@ -995,7 +809,7 @@ tool_id: investment-checklist
               <button type="button" class="emotion-chip" data-emotion="revenge" data-tone="danger" aria-pressed="false">急于回本翻盘</button>
             </div>
             <label class="full" style="margin-top:12px;">情绪补充备注（可选）
-              <input name="exit_emotion" placeholder="例如：板块连涨三天容易上头，只允许小仓试错，禁止盘中追加">
+              <textarea class="compact" rows="2" name="exit_emotion" placeholder="例如：板块连涨三天容易上头，只允许小仓试错，禁止盘中追加"></textarea>
             </label>
           </div>
         </section>
@@ -1069,15 +883,15 @@ tool_id: investment-checklist
               <span class="calc-sub" id="metricImpactSub">稳健参考 ≤ 1.5% / 红线 > 3%</span>
             </div>
             <div class="calc-metric" id="metricCardRecovery">
-              <span class="calc-label">回本涨幅 / 赔率</span>
+              <span class="calc-label">回本所需涨幅</span>
               <span class="calc-value" id="metricRecovery">—</span>
-              <span class="calc-sub" id="metricRecoverySub">止损后回本与 R:R 比</span>
+              <span class="calc-sub" id="metricRecoverySub">盈亏比待估算</span>
             </div>
           </div>
 
           <div class="fields">
-            <label class="full">最大容忍亏损备注 (Max Pain · 可选，留空按上方金额记录)
-              <input name="size_max_pain" placeholder="例如：跌破前低或绝对亏损超上限无条件减仓">
+            <label class="full">亏损上限备注（可选）
+              <textarea class="compact" rows="2" name="size_max_pain" placeholder="记录可承受的亏损和原因"></textarea>
             </label>
           </div>
         </section>
@@ -1215,7 +1029,8 @@ tool_id: investment-checklist
               <button type="button" class="btn sm" id="printBtn">打印 / PDF</button>
               <button type="button" class="btn sm" id="resetBtn">清空</button>
             </div>
-            <p class="saved" id="savedState">输入自动暂存当前浏览器</p>
+            <p class="saved" id="savedState" role="status">输入自动暂存当前浏览器</p>
+            <p class="tool-save-warning" id="draftWarning" role="status" hidden>未能写入浏览器。请在离开前下载 .md 备份。</p>
           </div>
         </div>
 
@@ -1225,7 +1040,6 @@ tool_id: investment-checklist
             <strong class="handoff-title">决定参与后，转入「持见」持续跟踪</strong>
             <span class="handoff-desc">用 90 秒门禁守住风控；长期假设验证、财报与退出提醒交由 thesisee.com 追踪。</span>
           </div>
-          <span class="handoff-arrow" aria-hidden="true">↗</span>
         </a>
       </aside>
     </form>
@@ -1238,7 +1052,7 @@ tool_id: investment-checklist
     </datalist>
 
     <section class="tool-guide" id="guide" aria-labelledby="guide-title">
-      <h2 id="guide-title">投资决策清单怎么用？<a class="guide-link" href="#tool-top">返回清单 ↑</a></h2>
+      <h2 id="guide-title">投资决策清单怎么用？<a class="guide-link" href="#tool-top">返回清单</a></h2>
       <dl>
         <div>
           <dt>下单前要写什么？</dt>
@@ -1246,11 +1060,11 @@ tool_id: investment-checklist
         </div>
         <div>
           <dt>止损 20%，账户会亏多少？</dt>
-          <dd>假设总资金 100,000，仓位硬顶 5%，按上限投入就是 5,000。若以亏损 20% 退出，预计亏损 1,000，净值下降 1%（5% × 20%）。这里的「最大痛感亏损」是情景估算，跳空或滑点可能让实际亏损更大。</dd>
+          <dd>假设总资金 100,000，仓位硬顶 5%，按上限投入就是 5,000。若以亏损 20% 退出，预计亏损 1,000，净值下降 <span class="tool-phrase">1%（5% × 20%）</span>。这里的「最大痛感亏损」是情景估算，跳空或滑点可能让实际亏损更大。</dd>
         </div>
         <div>
           <dt>如何理解赔率和门禁？</dt>
-          <dd>预期上涨空间除以止损幅度得到盈亏比。例如 40% ÷ 20% = 2 倍，不代表胜率。门禁会列出缺项和风险；「可按计划执行」只表示通过清单规则，不构成投资建议。</dd>
+          <dd>预期上涨空间除以止损幅度得到盈亏比。例如 <span class="tool-phrase">40% ÷ 20% = 2 倍</span>，不代表胜率。门禁会列出缺项和风险；「可按计划执行」只表示通过清单规则，不构成投资建议。</dd>
         </div>
         <div>
           <dt>如何保留记录？</dt>
@@ -1261,29 +1075,26 @@ tool_id: investment-checklist
 
     <section class="tool-related-posts" aria-label="相关思考与方法论">
       <div class="tool-section-head">
-        <span class="tool-section-kicker">BACKGROUND &amp; ESSAYS</span>
-        <h3 class="tool-section-title">工具背后的思考</h3>
+        <h2 class="tool-section-title">工具背后的思考</h2>
+        {% include tool-topic.html %}
       </div>
       <div class="tool-posts-grid">
         <a class="tool-post-card" href="/posts/2026/07/15/paypal-value-trap-checklist/" data-track-cta data-cta-type="tool_related_article" data-placement="tool_footer">
           <span class="tool-post-kicker">投资复盘 · 清单思维</span>
-          <h4 class="tool-post-title">一张写在投资前的检查清单</h4>
+          <h3 class="tool-post-title">一张写在投资前的检查清单</h3>
           <p class="tool-post-desc">从一笔 PayPal 的价值陷阱，到 LITE 的小仓试错：我怎样用 EV、SIZE、EXIT 把买入前最容易跳过的问题写下来。</p>
-          <span class="tool-post-link">阅读文章 →</span>
         </a>
         <a class="tool-post-card" href="/posts/2026/07/10/investment-style-tight-aggressive/" data-track-cta data-cta-type="tool_related_article" data-placement="tool_footer">
           <span class="tool-post-kicker">投资 · 组合管理</span>
-          <h4 class="tool-post-title">在投资中，你是「紧凶」还是「松弱」？</h4>
+          <h3 class="tool-post-title">在投资中，<span class="tool-phrase">你是「紧凶」</span><span class="tool-phrase">还是「松弱」？</span></h3>
           <p class="tool-post-desc">从松弱到紧凶：提高入场门槛，用角色、上限和退出规则组织风险，不再把账户开成超市。</p>
-          <span class="tool-post-link">阅读文章 →</span>
         </a>
       </div>
-      {% include tool-topic.html %}
     </section>
 
     <section class="tool-subscribe-card" aria-label="订阅正EV实验">
-      <span class="tool-subscribe-kicker">NEWSLETTER</span>
-      <h3 class="tool-subscribe-title">订阅正EV实验</h3>
+      <span class="tool-subscribe-kicker">邮件订阅</span>
+      <h2 class="tool-subscribe-title">订阅正EV实验</h2>
       <p class="tool-subscribe-desc">不定期更新关于设计、投资、德州与决策的文章。无喊单，无噪音。</p>
       <a class="newsletter-cta" href="{{ site.newsletter_url | escape }}" target="_blank" rel="noopener"
          data-track-cta data-cta-type="newsletter" data-placement="tool_footer"
@@ -1653,14 +1464,12 @@ tool_id: investment-checklist
       if (cardPos) cardPos.dataset.tone = (calc.hasCap && calc.hardCap > 20) ? 'danger' : 'neutral';
 
       if (recEl) {
-        const recText = calc.breakevenPct !== null ? `+${calc.breakevenPct.toFixed(1)}%` : '—';
-        const rrText = calc.rrRatio !== null ? `${calc.rrRatio.toFixed(1)}x` : '';
-        recEl.textContent = rrText ? `${recText} · ${rrText}` : recText;
+        recEl.textContent = calc.breakevenPct !== null ? `+${calc.breakevenPct.toFixed(1)}%` : '—';
       }
       if (recSubEl) {
         recSubEl.textContent = calc.rrRatio !== null
-          ? `回本涨幅 ${calc.breakevenPct.toFixed(1)}% · 赔率 ${calc.rrRatio.toFixed(1)}x`
-          : '止损后回本所需涨幅与赔率';
+          ? `盈亏比 ${calc.rrRatio.toFixed(1)} : 1`
+          : '填写止损幅度和预期涨幅后显示盈亏比';
       }
 
       const banner = document.querySelector('#gateBanner');
@@ -1719,19 +1528,45 @@ tool_id: investment-checklist
       renderRiskAndGate();
     };
 
-    const saveDraftToStorage = (manual = false) => {
+    const draftWarning = document.querySelector('#draftWarning');
+    let messageTimer;
+    const showMessage = (message, delay = 0) => {
+      window.clearTimeout(messageTimer);
+      if (!state) return;
+      state.textContent = message;
+      if (delay) messageTimer = window.setTimeout(() => {
+        state.textContent = draftWarning.hidden ? '输入自动暂存当前浏览器' : '';
+      }, delay);
+    };
+    const writeDraft = data => {
+      window.clearTimeout(autosaveTimer);
+      autosaveTimer = null;
       try {
-        localStorage.setItem(KEY, JSON.stringify({ __version: 5, ...fields() }));
-      } catch {}
-      if (manual) {
-        window.toolAnalytics?.action('save');
-        window.toolAnalytics?.complete('save');
-        if (state) state.textContent = '已手动保存 · 仅在本机';
-        setTimeout(() => { if (state) state.textContent = '输入自动暂存当前浏览器'; }, 2200);
-      } else if (state) {
-        state.textContent = '已自动暂存当前浏览器';
+        localStorage.setItem(KEY, JSON.stringify(data));
+        draftWarning.hidden = true;
+        return true;
+      } catch {
+        draftWarning.hidden = false;
+        showMessage('');
+        return false;
       }
     };
+
+    const saveDraftToStorage = (manual = false) => {
+      if (manual) window.toolAnalytics?.action('save');
+      if (!writeDraft({ __version: 5, ...fields() })) return false;
+      if (manual) {
+        window.toolAnalytics?.complete('save');
+        showMessage('已手动保存 · 仅在本机', 2200);
+      } else {
+        showMessage('已自动暂存当前浏览器');
+      }
+      return true;
+    };
+
+    window.addEventListener?.('pagehide', () => {
+      if (autosaveTimer !== null) saveDraftToStorage();
+    });
 
     const scheduleAutosave = () => {
       window.clearTimeout(autosaveTimer);
@@ -1757,11 +1592,8 @@ tool_id: investment-checklist
       trackToolStart();
       restoreData(sample);
       ensureCurrentDate();
-      saveDraftToStorage(false);
-      if (state) {
-        state.textContent = `已载入：${sample.__title}`;
-        setTimeout(() => { if (state) state.textContent = '已自动暂存当前浏览器'; }, 2600);
-      }
+      if (!saveDraftToStorage()) return;
+      showMessage(`已载入：${sample.__title}`, 2600);
     };
 
     const restore = () => {
@@ -1802,7 +1634,7 @@ tool_id: investment-checklist
 
       const painLine = calc.maxPainAmount !== null
         ? `-${formatMoney(calc.maxPainAmount, calc.currency)}`
-        : (value(d, 'size_max_pain') || '未设定');
+        : '未测算';
       const impactLine = calc.portfolioImpactPct !== null ? `-${calc.portfolioImpactPct.toFixed(2)}%` : '未测算';
       const rrLine = calc.rrRatio !== null ? `${calc.rrRatio.toFixed(1)}x` : '未填写预期涨幅';
 
@@ -1918,10 +1750,7 @@ tool_id: investment-checklist
         helper.remove();
       }
       if (copied) window.toolAnalytics?.complete(actionName);
-      if (state) {
-        state.textContent = copied ? okLabel : '复制失败，请手动选择';
-        setTimeout(() => { if (state) state.textContent = '输入自动暂存当前浏览器'; }, 2200);
-      }
+      showMessage(copied ? okLabel : '复制失败，请手动选择', 2200);
     };
 
     const downloadMarkdown = () => {
@@ -1934,10 +1763,7 @@ tool_id: investment-checklist
       a.click();
       URL.revokeObjectURL(a.href);
       window.toolAnalytics?.complete('download_markdown');
-      if (state) {
-        state.textContent = '已发起 Markdown 下载';
-        setTimeout(() => { if (state) state.textContent = '输入自动暂存当前浏览器'; }, 2200);
-      }
+      showMessage('已发起 Markdown 下载', 2200);
     };
 
     const handleFieldChange = event => {
@@ -2043,6 +1869,7 @@ tool_id: investment-checklist
       if (!confirm('确认清空当前标的记录吗？（账户总资金将为你保留）')) return;
       const savedPortfolio = value(fields(), 'calc_portfolio');
       const savedCurrency = value(fields(), 'calc_currency') || '$';
+      if (!writeDraft({ __version: 5, __cleared: true, calc_portfolio: savedPortfolio, calc_currency: savedCurrency })) return;
       form?.reset();
       const portInput = form?.querySelector('[name="calc_portfolio"]');
       if (portInput) portInput.value = savedPortfolio;
@@ -2051,10 +1878,7 @@ tool_id: investment-checklist
       syncEmotionButtonsUI();
       ensureCurrentDate();
       renderRiskAndGate();
-      try {
-        localStorage.setItem(KEY, JSON.stringify({ __version: 5, __cleared: true, calc_portfolio: savedPortfolio, calc_currency: savedCurrency }));
-      } catch {}
-      if (state) state.textContent = '已清空当前标的';
+      showMessage('已清空当前标的');
     });
 
     restore();

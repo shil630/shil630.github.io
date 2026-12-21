@@ -65,6 +65,19 @@ function createMockElement(tag, id = '') {
   return el;
 }
 
+test('blocked storage leaves edited hands available for copying and retry', () => {
+  const env = createEnv();
+  const write = env.context.localStorage.setItem;
+  env.context.localStorage.setItem = () => { throw Error('quota'); };
+  env.eval('window.__preflop.toggleHand("72o")');
+  assert.equal(env.elements.rangeWarning.hidden, false);
+  assert.ok(env.eval('window.__preflop.currentRangeState().hands.has("72o")'));
+  env.context.localStorage.setItem = write;
+  env.eval('window.__preflop.saveStoredRanges()');
+  assert.equal(env.elements.rangeWarning.hidden, true);
+  assert.ok(env.store['positive-ev-preflop-ranges-v1'].includes('72o'));
+});
+
 function createEnv(initialStorage = {}) {
   const store = { ...initialStorage };
   const elements = {};

@@ -17,7 +17,7 @@ layout: default
 {% if page.picks_first %}{% assign groups = groups | reverse %}{% endif %}
 {% assign tool = site.data.tools[page.tool_id] %}
 <section class="topic-page wrap" data-content-slug="{{ page.tool_id | escape }}-topic">
-  <nav class="post-breadcrumb" aria-label="面包屑导航">
+  <nav class="post-breadcrumb" aria-label="面包屑导航" data-aria-label-zh="面包屑导航" data-aria-label-en="Breadcrumbs">
     <a href="{{ '/' | relative_url }}" data-zh="首页" data-en="Home">首页</a>
     <span aria-hidden="true">/</span>
     <a href="{{ '/archive/' | relative_url }}" data-zh="文章" data-en="Articles">文章</a>
@@ -32,7 +32,6 @@ layout: default
       <strong class="home-tool-title" data-zh="{{ tool.title_zh }}" data-en="{{ tool.title_en }}">{{ tool.title_zh }}</strong>
       <span class="topic-summary" data-zh="{{ tool.desc_zh | escape }}" data-en="{{ tool.desc_en | escape }}">{{ tool.desc_zh }}</span>
     </span>
-    <span class="topic-arrow" aria-hidden="true">→</span>
   </a>
   {% assign ordered_posts = "" | split: "" %}
   {% for group in groups %}
@@ -54,7 +53,6 @@ layout: default
               <strong class="archive-title">{{ post.title | escape }}</strong>
               {% if post.subtitle %}<span class="archive-subtitle">{{ post.subtitle | escape }}</span>{% endif %}
             </span>
-            <span class="archive-card-end" aria-hidden="true">→</span>
           </a>
         </li>
         {% endfor %}
@@ -62,7 +60,7 @@ layout: default
     </section>
     {% endif %}
   {% endfor %}
-  <a href="{{ '/archive/' | relative_url }}" data-zh="← 全部文章" data-en="← All articles">← 全部文章</a>
+  <a href="{{ '/archive/' | relative_url }}" data-zh="全部文章" data-en="All Articles">全部文章</a>
 </section>
 <script type="application/ld+json">
 {

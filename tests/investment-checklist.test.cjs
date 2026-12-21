@@ -26,6 +26,21 @@ test('investment-checklist DOM contains required gate controls, calculator input
   assert.ok(html.includes('https://thesisee.com'), 'Must include ThesisSee post-trade handoff link');
 });
 
+test('a failed save is not counted as complete and a retry restores the status', () => {
+  const { context } = createChecklistEnv();
+  const completed = [];
+  context.window.toolAnalytics.complete = action => completed.push(action);
+  const write = context.localStorage.setItem;
+  context.localStorage.setItem = () => { throw Error('quota'); };
+  vm.runInContext('fields = () => ({}); saveDraftToStorage(true)', context);
+  assert.equal(vm.runInContext('draftWarning.hidden', context), false);
+  assert.deepEqual(completed, []);
+  context.localStorage.setItem = write;
+  vm.runInContext('saveDraftToStorage(true)', context);
+  assert.deepEqual(completed, ['save']);
+  assert.equal(vm.runInContext('draftWarning.hidden', context), true);
+});
+
 function createChecklistEnv() {
   const store = {};
   const stubEl = () => ({

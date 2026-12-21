@@ -1,52 +1,34 @@
 ---
 layout: default
 title: "自建决策工具"
+title_en: Tools
 description: "石亮正EV自建决策网页工具集：投资决策检查清单（EV·SIZE·EXIT）、德州扑克翻前开池范围表与微信公众号 Markdown 排版器，纯浏览器本地运行。"
 permalink: /tools/
 ---
 <section class="tools wrap">
   <header class="page-header sr-only">
     <h1 class="page-title" data-en="Tools" data-zh="工具">工具</h1>
-    <p class="page-subtitle" data-en="Browser-native decision tools built from our essays. Everything runs locally in your browser." data-zh="把文章里的决策框架做成即开即用的网页工具，数据仅保存在浏览器本地。">把文章里的决策框架做成即开即用的网页工具，数据仅保存在浏览器本地。</p>
+    <p class="page-subtitle" data-en="These tools run in your browser and keep your data on this device." data-zh="把文章里的决策框架做成即开即用的网页工具，数据仅保存在浏览器本地。">把文章里的决策框架做成即开即用的网页工具，数据仅保存在浏览器本地。</p>
   </header>
 
   <div class="tool-grid">
-    <a class="tool-card" href="{{ '/tools/investment-checklist/' | relative_url }}" data-track-cta data-cta-type="tool" data-placement="tool_directory">
-      {% include tool-thumb.html id="investment-checklist" %}
+    {% for tool_entry in site.data.tools %}
+    {% assign tool = tool_entry[1] %}
+    {% assign desc_zh = tool.directory_desc_zh | default: tool.desc_zh %}
+    <a class="tool-card" href="{{ tool.url | relative_url }}" data-track-cta data-cta-type="tool" data-placement="tool_directory">
+      {% include tool-thumb.html id=tool.id %}
       <div class="tool-card-top">
-        <p class="tool-card-eyebrow">01 · <span data-en="Investing" data-zh="投资">投资</span></p>
-        <span class="tool-card-tag" data-en="EV · SIZE · EXIT" data-zh="EV · SIZE · EXIT">EV · SIZE · EXIT</span>
+        <p class="tool-card-eyebrow">{{ forloop.index | prepend: '0' | slice: -2, 2 }} · <span data-en="{{ tool.eyebrow_en | escape }}" data-zh="{{ tool.category_zh }}">{{ tool.category_zh }}</span></p>
+        <span class="tool-card-tag" data-en="{{ tool.tag_en | escape }}" data-zh="{{ tool.tag_zh }}">{{ tool.tag_zh }}</span>
       </div>
-      <h2 class="tool-card-title" data-en="Investment Decision Checklist" data-zh="投资决策检查清单">投资决策检查清单</h2>
-      {% assign checklist = site.data.tools["investment-checklist"] %}
-      <p class="tool-card-desc" data-en="{{ checklist.desc_en | escape }}" data-zh="{{ checklist.desc_zh | escape }}">{{ checklist.desc_zh | escape }}</p>
-      <span class="tool-card-cta text-cta"><span data-en="Open tool" data-zh="打开工具">打开工具</span> →</span>
+      <h2 class="tool-card-title" data-en="{{ tool.title_en | escape }}" data-zh="{{ tool.title_zh }}">{{ tool.title_zh }}</h2>
+      <p class="tool-card-desc" data-en="{{ tool.desc_en | escape }}" data-zh="{{ desc_zh | escape }}">{{ desc_zh | escape }}</p>
+      <span class="tool-card-cta text-cta"><span data-en="{{ tool.cta_en }}" data-zh="打开工具">打开工具</span></span>
     </a>
-
-    <a class="tool-card" href="{{ '/tools/preflop-range/' | relative_url }}" data-track-cta data-cta-type="tool" data-placement="tool_directory">
-      {% include tool-thumb.html id="preflop-range" %}
-      <div class="tool-card-top">
-        <p class="tool-card-eyebrow">02 · <span data-en="Poker" data-zh="德州">德州</span></p>
-        <span class="tool-card-tag" data-en="8-Max · 200BB+" data-zh="8人桌 · 200BB+">8人桌 · 200BB+</span>
-      </div>
-      <h2 class="tool-card-title" data-en="Preflop Opening Range" data-zh="翻前开池范围">翻前开池范围</h2>
-      <p class="tool-card-desc" data-en="Inspect, diff by position or baseline, import, and copy deep-stack RFI opening ranges." data-zh="查看、对比位置增量与基准偏移，并支持拖动编辑、文本导入与标准缩写复制。">查看、对比位置增量与基准偏移，并支持拖动编辑、文本导入与标准缩写复制。</p>
-      <span class="tool-card-cta text-cta"><span data-en="Open tool" data-zh="打开工具">打开工具</span> →</span>
-    </a>
-
-    <a class="tool-card" href="{{ '/tools/wechat-formatter/' | relative_url }}" data-track-cta data-cta-type="tool" data-placement="tool_directory">
-      {% include tool-thumb.html id="wechat-formatter" %}
-      <div class="tool-card-top">
-        <p class="tool-card-eyebrow">03 · <span data-en="Writing" data-zh="创作">创作</span></p>
-        <span class="tool-card-tag" data-en="8 Themes" data-zh="8 套主题">8 套主题</span>
-      </div>
-      <h2 class="tool-card-title" data-en="WeChat Article Formatter" data-zh="公众号排版器">公众号排版器</h2>
-      <p class="tool-card-desc" data-en="Blog Markdown to WeChat rich text with auto link footnotes, .md drop, CJK spacing, and 375px preview." data-zh="博客 Markdown 无损转公众号：外链转文末脚注、.md 拖放、中英空格与 375px 手机预览。">博客 Markdown 无损转公众号：外链转文末脚注、.md 拖放、中英空格与 375px 手机预览。</p>
-      <span class="tool-card-cta text-cta"><span data-en="Open tool" data-zh="打开工具">打开工具</span> →</span>
-    </a>
+    {% endfor %}
   </div>
 
   {% include product-thesisee-card.html placement="tool_directory" %}
 
-  <p class="tools-note" data-en="Tools help record reasons, constraints, and action boundaries. They don't replace your judgment or promise outcomes." data-zh="工具用于记录理由、约束和行动边界，不替你做决定，也不承诺结果。">工具用于记录理由、约束和行动边界，不替你做决定，也不承诺结果。</p>
+  <p class="tools-note" data-en="Use these tools to record your reasoning and limits. They can’t make decisions for you or guarantee results." data-zh="工具用于记录理由、约束和行动边界，不替你做决定，也不承诺结果。">工具用于记录理由、约束和行动边界，不替你做决定，也不承诺结果。</p>
 </section>

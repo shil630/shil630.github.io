@@ -1,0 +1,13 @@
+{%- comment -%}Keep short opening clauses together without reflow after first paint.{%- endcomment -%}
+{%- assign heading = include.title | escape -%}
+{%- if include.title.size <= 24 and include.title contains '，' -%}
+  {%- assign clause = heading | split: '，' | first | append: '，' -%}
+  {%- assign rest = heading | remove_first: clause -%}
+  {%- assign heading = clause | prepend: '<span class="edition-clause">' | append: '</span>' | append: rest -%}
+{%- endif -%}
+{%- if include.focus and include.title contains include.focus -%}
+  {%- assign phrase = include.focus | escape -%}
+  {%- assign pen = phrase | prepend: '<span class="edition-focus">' | append: '</span>' -%}
+  {%- assign heading = heading | replace_first: phrase, pen -%}
+{%- endif -%}
+{{- heading -}}
