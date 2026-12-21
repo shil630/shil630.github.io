@@ -9,6 +9,44 @@ const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(scriptMatch, 'wechat-formatter must contain a <script> block');
 const scriptCode = scriptMatch[1];
 
+test('front matter stays private, numbers align and missing images are counted', () => {
+  const env = createEnv();
+  env.mockElements.source.value = '\uFEFF--- \r\ntitle: hidden-title\r\n--- \r\n|指标|Q1|Q2|\n|:---|:---:|---:|\n|收入|10|12|\n\n![图](/Users/demo/draft.png)';
+  env.eval('update()');
+  const html = env.mockElements.preview.innerHTML;
+  assert.doesNotMatch(html, /hidden-title|\/Users\/demo/);
+  assert.match(html, /text-align:left;[^>]*>收入/);
+  assert.match(html, /text-align:center;[^>]*>10/);
+  assert.match(html, /text-align:right;[^>]*>12/);
+  assert.match(env.mockElements.imageWarning.textContent, /1 张/);
+  assert.equal(env.mockElements.editImageWarning.textContent, env.mockElements.imageWarning.textContent);
+  assert.equal(env.mockElements.editImageWarning.hidden, false);
+  env.mockElements.source.value = '![示意图](<./local draft (1).png>)';
+  env.eval('update()');
+  assert.doesNotMatch(env.mockElements.preview.innerHTML, /local draft/);
+  assert.match(env.mockElements.preview.innerHTML, /待在公众号补图/);
+  env.mockElements.source.value = 'ok';
+  env.eval('update()');
+  assert.equal(env.mockElements.imageWarning.hidden, true);
+  assert.equal(env.mockElements.editImageWarning.hidden, true);
+});
+
+test('saving the source does not dismiss an unsaved theme warning', () => {
+  const env = createEnv();
+  const write = env.context.localStorage.setItem;
+  env.context.localStorage.setItem = () => { throw Error('quota'); };
+  env.eval('safeSetStorage(THEME_KEY, T.id); update()');
+  assert.equal(env.mockElements.settingsWarning.hidden, false);
+  assert.equal(env.mockElements.sourceWarning.hidden, false);
+  env.context.localStorage.setItem = write;
+  env.eval('update(); saveTuning()');
+  assert.equal(env.mockElements.sourceWarning.hidden, true);
+  assert.equal(env.mockElements.editSettingsWarning.hidden, false);
+  assert.equal(env.mockElements.settingsWarning.hidden, false);
+  env.eval('safeSetStorage(THEME_KEY, T.id)');
+  assert.equal(env.mockElements.settingsWarning.hidden, true);
+});
+
 function createEnv(initialStorage = {}) {
   const store = { ...initialStorage };
   const makeMock = () => ({
@@ -23,6 +61,11 @@ function createEnv(initialStorage = {}) {
     source: { value: '', scrollTop: 0, scrollHeight: 0, clientHeight: 0, selectionStart: 0, selectionEnd: 0, addEventListener: () => {}, setRangeText: () => {}, focus: () => {} },
     preview: { innerHTML: '', innerText: '', style: {}, classList: { toggle: () => {} } },
     toast: { textContent: '', classList: { add: () => {}, remove: () => {} } },
+    sourceWarning: { hidden: true },
+    settingsWarning: { hidden: true },
+    editSettingsWarning: { hidden: true },
+    editImageWarning: { hidden: true },
+    imageWarning: { hidden: true },
     wordCount: { textContent: '' },
     mobileWordCount: { textContent: '' },
     themeRow: { appendChild: () => {}, querySelectorAll: () => [] },
@@ -66,7 +109,7 @@ function createEnv(initialStorage = {}) {
       return mockElements[id] || makeMock();
     },
     querySelectorAll: () => [],
-    createElement: () => ({ addEventListener: () => {}, classList: { toggle: () => {} }, dataset: {}, innerHTML: '', textContent: '' }),
+    createElement: () => ({ setAttribute: () => {}, addEventListener: () => {}, classList: { toggle: () => {} }, dataset: {}, innerHTML: '', textContent: '' }),
     body: { classList: { remove: () => {}, add: () => {} } }
   };
   const localStorage = {
@@ -98,6 +141,17 @@ test('THEMES has 8 distinct themes with proper color and variant definitions', (
     assert.ok(t.v.h2, `Theme ${t.id} must have h2 variant`);
     assert.ok(t.v.quote, `Theme ${t.id} must have quote variant`);
   }
+});
+
+test('正EV uses mixed type, ink emphasis and marker only for highlighted text', () => {
+  const env = createEnv();
+  const md = '# 标题\n\n**判断** 与 ==信号==';
+  const html = env.eval(`render(${JSON.stringify(md)})`);
+  assert.match(html, /<h1 [^>]*Songti SC/);
+  assert.match(html, /PingFang SC/);
+  assert.match(html, /<strong [^>]*#1E1D1B[^>]*>判断/);
+  assert.match(html, /<span [^>]*linear-gradient[^>]*>信号/);
+  assert.doesNotMatch(html, /#B64B3B/i);
 });
 
 test('first quote block does NOT contain "引言" tag', () => {
@@ -226,7 +280,7 @@ test('table <br>, site-relative images and unresolved local image placeholders r
   assert.ok(!rendered.includes('&lt;br&gt;'), 'Must not escape <br> inside table cells');
   assert.ok(rendered.includes('src="https://shiliang.me/assets/images/posts/preflop-range-ev/hand-role-conditions-blog.png"'), '/assets/ path must resolve to https://shiliang.me');
   assert.ok(rendered.includes('图注：牌力与位置关系图') && rendered.includes('text-align:center'), 'Figure caption must render centered');
-  assert.ok(rendered.includes('待在公众号补图') && rendered.includes('./draft-chart.png'), 'Unresolved local path must render dashed placeholder card');
+  assert.ok(rendered.includes('待在公众号补图') && !rendered.includes('./draft-chart.png') && rendered.includes('本地草图'), 'Unresolved image keeps its description without exporting local paths');
 });
 
 test('inline code protection, strikethrough, H4 and code indentation work properly', () => {

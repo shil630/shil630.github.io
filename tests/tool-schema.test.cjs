@@ -74,11 +74,43 @@ test('all subdirectories under tools/ contain index.html that includes tool-head
   }
 });
 
+test('tool inline CSS and shared editorial styles have balanced rule blocks', () => {
+  const checkBlocks = (css, file) => {
+    let depth = 0;
+    const rules = css.replace(/\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '');
+    for (const brace of rules.match(/[{}]/g) || []) {
+      depth += brace === '{' ? 1 : -1;
+      assert.ok(depth >= 0, file + ': unmatched closing brace');
+    }
+    assert.equal(depth, 0, file + ': unclosed rule');
+  };
+  for (const file of ['edition.css', 'edition-tools.css', 'editorial-tokens.css']) {
+    checkBlocks(fs.readFileSync(path.join(rootDir, 'assets/css', file), 'utf8'), file);
+  }
+  for (const dir of fs.readdirSync(toolsDir, { withFileTypes: true }).filter(d => d.isDirectory())) {
+    const html = fs.readFileSync(path.join(toolsDir, dir.name, 'index.html'), 'utf8');
+    for (const [, css] of html.matchAll(/<style>([\s\S]*?)<\/style>/g)) checkBlocks(css, dir.name);
+  }
+});
+
 test('tool-head.html and all tool index.html files include shared theme, brand mark and favicon setup', () => {
   const toolHeadContent = fs.readFileSync(toolHeadPath, 'utf8');
-  assert.ok(toolHeadContent.includes("favicon.svg' | relative_url }}?v=2"), 'tool-head.html must link favicon.svg?v=2');
-  assert.ok(toolHeadContent.includes("favicon.png' | relative_url }}?v=2"), 'tool-head.html must link favicon.png?v=2');
-  assert.ok(toolHeadContent.includes('<meta name="color-scheme" content="dark">'), 'tool-head.html must default color-scheme to dark');
+  const siteHead = fs.readFileSync(path.join(rootDir, '_includes/head.html'), 'utf8');
+  const toolMark = fs.readFileSync(path.join(rootDir, '_includes/tool-brand-mark.html'), 'utf8');
+  const svg = fs.readFileSync(path.join(rootDir, 'assets/images/favicon.svg'), 'utf8');
+  assert.doesNotMatch(svg, /<text\b/);
+  assert.match(svg, /<path fill="#1E1D1B"/);
+  const iconVersion = siteHead.match(/favicon\.svg' \| relative_url \}\}\?v=(\d+)/)?.[1];
+  assert.ok(iconVersion, 'Site favicon must have a cache version');
+  for (const head of [siteHead, toolHeadContent]) {
+    assert.ok(head.includes('<meta name="color-scheme" content="light">'), 'Site and tools default to light even without JavaScript');
+    assert.ok(head.includes('<meta name="theme-color" content="#F5F1EA">'), 'Site and tool browser chrome must match the default paper background');
+    for (const ext of ['svg', 'png']) {
+      assert.ok(head.includes(`favicon.${ext}' | relative_url }}?v=${iconVersion}"`), 'Site and tools must reference the same icon version');
+    }
+  }
+  assert.ok(toolMark.includes(`favicon.svg' | relative_url }}?v=${iconVersion}"`));
+  assert.ok(toolHeadContent.includes('editorial-tokens.css'), 'Standalone tools must share the editorial palette');
   assert.ok(toolHeadContent.includes('tool-theme.js'), 'tool-head.html must load shared tool-theme.js');
 
   const entries = fs.readdirSync(toolsDir, { withFileTypes: true });

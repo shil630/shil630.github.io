@@ -25,7 +25,7 @@ function createClassList(initial = []) {
   };
 }
 
-function bootHero({ width = 1280, height = 740, prefersReduced = false, initialScheme = 'dark' } = {}) {
+function bootHero({ width = 1280, height = 740, prefersReduced = false, initialScheme = 'light' } = {}) {
   const strokes = [];
   let frameClearCount = 0;
   let currentStroke = '';
@@ -149,10 +149,8 @@ function bootHero({ width = 1280, height = 740, prefersReduced = false, initialS
     IntersectionObserver: MockIntersectionObserver,
     getComputedStyle: () => ({
       getPropertyValue: prop => ({
-        '--fg-dark': '#e6e8eb',
-        '--fg-light': '#1e1d1b',
-        '--accent-dark': '#e5715f',
-        '--accent-light': '#b64b3b'
+        '--fg-dark': '#f5f1ea',
+        '--fg-light': '#1e1d1b'
       })[prop] || ''
     }),
     localStorage: {
@@ -188,7 +186,7 @@ function bootHero({ width = 1280, height = 740, prefersReduced = false, initialS
   };
 }
 
-test('desktop renders Antigravity hollow radial particle ring with restrained dual-accent palette and schedules RAF', () => {
+test('desktop renders Antigravity hollow radial particle ring with monochrome editorial ink and schedules RAF', () => {
   const sim = bootHero({ width: 1280, height: 740, prefersReduced: false });
   assert.ok(sim.strokes.length > 260, `Expected >260 particle strokes on desktop, got ${sim.strokes.length}`);
   assert.ok(sim.rafQueue.length >= 1, 'Expected active animation frame scheduled when motion is allowed');
@@ -204,9 +202,7 @@ test('desktop renders Antigravity hollow radial particle ring with restrained du
   );
 
   const rgbPrefixes = new Set(sim.strokes.map(s => s.strokeStyle.match(/rgba\((\d+,\d+,\d+),/)?.[1]));
-  assert.ok(rgbPrefixes.has('230,232,235'), 'Expected neutral dark-mode foreground strokes');
-  assert.ok(rgbPrefixes.has('229,113,95'), 'Expected brand terracotta accent strokes');
-  assert.ok(rgbPrefixes.has('224,164,88') || rgbPrefixes.has('122,162,200'), 'Expected restrained warm/cool secondary accent strokes');
+  assert.deepEqual([...rgbPrefixes], ['30,29,27'], 'The ring uses only the ink foreground, at varying opacities');
 });
 
 test('mobile compact width reduces particle count for crisp performance', () => {
@@ -219,6 +215,8 @@ test('mobile compact width reduces particle count for crisp performance', () => 
 test('prefers-reduced-motion: reduce renders static ring with zero requestAnimationFrame calls', () => {
   const sim = bootHero({ width: 1280, height: 740, prefersReduced: true });
   assert.ok(sim.strokes.length > 260, 'Expected static ring still rendered when reduced motion is enabled');
+  sim.clickThemeToggle();
+  assert.ok(sim.strokes.length && sim.strokes.every(s => s.strokeStyle.startsWith('rgba(245,241,234,')));
   assert.equal(sim.rafQueue.length, 0, 'Expected zero RAF frames queued under prefers-reduced-motion');
 });
 
@@ -236,13 +234,13 @@ test('IntersectionObserver and visibilitychange cancel active requestAnimationFr
   assert.equal(sim.activeRafIds.size, 0, 'Hiding document tab must cancel active RAF');
 });
 
-test('theme toggle switches particle stroke palette between Dark Instrument and Light Paper', () => {
+test('theme toggle repaints all strokes in the matching foreground', () => {
   const sim = bootHero({ width: 1280, height: 740, initialScheme: 'dark' });
-  assert.ok(sim.strokes.some(s => s.strokeStyle.startsWith('rgba(229,113,95,')));
-
+  assert.ok(sim.strokes.length && sim.strokes.every(s => s.strokeStyle.startsWith('rgba(245,241,234,')));
+  sim.strokes.length = 0;
   sim.clickThemeToggle();
-  assert.ok(sim.strokes.some(s => s.strokeStyle.startsWith('rgba(182,75,59,')), 'Light Paper mode should use brick terracotta #b64b3b');
-  assert.ok(sim.strokes.some(s => s.strokeStyle.startsWith('rgba(62,59,55,')), 'Light Paper mode should use warm charcoal neutrals');
+  assert.ok(sim.strokes.length && sim.strokes.every(s => s.strokeStyle.startsWith('rgba(30,29,27,')));
+  assert.equal(sim.activeRafIds.size, 1, 'Theme changes must not create extra animation loops');
 });
 
 test('ring deforms organically over time and stretches toward sweeping pointer and click shockwave', () => {

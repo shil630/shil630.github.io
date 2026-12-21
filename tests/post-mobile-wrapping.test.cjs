@@ -8,6 +8,16 @@ const rootDir = path.join(__dirname, '..');
 const css = fs.readFileSync(path.join(rootDir, 'assets/css/main.css'), 'utf8');
 const mainJs = fs.readFileSync(path.join(rootDir, 'assets/js/main.js'), 'utf8');
 
+test('later editorial styles keep Chinese article text on native wrapping', () => {
+  const edition = fs.readFileSync(path.join(rootDir, 'assets/css/edition.css'), 'utf8');
+  for (const [, selectors, body] of edition.matchAll(/([^{}]+)\{([^{}]+)\}/g)) {
+    if (!/text-wrap:\s*(balance|pretty)/.test(body)) continue;
+    if (/\.(post-title|post-subtitle|edition-clause|post-nav|post-author-bio|subscribe-desc|tool-callout-desc|page-subtitle|archive-subtitle)\b/.test(selectors)) {
+      assert.match(selectors, /:lang\(en\)/, selectors);
+    }
+  }
+});
+
 function extractRuleBody(source, selectorPattern) {
   const match = source.match(selectorPattern);
   assert.ok(match, `Expected CSS block matching ${selectorPattern}`);

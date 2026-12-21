@@ -8,12 +8,24 @@
   var FILTER_KEY = "post-filter";
   var onLangChangeHooks = [];
 
+  // A blocked storage API must not prevent theme controls from initializing.
+  function readPreference(key, fallback) {
+    try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
+  }
+
+  function savePreference(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) {}
+  }
+
   /* ---------- Interface language (nav labels, about page) ---------- */
+  var uiLang = readPreference(LANG_KEY, "zh") === "en" ? "en" : "zh";
+
   function applyLang(lang) {
     // Text nodes with data-zh / data-en
     document.querySelectorAll("[data-zh][data-en]").forEach(function (el) {
       var val = el.getAttribute(lang === "en" ? "data-en" : "data-zh");
       if (val !== null) el.textContent = val;
+      el.lang = lang;
     });
     document.querySelectorAll("[data-placeholder-zh][data-placeholder-en]").forEach(function (el) {
       var ph = el.getAttribute(lang === "en" ? "data-placeholder-en" : "data-placeholder-zh");
@@ -22,60 +34,55 @@
     document.querySelectorAll("[data-aria-label-zh][data-aria-label-en]").forEach(function (el) {
       var aria = el.getAttribute(lang === "en" ? "data-aria-label-en" : "data-aria-label-zh");
       if (aria !== null) el.setAttribute("aria-label", aria);
+      // A translated navigation label can still wrap original article titles.
+      if (el.matches("button, input, dialog, .site-nav")) el.lang = lang;
     });
     // Whole blocks: .lang-zh / .lang-en
     document.querySelectorAll(".lang-zh").forEach(function (el) {
+      el.lang = "zh";
       el.hidden = lang !== "zh";
     });
     document.querySelectorAll(".lang-en").forEach(function (el) {
+      el.lang = "en";
       el.hidden = lang !== "en";
     });
     document.documentElement.setAttribute("data-ui-lang", lang);
   }
 
-  function getLang() {
-    return localStorage.getItem(LANG_KEY) || "zh";
-  }
-
   function toggleLang() {
-    var next = getLang() === "zh" ? "en" : "zh";
-    localStorage.setItem(LANG_KEY, next);
-    applyLang(next);
-    onLangChangeHooks.forEach(function (fn) { fn(next); });
+    uiLang = uiLang === "zh" ? "en" : "zh";
+    savePreference(LANG_KEY, uiLang);
+    applyLang(uiLang);
+    onLangChangeHooks.forEach(function (fn) { fn(uiLang); });
   }
 
   var toggle = document.getElementById("lang-toggle");
   if (toggle) {
     toggle.addEventListener("click", toggleLang);
   }
-  applyLang(getLang());
+  applyLang(uiLang);
 
-  /* ---------- Color scheme toggle (Dark Instrument default, Light Paper optional) ---------- */
+  /* ---------- Color scheme toggle (light paper unless explicitly set to dark) ---------- */
   var SCHEME_KEY = "color-scheme";
   var schemeMeta = document.querySelector('meta[name="color-scheme"]');
   var themeColorMeta = document.querySelector('meta[name="theme-color"]');
   var themeToggle = document.getElementById("theme-toggle");
 
   function isDarkSchemeActive() {
-    var content = schemeMeta ? schemeMeta.getAttribute("content") : "dark";
-    return content !== "light";
+    return schemeMeta && schemeMeta.getAttribute("content") === "dark";
   }
 
   function applySchemeMeta(val) {
-    var scheme = val === "light" ? "light" : "dark";
+    var scheme = val === "dark" ? "dark" : "light";
     if (schemeMeta) schemeMeta.setAttribute("content", scheme);
-    if (themeColorMeta) themeColorMeta.setAttribute("content", scheme === "light" ? "#faf7f2" : "#0e1013");
+    if (themeColorMeta) themeColorMeta.setAttribute("content", scheme === "light" ? "#F5F1EA" : "#1E1D1B");
   }
 
   var onThemeChangeHooks = [];
 
   function toggleTheme() {
     var target = isDarkSchemeActive() ? "light" : "dark";
-    if (target === "light") {
-      try { localStorage.setItem(SCHEME_KEY, "light"); } catch (e) {}
-    } else {
-      try { localStorage.removeItem(SCHEME_KEY); } catch (e) {}
-    }
+    savePreference(SCHEME_KEY, target);
     applySchemeMeta(target);
     onThemeChangeHooks.forEach(function (fn) { fn(); });
   }
@@ -85,8 +92,9 @@
   }
 
   window.addEventListener("storage", function (e) {
-    if (e.key === SCHEME_KEY) {
-      applySchemeMeta(e.newValue === "light" ? "light" : "dark");
+    if (e.storageArea && e.storageArea !== localStorage) return;
+    if (e.key === SCHEME_KEY || e.key === null) {
+      applySchemeMeta(e.newValue);
       onThemeChangeHooks.forEach(function (fn) { fn(); });
     }
   });
@@ -123,10 +131,7 @@
     var isTouchAmbient = !!(hoverNoneQuery && hoverNoneQuery.matches);
     var ambientPauseUntil = 0;
     var darkActive = false;
-    var neutralRgb = [230, 232, 235];
-    var accentRgb = [229, 113, 95];
-    var warmRgb = [224, 164, 88];
-    var coolRgb = [122, 162, 200];
+    var inkRgb;
 
     function parseCssColor(str, fallback) {
       var s = (str || "").trim();
@@ -152,20 +157,7 @@
       darkActive = isDarkSchemeActive();
       var cs = typeof getComputedStyle === "function" ? getComputedStyle(document.documentElement) : null;
       var fgRaw = cs ? cs.getPropertyValue(darkActive ? "--fg-dark" : "--fg-light") : "";
-      var accentRaw = cs ? cs.getPropertyValue(darkActive ? "--accent-dark" : "--accent-light") : "";
-      var fgRgb = parseCssColor(fgRaw, darkActive ? [230, 232, 235] : [30, 29, 27]);
-
-      if (darkActive) {
-        neutralRgb = fgRgb;
-        accentRgb = parseCssColor(accentRaw, [229, 113, 95]);
-        warmRgb = [224, 164, 88];
-        coolRgb = [122, 162, 200];
-      } else {
-        neutralRgb = [62, 59, 55];
-        accentRgb = parseCssColor(accentRaw, [182, 75, 59]);
-        warmRgb = [184, 124, 46];
-        coolRgb = [70, 103, 137];
-      }
+      inkRgb = parseCssColor(fgRaw, darkActive ? [245, 241, 234] : [30, 29, 27]).join(",");
     }
 
     function shortestAngleDiff(from, to) {
@@ -232,16 +224,7 @@
         var baseRadius = innerEye + normBand * maxSpan;
         var phase = rand() * Math.PI * 2;
         var slopeAlign = Math.cos(baseAngle + Math.PI / 4);
-        var warmBias = 0.5 + slopeAlign * 0.28 + (rand() - 0.5) * 0.7;
-        var tone = "neutral";
-        if (warmBias > 0.60) {
-          tone = "accent";
-        } else if (warmBias > 0.50) {
-          tone = "warm";
-        } else if (warmBias < 0.16) {
-          tone = "cool";
-        }
-
+        var density = 0.5 + slopeAlign * 0.28 + (rand() - 0.5) * 0.7;
         var initAng = baseAngle + Math.sin(1800 * 0.00038 + phase) * 0.09;
         var initDeform = Math.max(
           0.68,
@@ -263,7 +246,7 @@
           angDrift: (rand() - 0.5) * 0.00018,
           lenScale: 0.7 + rand() * 0.65,
           weight: 1.15 + rand() * 0.85,
-          tone: tone,
+          density: density,
           x: restX + Math.cos(initAng) * initRadius,
           y: restY + Math.sin(initAng) * initRadius,
           vx: 0,
@@ -330,9 +313,9 @@
       var haloRadius = outerBand * 0.92;
       var haloAlpha = darkActive ? 0.045 : 0.025;
       var grad = ctx.createRadialGradient(focusX, focusY, innerEye * 0.4, focusX, focusY, haloRadius);
-      grad.addColorStop(0, "rgba(" + accentRgb[0] + "," + accentRgb[1] + "," + accentRgb[2] + ",0)");
-      grad.addColorStop(0.55, "rgba(" + accentRgb[0] + "," + accentRgb[1] + "," + accentRgb[2] + "," + haloAlpha + ")");
-      grad.addColorStop(1, "rgba(" + accentRgb[0] + "," + accentRgb[1] + "," + accentRgb[2] + ",0)");
+      grad.addColorStop(0, "rgba(" + inkRgb + ",0)");
+      grad.addColorStop(0.55, "rgba(" + inkRgb + "," + haloAlpha + ")");
+      grad.addColorStop(1, "rgba(" + inkRgb + ",0)");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, width, height);
 
@@ -407,18 +390,10 @@
           cueMask = 1 - 0.85 * Math.exp(-(dxCue * dxCue + dyCue * dyCue));
         }
 
-        var rgb = neutralRgb;
         var toneAlpha = darkActive ? 0.34 : 0.32;
-        if (p.tone === "accent") {
-          rgb = accentRgb;
-          toneAlpha = darkActive ? 0.72 : 0.62;
-        } else if (p.tone === "warm") {
-          rgb = warmRgb;
-          toneAlpha = darkActive ? 0.58 : 0.50;
-        } else if (p.tone === "cool") {
-          rgb = coolRgb;
-          toneAlpha = darkActive ? 0.48 : 0.44;
-        }
+        if (p.density > 0.60) toneAlpha = darkActive ? 0.72 : 0.62;
+        else if (p.density > 0.50) toneAlpha = darkActive ? 0.58 : 0.50;
+        else if (p.density < 0.16) toneAlpha = darkActive ? 0.48 : 0.44;
 
         var strainLift = Math.min(1.18, 0.92 + strain * 0.3);
         var alpha = Math.min(0.95, toneAlpha * strainLift * (0.28 + 0.72 * ringProfile) * edgeFade * textMask * cueMask);
@@ -427,7 +402,7 @@
         var cosA = Math.cos(flowAngle);
         var sinA = Math.sin(flowAngle);
 
-        ctx.strokeStyle = "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + "," + alpha.toFixed(3) + ")";
+        ctx.strokeStyle = "rgba(" + inkRgb + "," + alpha.toFixed(3) + ")";
         ctx.lineWidth = p.weight;
         ctx.beginPath();
         ctx.moveTo(p.x - cosA * halfLen, p.y - sinA * halfLen);
@@ -449,6 +424,7 @@
 
     function refreshVectorTheme() {
       syncVectorColors();
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
       renderVectorFrame(prefersReduced);
     }
 
@@ -550,7 +526,7 @@
   var seriesChips = document.querySelectorAll(".archive-series-chip");
   var items = document.querySelectorAll(".post-item, .archive-item");
   var emptyHint = document.querySelector(".empty-hint");
-  var currentLangFilter = chips.length ? (localStorage.getItem(FILTER_KEY) || "all") : "all";
+  var currentLangFilter = chips.length ? readPreference(FILTER_KEY, "all") : "all";
   var currentSeriesFilter = "all";
 
   function applyCombinedFilters() {
@@ -580,6 +556,12 @@
       }).length;
       var counter = group.querySelector("[data-year-count]");
       if (counter) counter.textContent = count;
+      var unit = group.querySelector("[data-year-unit]");
+      if (unit) {
+        var englishUnit = count === 1 ? "article" : "articles";
+        unit.setAttribute("data-en", englishUnit);
+        if (uiLang === "en") unit.textContent = englishUnit;
+      }
       group.style.display = count ? "" : "none";
     });
     // Hide featured section when all its items are hidden
@@ -596,7 +578,7 @@
     chips.forEach(function (chip) {
       chip.addEventListener("click", function () {
         currentLangFilter = chip.getAttribute("data-filter");
-        localStorage.setItem(FILTER_KEY, currentLangFilter);
+        savePreference(FILTER_KEY, currentLangFilter);
         applyCombinedFilters();
       });
     });
@@ -745,7 +727,7 @@
 
     document.querySelectorAll(".media-zoom-btn[data-lightbox-src]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        var lang = getLang();
+        var lang = uiLang;
         var title = lang === "en"
           ? (btn.getAttribute("data-lightbox-title-en") || btn.getAttribute("data-lightbox-title") || "")
           : (btn.getAttribute("data-lightbox-title-zh") || btn.getAttribute("data-lightbox-title") || "");
@@ -770,7 +752,7 @@
         openLightbox({
           src: img.currentSrc || img.src,
           alt: img.alt || "",
-          title: img.alt || (getLang() === "en" ? "Image preview" : "大图预览"),
+          title: img.alt || (uiLang === "en" ? "Image Preview" : "大图预览"),
           subtitle: ""
         });
       };
@@ -915,7 +897,7 @@
   var proseTables = document.querySelectorAll(".prose table");
   if (proseTables.length) {
     var getTableRegionLabel = function () {
-      return getLang() === "en" ? "Scrollable data table" : "可横向滚动查看的表格";
+      return uiLang === "en" ? "Scrollable data table" : "可横向滚动查看的表格";
     };
     var tableWraps = [];
     proseTables.forEach(function (table) {
@@ -1118,7 +1100,7 @@
     var cmdActiveIdx = 0;
 
     function buildCommandItems() {
-      var lang = getLang();
+      var lang = uiLang;
       var darkNow = isDarkSchemeActive();
       var groups = [
         {
@@ -1127,18 +1109,18 @@
           items: [
             {
               title: lang === "en"
-                ? (darkNow ? "Switch to Light Paper theme" : "Switch to Dark Instrument theme")
-                : (darkNow ? "切换到「纸墨浅色」主题" : "切换到「深空仪器」暗色主题"),
-              sub: lang === "en" ? "Toggle color appearance immediately" : "立即切换全站浅色 / 深色视觉模式",
-              meta: darkNow ? (lang === "en" ? "Dark → Light" : "深色 → 浅色") : (lang === "en" ? "Light → Dark" : "浅色 → 深色"),
-              keywords: "theme dark light mode 主题 浅色 深色 暗色 纸墨 深空",
+                ? (darkNow ? "Switch to Light Mode" : "Switch to Dark Mode")
+                : (darkNow ? "切换到浅色模式" : "切换到深色模式"),
+              sub: lang === "en" ? "" : "立即切换全站浅色 / 深色视觉模式",
+              meta: lang === "en" ? "Theme" : "主题",
+              keywords: "theme dark light mode 主题 浅色 深色 暗色 纸墨 暖炭",
               run: function () { toggleTheme(); }
             },
             {
-              title: lang === "en" ? "切换为中文界面 (Switch to Chinese)" : "Switch UI to English (切换英文界面)",
-              sub: lang === "en" ? "Switch navigation & interface labels to Chinese" : "将全站导航与界面文案切换为英文",
+              title: lang === "en" ? "Switch to Chinese" : "Switch to English",
+              sub: lang === "en" ? "" : "将全站导航与界面文案切换为英文",
               meta: "中 / EN",
-              keywords: "language lang zh en 中文 英文 语言 切换",
+              keywords: "language lang zh en chinese english 中文 英文 语言 切换",
               run: function () { toggleLang(); }
             }
           ]
@@ -1162,10 +1144,11 @@
           items: (cmdData.posts || []).map(function (p) {
             return {
               title: p.title || "",
+              lang: p.lang,
               sub: p.sub || "",
               meta: p.date || "",
               url: p.url,
-              keywords: [p.title, p.sub, p.series, p.date, Array.isArray(p.tags) ? p.tags.join(" ") : ""].join(" ")
+              keywords: [p.title, p.sub, p.series, p.series_en, p.date, Array.isArray(p.tags) ? p.tags.join(" ") : ""].join(" ")
             };
           })
         },
@@ -1176,7 +1159,7 @@
             return {
               title: lang === "en" ? (pg.title_en || pg.title_zh) : pg.title_zh,
               sub: lang === "en" ? (pg.sub_en || pg.sub_zh) : pg.sub_zh,
-              meta: pg.url === "/feed.xml" ? "RSS" : (lang === "en" ? "Page" : "页面"),
+              meta: lang === "en" ? "" : (pg.url === "/feed.xml" ? "RSS" : "页面"),
               url: pg.url,
               keywords: [pg.title_zh, pg.title_en, pg.sub_zh, pg.sub_en, pg.url].join(" ")
             };
@@ -1245,6 +1228,7 @@
 
           var el = document.createElement(item.url ? "a" : "button");
           el.className = "cmd-item";
+          if (item.lang) el.lang = item.lang;
           el.id = "cmd-opt-" + itemIdx;
           el.setAttribute("role", "option");
           el.setAttribute("aria-selected", itemIdx === 0 ? "true" : "false");
@@ -1417,7 +1401,7 @@
     button.removeAttribute("data-copied");
     button.removeAttribute("data-failed");
 
-    var lang = getLang();
+    var lang = uiLang;
     var message = ok
       ? (lang === "en" ? "Copied" : "已复制")
       : (lang === "en" ? "Copy failed" : "复制失败");

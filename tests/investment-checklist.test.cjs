@@ -26,7 +26,59 @@ test('investment-checklist DOM contains required gate controls, calculator input
   assert.ok(html.includes('https://thesisee.com'), 'Must include ThesisSee post-trade handoff link');
 });
 
+test('a failed save is not counted as complete and a retry restores the status', () => {
+  const { context } = createChecklistEnv();
+  const completed = [];
+  context.window.toolAnalytics.complete = action => completed.push(action);
+  const write = context.localStorage.setItem;
+  context.localStorage.setItem = () => { throw Error('quota'); };
+  vm.runInContext('fields = () => ({}); saveDraftToStorage(true)', context);
+  assert.equal(vm.runInContext('draftWarning.hidden', context), false);
+  assert.deepEqual(completed, []);
+  context.localStorage.setItem = write;
+  vm.runInContext('saveDraftToStorage(true)', context);
+  assert.deepEqual(completed, ['save']);
+  assert.equal(vm.runInContext('draftWarning.hidden', context), true);
+});
+
+test('confirmed reset clears the form even if the saved draft cannot be replaced', () => {
+  const { context, listeners } = createChecklistEnv();
+  let resets = 0;
+  context.document.querySelector('#checklist').reset = () => resets++;
+  vm.runInContext("fields = () => ({calc_currency: '¥', calc_portfolio: '5000'}); selectedEmotions.add('test'); scheduleAutosave()", context);
+  context.localStorage.setItem = () => { throw Error('blocked'); };
+  context.confirm = () => false;
+  listeners.reset();
+  assert.equal(resets, 0);
+  context.confirm = () => true;
+  listeners.reset();
+  assert.equal(resets, 1);
+  assert.equal(vm.runInContext('selectedEmotions.size', context), 0);
+  assert.equal(vm.runInContext('autosaveTimer', context), null);
+  assert.match(vm.runInContext('draftWarning.textContent', context), /可能恢复旧记录/);
+  assert.equal(vm.runInContext('draftWarning.hidden', context), false);
+  assert.equal(vm.runInContext('state.textContent', context), '');
+  let saved;
+  context.localStorage.setItem = (_, data) => { saved = JSON.parse(data); };
+  listeners.reset();
+  assert.equal(saved.__cleared, true);
+  assert.equal(saved.calc_currency, '¥');
+  assert.equal(saved.calc_portfolio, '5000');
+  assert.equal(vm.runInContext('draftWarning.hidden', context), true);
+});
+
+test('pagehide flushes a pending draft only once', () => {
+  const { context, listeners } = createChecklistEnv();
+  const saved = [];
+  context.localStorage.setItem = (_, data) => saved.push(JSON.parse(data));
+  vm.runInContext("fields = () => ({context_asset:'TEST'}); scheduleAutosave()", context);
+  listeners.pagehide();
+  listeners.pagehide();
+  assert.deepEqual(saved, [{ __version: 5, context_asset: 'TEST' }]);
+});
+
 function createChecklistEnv() {
+  const listeners = {};
   const store = {};
   const stubEl = () => ({
     value: '',
@@ -44,6 +96,7 @@ function createChecklistEnv() {
   });
 
   const window = {
+    addEventListener: (type, fn) => { listeners[type] = fn; },
     toolAnalytics: { action: () => {}, complete: () => {} },
     location: { origin: 'https://shiliang.me', pathname: '/tools/investment-checklist/' },
     clearTimeout: () => {},
@@ -57,7 +110,11 @@ function createChecklistEnv() {
     reset: () => {}
   };
   const document = {
-    querySelector: (selector) => (selector === '#checklist' ? mockForm : stubEl()),
+    querySelector: selector => {
+      if (selector === '#checklist') return mockForm;
+      if (selector === '#resetBtn') return { addEventListener: (_, fn) => { listeners.reset = fn; } };
+      return stubEl();
+    },
     getElementById: () => stubEl(),
     querySelectorAll: () => [],
     createElement: () => stubEl(),
@@ -89,7 +146,7 @@ function createChecklistEnv() {
 
   const wrappedCode = code + '\n;globalThis.__test_exports = { calculateRisk, evaluateGate, buildMarkdown, buildText, getFilename, SAMPLES, loadSample, migrateData, parseNum, formatMoney };';
   vm.runInContext(wrappedCode, context);
-  return { context, exports: context.__test_exports, store };
+  return { context, exports: context.__test_exports, store, listeners };
 }
 
 test('calculateRisk accurately computes position, max pain, portfolio impact, breakeven and R:R', () => {

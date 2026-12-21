@@ -1,0 +1,22 @@
+{%- comment -%}Only match plain text. A focus crossing the comma takes priority over the optional break.{%- endcomment -%}
+{%- assign clause = '' -%}
+{%- assign rest = include.title -%}
+{%- if include.title.size <= 24 and include.title contains '，' -%}
+  {%- unless include.focus contains '，' -%}
+    {%- assign clause = include.title | split: '，' | first | append: '，' -%}
+    {%- assign rest = include.title | remove_first: clause -%}
+  {%- endunless -%}
+{%- endif -%}
+{%- assign clause_html = clause | escape -%}
+{%- assign rest_html = rest | escape -%}
+{%- if include.focus and include.focus != empty -%}
+  {%- assign phrase = include.focus | escape -%}
+  {%- assign pen = phrase | prepend: '<span class="edition-focus">' | append: '</span>' -%}
+  {%- if clause contains include.focus -%}
+    {%- assign clause_html = clause_html | replace_first: phrase, pen -%}
+  {%- elsif rest contains include.focus -%}
+    {%- assign rest_html = rest_html | replace_first: phrase, pen -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if clause != empty -%}<span class="edition-clause">{{ clause_html }}</span>{%- endif -%}
+{{- rest_html -}}

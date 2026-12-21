@@ -31,7 +31,7 @@ twitter:
   card: "summary_large_image"
 logo: "/assets/images/avatar-blog-512.png"
 # 站点级默认分享图，可换成自己设计的 og 卡片 (建议 1200x630)
-og_image: "/assets/images/blog-home-og-1200x630.png"
+og_image: "/assets/images/blog-home-og-editorial-v3.jpg"
 
 # --- Build settings ---
 markdown: kramdown
@@ -62,12 +62,12 @@ defaults:
     values:
       layout: "post"
       lang: "zh"
-      image: "/assets/images/blog-home-og-1200x630.png"
+      image: "/assets/images/blog-home-og-editorial-v3.jpg"
   - scope:
       path: ""
       type: "pages"
     values:
-      image: "/assets/images/blog-home-og-1200x630.png"
+      image: "/assets/images/blog-home-og-editorial-v3.jpg"
   - scope:
       path: "google104eaf0e822d4aad.html"
     values:

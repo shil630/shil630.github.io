@@ -7,12 +7,13 @@ Liang Shi · Positive EV, built with Jekyll & GitHub Pages.
 
 ## 写一篇新文章 / Writing a new post
 
-1. 在 `_posts/` 下新建文件,命名 `YYYY-MM-DD-标题.md`(英文文件名,日期用发布日期)。
+1. 未发布稿放 `_drafts/<slug>.md`，标记 `draft: true`，使用英文短文件名。仅在作者确认进入正式发布阶段后，才移至 `_posts/YYYY-MM-DD-<slug>.md`（使用发布日期）并移除草稿标记。
 2. 文件顶部写 front matter:
 
    ```yaml
    ---
    layout: post
+   draft: true       # 仅草稿保留
    title: "文章标题"
    subtitle: "副标题(可选)"
    date: 2026-07-08 10:00:00 -0400
@@ -21,8 +22,8 @@ Liang Shi · Positive EV, built with Jekyll & GitHub Pages.
    ---
    ```
 
-3. 正文用 Markdown 编写。图片放 `assets/images/`,用 `![说明](/assets/images/xxx.jpg)` 引用。
-4. `git add . && git commit -m "new post" && git push`。约 1–2 分钟后自动发布。
+3. 正文用 Markdown 编写。依下方约定区分正文图和分享图。私人素材保留在内容项目内，不放进站点公开资源目录。
+4. 按下方流程检查，核对文件清单后由石亮本人手动发布文章。不要整库暂存。工程改动（含与文章混合的改动）从最新默认分支开独立 `codex/` 分支；本地预览确认后再分别核对提交、推送、PR 和合并部署权限。仅经 PR 合入默认分支，合入会触发自动部署。预览不代表授权发布。
 
 ### 可选的文章资料
 
@@ -45,6 +46,12 @@ sources:
 - 页面自带 H1，正文从 `##` 开始，不跳级。检查以生成的正文为准，代码示例里的井号不会被当作标题。
 - 正文图片使用 `![说明](/assets/images/posts/.../图.png)`。新增或替换图片后运行 `./check --update-images` 更新 `_data/post_images.yml`，再运行 `./check` 验证并随文章提交尺寸表。PNG、SVG 直接读取，其他格式使用 macOS 的 sips。外部图片不会下载。
 
+### 视觉与分享图 / Editorial v3.0
+
+- 新制作、重制参考个人 IP 工作区的 `账号矩阵/视觉规范.md`；构建不依赖该工作区。宋体标题、黑体正文；浅色纸底 `#F5F1EA`、墨字 `#1E1D1B`，默认浅色并保留用户选择。麦黄 `#E5C15F` 仅在指定短语下部作笔触，每幅至多一个焦点。禁用旧红色品牌强调、黄字和自动给所有加粗上底色。控件焦点和选中状态不能只靠颜色区分。
+- 首页与封面可用黑白剪报；文章以清晰阅读为先。正文默认 0–1 张图，保留说明、来源和数据口径；原始截图、头像、历史图不批量改色。另在 360px 窄屏检查新图与标题的裁切、断行、对比度及减少动画模式。
+- 单篇有专属分享图才写 `image: "/assets/images/posts/<slug>/og.png"`。无专图时省略字段，使用 `_config.yml` 的默认图；首页显式图、`og_image` 与默认图保持一致。新 OG 1200×630，关键文字距边至少 72px。正文图片与分享图互不自动替代，保留历史单篇和独立工具的显式配图。检查生成的 OG 与 Twitter 图片地址和实际资源。
+
 本地静态预览的 `text/plain` 响应未指定字符集，因此仅在 development 模式给两份 `llms*.txt` 输出 UTF-8 BOM，避免浏览器误判中文编码。生产环境保留无 BOM 的 Markdown 标题开头。
 
 ## 目录结构 / Structure
@@ -65,14 +72,18 @@ assets/js/main.js    语言切换 + 文章筛选
 
 ## 本地预览 / Local preview
 
-```bash
-./setup     # 每台电脑首次使用时运行
-./preview   # 打开 http://localhost:4000
-```
+默认使用 Mac mini 静态快照，避免启动第二个服务：
+
+1. 核对 `git status --short`、`mini-site snapshot` 和 `mini-site status`。检查所有待同步的内容与资源（包括未跟踪文件），只传允许传输的站点源码、样板资源和公开文章。若含私稿或未经允许的素材，停止同步。
+2. 本地 source 摘要与远端一致且服务有效时用 `mini-site open`；变化或到期才用 `mini-site update`，无热更新。访问 `http://127.0.0.1:14126/` 及目标页，核对实际内容和响应头 `X-Preview-Revision`，交付机器、摘要和到期时间。
+3. mini 不同步 `_drafts/`，但会同步符合条件的 `assets/` 文件。不得将私稿或私图改名、移入公开目录或去掉标记来预览。mini 不可达时先重试并报告，不自动回退本机。
+4. 需要私稿渲染时，先取得明确的本机 Jekyll 授权。核对其他草稿和资源的隔离范围，运行 `./check --draft`；通过后仅在回环地址运行 `./preview --draft --host 127.0.0.1`（默认 4000，端口占用时用 `--port` 另选空闲端口）。未授权时只检查源文件，标注未渲染。
 
 ## 发布前检查 / Pre-publish check
 
-发布前只使用这一个自动检查命令：
+`./check` 对比首页、每篇文章源文件与构建产物的 OG / Twitter 标签，检查分享图文件。默认图、三个工具和专用 `og.png` / `og.jpg` 为 1200×630、≤250 KB，保留历史文章显式指定的插图。默认图更新时使用新文件名，保持 OG MIME 一致。不把默认图或专用分享图插入正文。正文图片需填写 alt；程序只检查非空，内容准确性和分享图安全边距仍需目检。标为 draft 或 private 的文章不得放入 `_posts`。
+
+发布前检查入口为 `./check`。允许同步的工作区优先用 `mini-site check` 在 mini 执行，核对 source 摘要；以下为站点脚本本身的命令：
 
 ```bash
 ./check
@@ -119,6 +130,8 @@ node tests/discovery-report.cjs 2026-11 ai
 
 ## 工具基础设施 / BLOG-012
 
+三个工具都在浏览器本地保留编辑状态。写入失败时，按提示另存 Markdown 或复制修改的范围。公众号排版器沿用站点的全部主题和自定义设置，正EV 主题用 `==短语==` 标记重点。表格可用 `:---`、`:---:`、`---:` 设定列对齐。本地图片不会上传；导出前检查补图提示，在公众号编辑器内补图并验收。
+
 三个工具通过 front matter 声明 `title`、`description`、`tool_id` 和 `image`，共享 `_includes/tool-head.html` 和 `_includes/tool-scripts.html`。每页在原 URL 提供静态使用说明（`section#guide`），使用独立的 1200×630 分享图 `/assets/images/tools/<tool_id>.png`。`./check` 检查说明入口、OG / Twitter / WebApplication 图片一致性、唯一元数据、GTM、事件脚本、静态资源与 sitemap。
 
 工具事件和 `cta_click` 复用 GTM 加载的 Google 标签，通过标准 `gtag` 命令队列和 `send_to` 指向现有 GA4；不新增第二份 gtag.js，也不再同时发送同名 GTM 自定义事件。普通预览不发送这些事件。原清单的 `tool_copy` 已被下表统一口径替代，`tool_start` 参数改用 `tool_id`。
@@ -132,13 +145,13 @@ node tests/discovery-report.cjs 2026-11 ai
 | `tool_view` | 工具埋点脚本载入，每次页面加载一次；不等同于已使用工具 |
 | `tool_start` | 第一次被记录的操作，每次页面加载一次 |
 | `tool_action` | 每种核心动作每次页面加载一次，避免逐字输入或逐格编辑产生大量事件 |
-| `tool_complete` | 每次确认保存／复制成功，或已发起 HTML 下载；不代表内容质量、文件最终落盘或公众号发布成功 |
+| `tool_complete` | 每次确认保存／复制成功，或已发起 HTML / Markdown 下载；不代表内容质量、文件最终落盘或公众号发布成功 |
 
 | `tool_id` | `action` | 可记为完成的动作 |
 |---|---|---|
-| `investment-checklist` | `edit`, `save`, `copy_text`, `print` | `save`, `copy_text` |
-| `wechat-formatter` | `edit`, `insert`, `theme`, `copy_rich`, `copy_text`, `download_html` | `copy_rich`, `copy_text`, `download_html` |
-| `preflop-range` | `select_position`, `edit_range`, `clear_range`, `restore_range`, `copy_range` | `copy_range` |
+| `investment-checklist` | `edit`, `save`, `copy_text`, `copy_markdown`, `download_markdown`, `print`, `load_sample` | `save`, `copy_text`, `copy_markdown`, `download_markdown` |
+| `wechat-formatter` | `edit`, `insert`, `theme`, `copy_rich`, `copy_text`, `download_html`, `import_md`, `format_pangu` | `copy_rich`, `copy_text`, `download_html` |
+| `preflop-range` | `select_position`, `edit_range`, `clear_range`, `restore_range`, `copy_range`, `import_range`, `toggle_diff` | `copy_range` |
 
 自动恢复草稿、示例初始化、悬停和焦点移动不算操作。打印只记录发起动作；复制失败／手动选中文本不算完成。用户直接复制或保存时，会先补齐 start/action，因此不能用事件总数直接计算人数转化率；应按用户或会话并按 `tool_id` 分组观察。
 
@@ -148,7 +161,7 @@ node tests/discovery-report.cjs 2026-11 ai
 
 - `node --test tests/tool-analytics.test.cjs`：检查事件顺序、去重、动作白名单、预览禁发、延迟加载队列与失败隔离；不发出网络请求。
 - `./check`：生产构建及工具产物检查。
-- 可选浏览器回归：在测试环境提供 Playwright 和 Chrome 后，执行 `node tests/tool-browser.cjs <生产构建目录> [Chrome可执行文件]`。脚本用隔离上下文加载构建产物，检查实际操作，并下载公开 GTM/Google 标签脚本验证四类事件的请求生成；所有 collect 请求均本地拦截，绝不写入生产统计。Playwright 不属于站点运行依赖。
+- 可选浏览器回归：在测试环境提供 Playwright 和 Chrome 后，执行 `node tests/tool-browser.cjs <生产构建目录> [Chrome可执行文件] [--offline]`。加 `--offline` 时仅检查隔离构建产物中的实际操作、工具与专题 CTA 命令队列，不访问外部网络。省略此参数还会下载公开 GTM/Google 标签脚本验证四类事件的请求生成；所有 collect 请求均本地拦截，绝不写入生产统计。Playwright 不属于站点运行依赖。
 - 发布前实际操作三个工具，覆盖输入/位置选择、复制成功和失败、本地保存及下载；确认工具原有结果不变。
 - **PR 合并部署后才能完成生产验收**：在生产页面触发真实操作，用 Tag Assistant／网络面板确认 GA4 collect 请求的 `tid=G-MQH963M94G`、`en` 和 `ep.tool_id`；随后由有权限的 GA4 账号在 Realtime/DebugView 确认接收。队列中存在事件或本地模拟请求均不能代替 GA4 接收确认。
 - 若需要在 GA4 报表中按工具和动作筛选，注册事件级自定义维度 `tool_id`、`action`；不需要搭建新仪表盘。

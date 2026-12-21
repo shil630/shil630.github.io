@@ -55,6 +55,13 @@ rescue ArgumentError
 end
 
 def validate_post(data, file)
+  if file.start_with?("_posts/") && (data["draft"] == true || data["private"] == true)
+    abort "#{file}: 草稿或私稿不得放入 _posts"
+  end
+  if data.key?("image")
+    path = data["image"].is_a?(Hash) ? data["image"]["path"] : data["image"]
+    abort "#{file}: image 请填写本地图片路径或 image.path；使用默认图请省略 image 字段" unless nonempty?(path)
+  end
   if data.key?("key_points")
     points = data["key_points"]
     unless points.is_a?(Array) && (2..4).cover?(points.size) && points.all? { |p| nonempty?(p) } && points.map(&:strip).uniq.size == points.size
@@ -113,6 +120,7 @@ require "nokogiri"
 require "uri"
 require "json"
 require "yaml"
+require "date"
 
 build_dir = ARGV.fetch(0)
 
@@ -223,6 +231,50 @@ def dimensions(file)
   end
 end
 
+# Read the source independently: a body illustration must not silently become a share card.
+config = YAML.safe_load(File.read("_config.yml"), aliases: true)
+default_image = config.fetch("og_image")
+%w[posts pages].each do |kind|
+  entry = config.fetch("defaults").find { |rule| rule.dig("scope", "type") == kind && rule.dig("scope", "path") == "" }
+  assert!(entry&.dig("values", "image") == default_image, "#{kind} 默认分享图与 og_image 不一致")
+end
+
+def check_card!(file)
+  assert!(File.file?(file) && dimensions(file) == [1200, 630], "#{file} 分享图应为 1200×630")
+  assert!(File.size(file) <= 250_000, "#{file} 分享图须压缩至 250 KB 以内")
+end
+
+def check_share!(doc, expected, origin, build_dir, page)
+  assert!(expected.is_a?(String) && expected.start_with?("/assets/images/") &&
+          !expected.split("/").include?("..") && File.file?(File.join(build_dir, expected)),
+          "#{page} 缺少本地分享图：#{expected}")
+  ['meta[property="og:image"]', 'meta[name="twitter:image"],meta[property="twitter:image"]'].each do |selector|
+    tags = doc.css(selector)
+    assert!(tags.size == 1 && URI::DEFAULT_PARSER.unescape(tags.first["content"].to_s) == origin + expected,
+            "#{page} #{selector} 应唯一且指向 #{expected}")
+  end
+  if page == "/" || File.basename(expected).match?(/\Aog\.(png|jpe?g)\z/i)
+    check_card!(File.join(build_dir, expected))
+  end
+end
+
+check_share!(home_doc, default_image, origin, build_dir, "/")
+mime = { ".jpg" => "image/jpeg", ".jpeg" => "image/jpeg", ".png" => "image/png" }.fetch(File.extname(default_image).downcase)
+assert!(home_doc.at_css('meta[property="og:image:type"]')&.[]("content") == mime, "默认分享图 MIME 不匹配")
+dirs = ["_posts"]
+dirs << "_drafts" if %w[--draft -d].include?(ARGV[1])
+share_by_slug = {}
+dirs.each do |dir|
+  Dir.glob("#{dir}/**/*.{md,markdown}").each do |source|
+    header = File.read(source)[/\A---\s*\n(.*?)^---\s*$/m, 1]
+    data = YAML.safe_load(header, permitted_classes: [Date, Time])
+    slug = data["slug"] || File.basename(source, ".*").sub(/\A\d{4}-\d{2}-\d{2}-/, "")
+    assert!(!share_by_slug.key?(slug), "文章 slug 重复，无法确认分享图：#{slug}")
+    image = data.fetch("image", default_image)
+    share_by_slug[slug] = image.is_a?(Hash) ? image.fetch("path") : image
+  end
+end
+
 image_sizes = {}
 stale_images = []
 corpus = File.read(File.join(build_dir, "llms-full.txt"))
@@ -234,6 +286,8 @@ article_paths.each do |file|
   assert!(posts.size == 1 && posts.first["url"] == origin + path, "#{path} BlogPosting 缺失、重复或 URL 错误")
   assert!(urls.include?(origin + path), "sitemap 缺少文章：#{path}") unless doc.at_css('meta[name="robots"][content*="noindex"]')
   check_author!(posts.first["author"], path)
+  slug = URI::DEFAULT_PARSER.unescape(File.basename(path))
+  check_share!(doc, share_by_slug.fetch(slug), origin, build_dir, path)
   prose = doc.at_css("article.post .prose")
   assert!(prose && doc.css("h1").size == 1, "#{path} 文章应有且仅有一个页面标题 H1")
   level = 1
@@ -244,6 +298,8 @@ article_paths.each do |file|
   end
   prose.css("img").each do |img|
     src = img["src"].to_s.split(/[?#]/).first
+    assert!(!img["alt"].to_s.strip.empty?, "#{path} 正文图片缺少说明：#{src}")
+    assert!(src != default_image && !src.to_s.match?(%r{/og\.(png|jpe?g)$}i), "#{path} 请将分享图与正文图分开")
     next unless src&.start_with?("/assets/images/")
     asset = File.join(build_dir, src)
     assert!(!src.split("/").include?("..") && File.file?(asset), "#{path} 正文图片不存在：#{src}")
@@ -269,6 +325,7 @@ if ARGV[1] == "--update-images"
   exit
 end
 assert!(stale_images.empty?, "正文图片尺寸不匹配，请运行 ./check --update-images 后重新检查：#{stale_images.uniq.join(', ')}")
+puts "✓ 首页与 #{article_paths.size} 篇文章的 OG / Twitter 分享图与源文件一致"
 puts "✓ 文章标题层级、参考来源及 #{image_sizes.size} 张本地正文图片尺寸正常"
 puts "✓ #{article_paths.size} 篇文章均关联统一作者"
 article = File.read(article_paths.max, encoding: "UTF-8")
@@ -343,6 +400,7 @@ tool_ids.each do |tool_id|
   assert!(webapp["description"] && !webapp["description"].strip.empty?, "#{tool_id} WebApplication 缺少 description")
   assert!(webapp["url"] == canonical, "#{tool_id} WebApplication url 必须匹配 canonical")
   image = "#{origin}/assets/images/tools/#{tool_id}.png"
+  check_card!(File.join(build_dir, "assets/images/tools/#{tool_id}.png"))
   assert!([webapp["image"], head.at_css('meta[property="og:image"]')['content'],
            head.at_css('meta[name="twitter:image"]')['content']].all? { |url| url == image },
           "#{tool_id} 的 WebApplication、OG 和 Twitter 必须使用该工具的独立分享图")
