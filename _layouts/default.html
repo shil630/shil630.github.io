@@ -67,6 +67,9 @@
   {
     "pages": [
       {"title_zh": "首页", "title_en": "Home", "sub_zh": "石亮正EV · 设计 × 投资 × 德州", "sub_en": "Positive EV · Design × Investing × Poker", "url": {{ '/' | relative_url | jsonify | replace: '</', '<\/' }}},
+      {% assign cmd_topics = site.pages | where: "layout", "topic" | sort: "url" %}{% for topic in cmd_topics %}
+      {"title_zh": {{ topic.title | jsonify }}, "title_en": {{ topic.title_en | jsonify }}, "sub_zh": {{ topic.summary | jsonify }}, "sub_en": {{ topic.summary_en | jsonify }}, "url": {{ topic.url | relative_url | jsonify }}},
+      {% endfor %}
       {"title_zh": "UX 作品集", "title_en": "Selected Work", "sub_zh": "10+ 年产品与体验设计代表项目", "sub_en": "10+ years of product & UX design case studies", "url": {{ '/work/' | relative_url | jsonify | replace: '</', '<\/' }}},
       {"title_zh": "全部文章归档", "title_en": "Articles Archive", "sub_zh": "按时间与系列浏览全部文章", "sub_en": "Browse all articles by year and series", "url": {{ '/archive/' | relative_url | jsonify | replace: '</', '<\/' }}},
       {"title_zh": "自建决策工具", "title_en": "Decision Tools", "sub_zh": "投资检查清单、翻前开池范围、公众号排版器", "sub_en": "Checklist, Preflop Range & WeChat Formatter", "url": {{ '/tools/' | relative_url | jsonify | replace: '</', '<\/' }}},

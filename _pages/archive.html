@@ -10,6 +10,18 @@ permalink: /archive/
     <p class="page-subtitle" data-en="Essays and post-mortems on investing systems, poker strategy, and +EV decisions." data-zh="围绕投资系统、德州扑克与正EV决策的长期写作与复盘。">围绕投资系统、德州扑克与正EV决策的长期写作与复盘。</p>
   </header>
 
+  {% assign topics = site.pages | where: "layout", "topic" | sort: "url" %}
+  <nav class="topic-links" aria-label="主题导读">
+    {% for topic in topics %}
+    <a href="{{ topic.url | relative_url }}" data-track-cta data-cta-type="topic_hub" data-placement="archive_{{ topic.tool_id }}">
+      <span>
+        <strong class="home-tool-title" data-zh="{{ topic.title }}" data-en="{{ topic.title_en }}">{{ topic.title }}</strong>
+        <span class="topic-summary" data-zh="{{ topic.summary }}" data-en="{{ topic.summary_en }}">{{ topic.summary }}</span>
+      </span>
+      <span class="topic-arrow" aria-hidden="true">→</span>
+    </a>
+    {% endfor %}
+  </nav>
   {% assign has_zh = false %}{% assign has_en = false %}
   {% for post in site.posts %}{% if post.draft != true %}{% if post.lang == 'zh' %}{% assign has_zh = true %}{% elsif post.lang == 'en' %}{% assign has_en = true %}{% endif %}{% endif %}{% endfor %}
 
@@ -17,7 +29,7 @@ permalink: /archive/
   {% assign series_groups = published_posts | where_exp: "post", "post.series" | group_by: "series" %}
   {% if series_groups.size > 0 %}
   <nav class="archive-series-bar" aria-label="按系列筛选">
-    <span class="archive-series-label" data-en="Topic" data-zh="专题">专题</span>
+    <span class="archive-series-label" data-en="Filter" data-zh="筛选">筛选</span>
     <a class="archive-series-chip active" href="{{ '/archive/' | relative_url }}" data-series="all">
       <span data-en="All" data-zh="全部">全部</span>
       <span class="archive-chip-count">{{ published_posts.size }}</span>
@@ -36,7 +48,7 @@ permalink: /archive/
   <div class="archive-year">
     <div class="archive-year-header">
       <h2 class="archive-year-title">{{ year.name }}</h2>
-      <span class="archive-year-count">{{ year.items.size }} <span data-en="posts" data-zh="篇">篇</span></span>
+      <span class="archive-year-count"><span data-year-count>{{ year.items.size }}</span> <span data-en="posts" data-zh="篇">篇</span></span>
     </div>
     <ul class="archive-list">
       {% for post in year.items %}

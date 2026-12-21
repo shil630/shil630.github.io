@@ -22,6 +22,8 @@ sitemap: false
 - 关于页：{{ '/about/' | absolute_url }}
 - UX 作品集：{{ '/work/' | absolute_url }}
 - 文章归档：{{ '/archive/' | absolute_url }}
+{% assign topics = site.pages | where: "layout", "topic" | sort: "url" %}{% for topic in topics %}- {{ topic.title }}专题：{{ topic.url | absolute_url }}
+{% endfor -%}
 - 工具目录：{{ '/tools/' | absolute_url }}
 
 ---

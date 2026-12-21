@@ -90,6 +90,33 @@ assets/js/main.js    语言切换 + 文章筛选
 
 当前保留全局中英界面切换。现有内容仍以中文为主；未来新增英文内容时，应补充独立 URL/collection 与 canonical、hreflang 策略，避免混淆搜索引擎的内容语言判断。
 
+## 专题和月度 SEO/GEO 检查
+
+归档页保留按主系列筛选的旧链接。专题是阅读路径，不是筛选结果。`_pages/investing.html` 和 `_pages/poker.html` 用 `topic_series` 自动纳入同系列公开文章，用 `picks` 指定有顺序的导读或跨系列文章 slug，`tool_id` 关联工具。无须修改文章正文。新增独立专题需至少 3 篇有实际关联的文章和独立阅读路径；同步维护 `./check` 的专题映射。上线前基线：14 篇文章、22 个 sitemap URL；本次构建 24 个 URL。投资 13 篇，德州 1 篇主系列 + 3 篇跨读，不把跨读重复计入全站数量。
+
+### 两个会话来源视图
+
+按 GA4 属性时区取上一个完整自然月。用以下命令生成 [GA4 runReport](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/properties/runReport) 请求体（示例月份）；命令不联网、不需要凭证，也不会创建 GA4 探索。实际查询需由有权限的账号执行，属性 ID 不是 G- 开头的衡量 ID。也可在 GA4 自由形式探索中配置下表两张标签页。
+
+```sh
+node tests/discovery-report.cjs 2026-11 search
+node tests/discovery-report.cjs 2026-11 ai
+```
+
+两表都按「会话来源 → 会话媒介 → 着陆页（不含查询串）」分行，显示会话数、互动会话数、互动率，按会话数降序。使用[会话级字段](https://developers.google.com/analytics/devguides/reporting/data/v1/api-schema)，不使用首次用户来源。核对有无阈值、截断或自测流量；汇总互动率用互动会话总数除以会话总数。
+
+| 视图 | 过滤 | 解读 |
+|---|---|---|
+| 自然搜索 | 会话默认渠道组 = Organic Search，排除 AI 来源清单 | 按着陆页区分文章、专题、工具。无法从常规搜索来源拆出搜索结果中的 AI 展示。 |
+| 可识别 AI 引荐 | 会话媒介 = referral，来源精确匹配脚本中的 AI_SOURCES（不区分大小写） | 不含 Direct、来源丢失或未列域名。仅代表可识别访问，不代表引用次数。 |
+
+### 每月记录一次（另存于私有工作区）
+
+1. 记录月份、时区、对比月、发布日和数据缺口。首次完整月建立基线，未取数记「未测」，分母为零记「—」。不把个人验收、内部测试与外部用户混算；无法剔除时明确标注。
+2. Google Search Console：sitemap 发现量、已索引与排除原因、自然搜索展示/点击/CTR；Bing：抓取错误、搜索点击及 AI 引用分开记录。提交、收录、点击是不同口径。
+3. GA4：分别记录两张表的会话数、互动会话数、前三着陆页。另用同一会话内按顺序的「专题 page_view → 对应工具 tool_view → tool_start → tool_complete」看各步到达会话数，直接从文章进工具的路径单列。不用事件次数代替人数。
+4. 发布后验证 `cta_click` 的 `topic_hub`、`article_series`、`topic_article`、`topic_tool` 在 GTM/GA4 的实际接收与参数映射。未核验前按页面路径复查，不假设点击已入库。每月只选一个异常做后续检查，不把小样本波动归因于改版。
+
 ## 工具基础设施 / BLOG-012
 
 三个工具通过 front matter 声明 `title`、`description`、`tool_id` 和 `image`，共享 `_includes/tool-head.html` 和 `_includes/tool-scripts.html`。每页在原 URL 提供静态使用说明（`section#guide`），使用独立的 1200×630 分享图 `/assets/images/tools/<tool_id>.png`。`./check` 检查说明入口、OG / Twitter / WebApplication 图片一致性、唯一元数据、GTM、事件脚本、静态资源与 sitemap。

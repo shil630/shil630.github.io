@@ -112,6 +112,7 @@ bundle exec ruby - "$CHECK_BUILD_DIR" "${1:-}" <<'RUBY'
 require "nokogiri"
 require "uri"
 require "json"
+require "yaml"
 
 build_dir = ARGV.fetch(0)
 
@@ -457,7 +458,7 @@ assert!(about_doc.text.include?("体验设计总监"), "about 页正文未同步
 
 article_doc = Nokogiri::HTML(article)
 assert!(article_doc.at_css('.post-breadcrumb'), "文章页缺少可见面包屑导航")
-assert!(article_doc.at_css('a.post-series-badge[href*="/archive/?series="]'), "文章页系列徽章应可点击跳转归档")
+assert!(article_doc.at_css('a.post-series-badge[href^="/topics/"], a.post-series-badge[href^="/archive/?series="]'), "文章系列徽章应指向专题或归档筛选")
 assert!(article_doc.at_css('.post-related-posts a[href*="/posts/"]'), "文章页缺少同主题延伸阅读内链")
 assert!(article_doc.at_css('.post-author-card'), "文章页缺少作者归属卡片")
 article_doc.css('.prose img').each do |img|
@@ -469,6 +470,37 @@ tools_collection = tools_schemas.find { |s| s["@type"] == "CollectionPage" }
 assert!(tools_collection && tools_collection.dig("mainEntity", "itemListElement")&.size.to_i >= 3, "tools 目录页缺少 CollectionPage/ItemList 结构化数据")
 archive_doc = Nokogiri::HTML(archive)
 assert!(archive_doc.at_css('.archive-series-bar .archive-series-chip[data-series]'), "归档页缺少系列筛选栏")
+cmd_pages = JSON.parse(archive_doc.at_css("#cmd-index").text).fetch("pages").map { |row| row.fetch("url") }
+topics = {"investing" => ["投资", "investment-checklist"], "poker" => ["德州", "preflop-range"]}
+topics.each do |slug, (series, tool_id)|
+  path = "/topics/#{slug}/"
+  assert!(urls.include?(origin + path) && llms.include?(origin + path) && llms_full.include?(origin + path), "#{path} 未进入站点或 AI 索引")
+  assert!(archive_doc.at_css(%Q(.topic-links a[href="#{path}"])) && cmd_pages.count(path) == 1, "#{path} 缺少归档或快捷搜索入口")
+  doc = Nokogiri::HTML(File.read(File.join(build_dir, path, "index.html"), encoding: "UTF-8"))
+  assert!(doc.css("h1").size == 1 && doc.at_css('meta[name="description"]') && doc.at_css('meta[property="og:image"]'), "#{path} 缺少标题、摘要或分享图")
+  links = doc.css(".topic-section a.archive-card").map { |a| a["href"] }
+  config = YAML.safe_load(File.read("_pages/#{slug}.html").split(/^---$/, 3)[1])
+  picks = doc.css('a[data-placement="topic_picks"]').map { |a| File.basename(a["href"]) }
+  assert!(picks == config.fetch("picks"), "#{path} 导读文章缺失或顺序有误，请检查 slug 和发布状态")
+  assert!(links.size >= 3 && links.uniq == links && links.all? { |href| href.start_with?("/posts/") && urls.include?(origin + href) }, "#{path} 内容过少、重复或存在非公开链接")
+  native = archive_doc.css(%Q(.archive-item[data-series="#{series}"] a)).map { |a| a["href"] }
+  assert!(!native.empty? && (native - links).empty?, "#{path} 未完整覆盖本系列")
+  native.each do |href|
+    post = Nokogiri::HTML(File.read(File.join(build_dir, href, "index.html"), encoding: "UTF-8"))
+    assert!(post.at_css(%Q(a.post-series-badge[href="#{path}"])), "#{href} 系列徽章未返回对应专题")
+  end
+  tool_path = "/tools/#{tool_id}/"
+  tool = Nokogiri::HTML(File.read(File.join(build_dir, tool_path, "index.html"), encoding: "UTF-8"))
+  assert!(doc.at_css(%Q(.topic-tool[href="#{tool_path}"][data-cta-type="topic_tool"])) && tool.at_css(%Q(.tool-topic-link[href="#{path}"])), "#{path} 与工具未双向链接")
+  schemas = doc.css('script[type="application/ld+json"]').map { |n| JSON.parse(n.text) }
+  crumbs = schemas.find { |node| node["@type"] == "BreadcrumbList" }
+  assert!(crumbs&.fetch("itemListElement")&.map { |c| c["item"] } == [origin + "/", origin + "/archive/", origin + path], "#{path} 面包屑路径不正确")
+  list = schemas.find { |node| node["@type"] == "CollectionPage" }&.fetch("mainEntity")
+  expected = links.each_with_index.map { |href, i| [origin + href, i + 1] }
+  assert!(list && list["@type"] == "ItemList" && list["numberOfItems"] == links.size &&
+          list["itemListElement"].map { |e| e.values_at("url", "position") } == expected, "#{path} 结构化列表与可见文章不一致")
+  puts "✓ #{path} #{links.size} 篇文章，归档、工具、文章回链及结构化数据正常"
+end
 article_schemas = article_doc.css('script[type="application/ld+json"]').map { |n| JSON.parse(n.text) }
 article_breadcrumb = article_schemas.find { |s| s["@type"] == "BreadcrumbList" }
 assert!(article_breadcrumb && article_breadcrumb["itemListElement"]&.size == 3, "文章页缺少 3 级 BreadcrumbList 结构化数据")
