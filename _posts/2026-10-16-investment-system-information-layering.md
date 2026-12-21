@@ -40,7 +40,7 @@ source_file: "/Users/liangshi/Documents/个人IP/内容项目/12-W13-投资系�
 
 财经快讯靠刺激标题抢注意力，券商 App 习惯把行情异动和买卖入口摆在一起。两者的产品逻辑叠在一起，日常的一点风吹草动很容易被包装成立刻要表态的急事。
 
-![对照图展示单层短路系统与信息分层系统的区别：上方单层系统中，外部噪音经零阻力通道直接触发券商App冲动下单；下方分层系统中，外部资讯需依次通过隔离噪音、甄别信号、穿透命题三道阻尼阀门，绝大多数杂音被提前拦截。](/assets/images/posts/investment-system-information-layering/noise-shortcut-vs-buffered-system-blog.png)
+![未经核实的截图可能引起冲动下单。分层后先核对来源、再检验买入理由，最后才考虑是否行动。](/assets/images/posts/investment-system-information-layering/noise-shortcut-vs-buffered-system-v3.png)
 
 *图注：高风险决定最怕毫无阻力。中间没有过滤时，未经证实的外部消息很容易直接撞开下单键。*
 
@@ -54,7 +54,7 @@ source_file: "/Users/liangshi/Documents/个人IP/内容项目/12-W13-投资系�
 
 我给自己定过一条纪律，任何外部消息都不允许直接跳到买卖。
 
-![四层信息过滤漏斗架构图：从左至右依次为第一层原始输入池（隔离噪音）、第二层有效信号与证据（甄别信号）、第三层核心命题 Thesis（检验逻辑）、第四层交易动作（审慎执行），层与层之间设有筛网与立柱核验硬闸门。](/assets/images/posts/investment-system-information-layering/four-layer-signal-funnel-blog.png)
+![原始消息先查一手出处；核实的事实再对照原有投资假设；证据改写核心理由，或价格明显偏离赔率边界时，才考虑是否行动。证据不足时暂不改判，等待下一次披露。复核不等于交易。](/assets/images/posts/investment-system-information-layering/four-layer-signal-funnel-v3.png)
 
 *图注：从收到消息到改变仓位，要依次经过来源核对、假设检验和交易判断，不能跨层直连。*
 
