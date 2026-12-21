@@ -5,17 +5,24 @@
   "use strict";
 
   var ENTRY_SOURCE_KEY = "positive-ev-entry-source";
+  var script = document.currentScript;
+  var measurementId = script && script.getAttribute("data-measurement-id");
+  var toolId = script && script.getAttribute("data-tool-id");
+
+  // Use the Google tag already loaded by GTM, just like tool-analytics.js.
+  function command() { window.dataLayer.push(arguments); }
 
   function track(eventName, params) {
-    params = params || {};
-
-    if (typeof window.gtag === "function") {
-      window.gtag("event", eventName, params);
-      return;
-    }
-
-    if (Array.isArray(window.dataLayer)) {
-      window.dataLayer.push(Object.assign({ event: eventName }, params));
+    if (!measurementId) return;
+    try {
+      window.dataLayer = window.dataLayer || [];
+      command("event", eventName, Object.assign({}, params, {
+        send_to: measurementId,
+        page_location: window.location.origin + window.location.pathname,
+        page_referrer: ""
+      }));
+    } catch (_error) {
+      // A blocked tag must not interrupt navigation or form submission.
     }
   }
 
@@ -28,7 +35,7 @@
     var owner = element && element.closest("[data-content-slug]");
     return (owner && owner.getAttribute("data-content-slug")) ||
       document.body.getAttribute("data-content-slug") ||
-      pathSlug();
+      toolId || pathSlug();
   }
 
   function readSessionSource() {
@@ -75,12 +82,12 @@
 
   // Capture the first-touch source even when a visitor enters through an article
   // and reaches a tool later without UTM parameters on the internal link.
-  entrySource();
+  if (!toolId) entrySource();
 
   document.querySelectorAll("[data-track-cta]").forEach(function (cta) {
     var eventType = cta.tagName === "FORM" ? "submit" : "click";
     cta.addEventListener(eventType, function () {
-      track("cta_click", {
+      window.siteAnalytics.track("cta_click", {
         placement: cta.getAttribute("data-placement") || "unknown",
         cta_type: cta.getAttribute("data-cta-type") || "unknown",
         content_slug: contentSlug(cta)

@@ -21,7 +21,7 @@ social:
 # --- Analytics & 邮件订阅 (填好 ID 后自动生效，留空则不渲染) ---
 # GTM 容器 ID，形如 GTM-XXXXXXX。填入后优先通过 GTM 管理 GA4。
 google_tag_manager: "GTM-PX6G93GX"
-# GA4 衡量 ID，形如 G-XXXXXXXXXX。仅在未配置 GTM 时直连 GA4。
+# GTM 已加载的 GA4 衡量 ID，供 CTA 和工具事件指定 send_to。
 google_analytics: "G-MQH963M94G"
 newsletter_url: "https://shiliangev.substack.com/subscribe"
 
