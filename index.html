@@ -4,54 +4,45 @@ title_en: Make Better Decisions with Expected Value
 description: "我是石亮，美国 Parsons 研究生毕业，有 10+ 年中美科技大厂经历，现任体验设计总监，也是美股投资与德州的长期实践者。持续输出「美股投资观察清单」、真实决策复盘，以及 AI 投资假设跟踪工具「持见」（thesisee.com）。"
 image: "/assets/images/blog-home-og-editorial-v3.jpg"
 ---
+{% assign topics = site.pages | where: "layout", "topic" %}
+{% assign has_zh = false %}{% assign has_en = false %}
+{% for post in site.posts %}{% if post.draft != true %}{% if post.lang == 'zh' %}{% assign has_zh = true %}{% elsif post.lang == 'en' %}{% assign has_en = true %}{% endif %}{% endif %}{% endfor %}
+
 {% if paginator.page == 1 %}
-<section class="hero hero-fullscreen" id="hero">
-  <canvas class="hero-field" id="hero-vector-field" aria-hidden="true"></canvas>
-  <div class="hero-content wrap">
-    <h1 class="hero-title">
-      <span class="lang-zh">用<mark>期望值</mark>思维，<br>做更好的决策</span>
-      <span class="lang-en" hidden>Make Better Decisions<br>with <mark>Expected Value</mark></span>
-    </h1>
-    <div class="hero-intro">
-      <p class="hero-pillars lang-zh">
-        <span>设计</span>
-        <span class="hero-pillars-sep" aria-hidden="true">×</span>
-        <span>投资</span>
-        <span class="hero-pillars-sep" aria-hidden="true">×</span>
-        <span>德州</span>
-      </p>
-      <p class="hero-pillars lang-en" hidden>
-        <span>Design</span>
-        <span class="hero-pillars-sep" aria-hidden="true">×</span>
-        <span>Investing</span>
-        <span class="hero-pillars-sep" aria-hidden="true">×</span>
-        <span>Poker</span>
-      </p>
+<div class="home-cover">
+  <section class="hero hero-fullscreen" id="hero">
+    {% include probability-field.html %}
+    <div class="hero-content wrap">
+      <h1 class="hero-title">
+        <span class="lang-zh">用<mark>期望值</mark>思维，<br>做更好的决策</span>
+        <span class="lang-en" hidden>Make Better Decisions<br>with <mark>Expected Value</mark></span>
+      </h1>
+      <div class="hero-intro">
+        <p class="hero-pillars lang-zh">
+          <span>设计</span>
+          <span class="hero-pillars-sep" aria-hidden="true">×</span>
+          <span>投资</span>
+          <span class="hero-pillars-sep" aria-hidden="true">×</span>
+          <span>德州</span>
+        </p>
+        <p class="hero-pillars lang-en" hidden>
+          <span>Design</span>
+          <span class="hero-pillars-sep" aria-hidden="true">×</span>
+          <span>Investing</span>
+          <span class="hero-pillars-sep" aria-hidden="true">×</span>
+          <span>Poker</span>
+        </p>
+      </div>
     </div>
-  </div>
-  <a class="hero-scroll-cue" href="#articles">
-    <span class="sr-only" data-en="View Featured Articles" data-zh="向下浏览精选导读">向下浏览精选导读</span>
-    <svg class="hero-scroll-arrow" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <line x1="12" y1="5" x2="12" y2="18"/>
-      <polyline points="7 13.5 12 18.5 17 13.5"/>
-    </svg>
-  </a>
-</section>
-{% else %}
-<section class="hero wrap">
-  <h1 class="hero-title">
-    <span class="lang-zh">用<mark>期望值</mark>思维，<br>做更好的决策</span>
-    <span class="lang-en" hidden>Make Better Decisions<br>with <mark>Expected Value</mark></span>
-  </h1>
-</section>
-{% endif %}
-
-<section class="posts wrap" id="articles">
-  {% assign topics = site.pages | where: "layout", "topic" %}
-  {% assign has_zh = false %}{% assign has_en = false %}
-  {% for post in site.posts %}{% if post.draft != true %}{% if post.lang == 'zh' %}{% assign has_zh = true %}{% elsif post.lang == 'en' %}{% assign has_en = true %}{% endif %}{% endif %}{% endfor %}
-
-  {% if paginator.page == 1 %}
+    <a class="hero-scroll-cue" href="#articles">
+      <span class="sr-only" data-en="View Featured Articles" data-zh="向下浏览精选导读">向下浏览精选导读</span>
+      <svg class="hero-scroll-arrow" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="12" y1="5" x2="12" y2="18"/>
+        <polyline points="7 13.5 12 18.5 17 13.5"/>
+      </svg>
+    </a>
+  </section>
+  <div class="posts wrap" id="articles">
     {% assign published_posts = site.posts | where_exp: "post", "post.draft != true" %}
     {% assign featured_posts = published_posts | where: "featured", true | sort: "date" | reverse %}
     {% if featured_posts.size > 0 %}
@@ -63,34 +54,46 @@ image: "/assets/images/blog-home-og-editorial-v3.jpg"
         {% for post in featured_posts limit: 2 %}
         <a class="featured-card" href="{{ post.url | relative_url }}" data-lang="{{ post.lang | default: site.lang }}" data-track-cta data-cta-type="featured_article" data-placement="home_featured">
           {% case post.slug %}
-          {% when 'investment-system-information-layering' %}<span aria-hidden="true" class="edition-vignette press"></span>
-          {% when 'poker-market-decision-system' %}<span aria-hidden="true" class="edition-vignette cards"></span>
+          {% when 'investment-system-information-layering' %}<img class="edition-vignette" src="{{ '/assets/images/edition-megaphone.webp' | relative_url }}" alt="" width="440" height="400">
+          {% when 'poker-market-decision-system' %}<img class="edition-vignette" src="{{ '/assets/images/edition-holdem.webp' | relative_url }}" alt="" width="440" height="400">
           {% endcase %}
-          <div class="post-card-meta">
-            <span class="featured-pill" data-en="Featured" data-zh="精选">精选</span>
-            {% if post.series %}
-              {% assign series_topic = topics | where: "topic_series", post.series | first %}
-              <span class="post-series-badge" data-zh="{{ post.series | escape }}" data-en="{{ series_topic.title_en | default: post.series | escape }}">{{ post.series | escape }}</span>
+          <div class="featured-copy">
+            <div class="post-card-meta">
+              <span class="featured-pill" data-en="Featured" data-zh="精选">精选</span>
+              {% if post.series %}
+                {% assign series_topic = topics | where: "topic_series", post.series | first %}
+                <span class="post-series-badge" data-zh="{{ post.series | escape }}" data-en="{{ series_topic.title_en | default: post.series | escape }}">{{ post.series | escape }}</span>
+              {% endif %}
+              <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
+              {% if has_zh and has_en %}
+              <span class="post-lang-badge">{% if post.lang == 'en' %}EN{% else %}中文{% endif %}</span>
+              {% endif %}
+            </div>
+            <h3 class="featured-card-title">{% include editorial-title.html title=post.title %}</h3>
+            {% if post.subtitle %}
+            <p class="featured-card-desc">{{ post.subtitle }}</p>
+            {% elsif post.description %}
+            <p class="featured-card-desc">{{ post.description }}</p>
             {% endif %}
-            <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
-            {% if has_zh and has_en %}
-            <span class="post-lang-badge">{% if post.lang == 'en' %}EN{% else %}中文{% endif %}</span>
-            {% endif %}
+            <span class="featured-card-cta text-cta"><span data-en="Read" data-zh="阅读全文">阅读全文</span></span>
           </div>
-          <h3 class="featured-card-title">{% include editorial-title.html title=post.title %}</h3>
-          {% if post.subtitle %}
-          <p class="featured-card-desc">{{ post.subtitle }}</p>
-          {% elsif post.description %}
-          <p class="featured-card-desc">{{ post.description }}</p>
-          {% endif %}
-          <span class="featured-card-cta text-cta"><span data-en="Read" data-zh="阅读全文">阅读全文</span></span>
         </a>
         {% endfor %}
       </div>
     </section>
     {% endif %}
-  {% endif %}
+  </div>
+</div>
+{% else %}
+<section class="hero wrap">
+  <h1 class="hero-title">
+    <span class="lang-zh">用<mark>期望值</mark>思维，<br>做更好的决策</span>
+    <span class="lang-en" hidden>Make Better Decisions<br>with <mark>Expected Value</mark></span>
+  </h1>
+</section>
+{% endif %}
 
+<section class="posts wrap"{% unless paginator.page == 1 %} id="articles"{% endunless %}>
   <div class="latest-articles" id="latest-articles">
     <div class="section-heading section-heading-compact">
       <h2 data-en="Latest Articles" data-zh="最新文章">最新文章</h2>

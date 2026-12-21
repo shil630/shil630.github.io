@@ -1,5 +1,5 @@
 {% assign tool_url = page.url | absolute_url %}
-{% assign tool_image = page.image | default: site.og_image | absolute_url %}
+{% assign tool_image = page.image.path | default: page.image | default: site.og_image | absolute_url %}
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F5F1EA">
 <script data-tool-theme-init>
@@ -29,6 +29,7 @@
 <meta property="og:description" content="{{ page.description | escape }}">
 <meta property="og:url" content="{{ tool_url }}">
 <meta property="og:image" content="{{ tool_image }}">
+{% include share-image-meta.html tool=true %}
 <meta property="og:image:alt" content="{{ page.title | escape }}｜{{ site.title | escape }}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@{{ site.twitter.username | escape }}">

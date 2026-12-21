@@ -1,0 +1,92 @@
+<svg class="probability-field" aria-hidden="true" focusable="false" viewBox="0 0 1440 600" preserveAspectRatio="none" fill="currentColor"></svg>
+<script>
+(() => {
+  const field = document.querySelector('.probability-field');
+  const narrow = matchMedia('(max-width: 719px)');
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const slots = [
+    [316, 484], [1140, 484], [260, 100], [1180, 100],
+    [185, 352], [1255, 352], [720, 70], [720, 530]
+  ];
+
+  // Reserve the title area. Only move a cluster in the invisible part of its cycle.
+  function relocate(cluster) {
+    const compact = narrow.matches;
+    const other = cluster === field.firstElementChild ? field.lastElementChild : field.firstElementChild;
+    const previous = Number(cluster.dataset.slot);
+    const [ox, oy] = slots[other.dataset.slot];
+    const choices = slots.map((_, i) => i).filter(i => {
+      const [x, y] = slots[i];
+      return (!compact || i !== 4 && i !== 5) &&
+        Math.hypot(x - ox, (y - oy) * 2) > 460 &&
+        Math.hypot(x - slots[previous][0], (y - slots[previous][1]) * 2) > 340;
+    });
+    const next = choices[Math.floor(Math.random() * choices.length)];
+    const [x, y] = slots[next];
+    const width = .68 + Math.random() * .36;
+    const height = (next >= 6 ? .46 : compact ? .68 : .78) * (.84 + Math.random() * .26);
+    // The dense edge faces the nearest horizontal edge of the 600-unit canvas.
+    const scaleY = y < 300 ? -height : height;
+    cluster.dataset.slot = next;
+    cluster.setAttribute('transform',
+      'translate(' + (x + Math.random() * 144 - 72) + ' ' + (y + Math.random() * 32 - 16) +
+      ') scale(' + width + ' ' + scaleY + ') translate(' + -cluster.dataset.center + ' -484)');
+  }
+
+  // Each peak moves as one shape. Interleaved columns have their own slower/faster accents.
+  function group(parent, duration) {
+    const layer = document.createElementNS(field.namespaceURI, 'g');
+    const period = duration + Math.random() * 1.3;
+    layer.style.setProperty('--period', period + 's');
+    layer.style.setProperty('--phase', -Math.random() * 2 * period + 's');
+    parent.append(layer);
+    return layer;
+  }
+
+  function draw() {
+    const compact = narrow.matches;
+    const step = compact ? 16 : 8;
+    const content = document.createDocumentFragment();
+    for (const [center, spread, height] of [[316, 165, 161], [1140, 189, 201]]) {
+      const cluster = document.createElementNS(field.namespaceURI, 'g');
+      const left = center < 720;
+      cluster.dataset.slot = left ? 0 : 1;
+      cluster.dataset.center = center;
+      cluster.style.setProperty('--lifetime', (left ? 6.4 : 7.8) + Math.random() * 1.2 + 's');
+      cluster.style.setProperty('--offset', left ? '-3.2s' : '-1.5s');
+      cluster.addEventListener('animationiteration', event => {
+        if (event.target === cluster) relocate(cluster);
+      });
+      content.append(cluster);
+      const peak = group(cluster, 2.5);
+      const bands = Array.from({ length: 4 }, () => group(peak, 1.4));
+      const start = center < 720 ? 32 : 720;
+      const end = center < 720 ? 720 : 1416;
+      for (let x = start; x < end; x += step) {
+        const amplitude = height * Math.exp(-(((x - center) / spread) ** 2)) + 28;
+        const band = bands[(x / step) % bands.length];
+        for (let j = 1; j * (compact ? 10 : 8) < amplitude; j++) {
+          const p = 1 - j * (compact ? 10 : 8) / amplitude;
+          const dot = document.createElementNS(field.namespaceURI, 'circle');
+          dot.setAttribute('cx', x);
+          dot.setAttribute('cy', 484 - j * 8);
+          dot.setAttribute('r', (compact ? 1.96 : 1) * (.35 + 1.64 * p ** .6));
+          dot.setAttribute('opacity', (.16 + .35 * p) * Math.min(1, j / 7, (x - 25) / 100, (1415 - x) / 100));
+          band.append(dot);
+        }
+      }
+    }
+    field.replaceChildren(content);
+  }
+
+  draw();
+  narrow.addEventListener('change', draw);
+  reduced.addEventListener('change', draw);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      field.classList.toggle('is-paused', !entry.isIntersecting);
+    }).observe(field);
+  }
+})();
+</script>

@@ -1,0 +1,104 @@
+<script>
+(() => {
+  const intro = document.querySelector('.about-opening');
+  const details = document.querySelector('.about-details');
+  const header = document.getElementById('site-header');
+  const page = document.body;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let animations = [];
+  let introEnd, detailsStart;
+  let settling = false;
+  let releaseTimer;
+
+  function measure() {
+    detailsStart = intro.offsetHeight;
+    // A short viewport can scroll through the whole framework before turning.
+    introEnd = Math.max(0, detailsStart + header.offsetHeight - innerHeight);
+  }
+
+  function cancelTurn() {
+    for (const animation of animations) animation.cancel();
+    animations = [];
+  }
+
+  function turn(forward) {
+    if (reduced.matches || !intro.animate) return;
+    const [outgoing, incoming] = forward ? [intro, details] : [details, intro];
+    const direction = forward ? 1 : -1;
+    // Counter the scroll jump so the outgoing panel starts exactly where it was.
+    const shift = direction * (detailsStart - introEnd);
+    const frame = (y, opacity) => ({ transform: 'translateY(' + y + 'px)', opacity });
+    const exit = 185;
+    animations = [
+      outgoing.animate([frame(shift, 1), frame(shift - direction * 24, 0)], {
+        duration: exit, easing: 'cubic-bezier(.32,0,.68,.55)'
+      }),
+      incoming.animate([frame(direction * 32, 0), frame(0, 1)], {
+        delay: exit, duration: 335, fill: 'backwards', easing: 'cubic-bezier(.16,.65,.25,1)'
+      })
+    ];
+  }
+
+  function show(screen, top) {
+    const previous = page.dataset.aboutScreen;
+    if (previous !== screen) {
+      cancelTurn();
+      page.dataset.aboutScreen = screen;
+      if (previous && top !== undefined) turn(screen === 'details');
+    }
+    if (top !== undefined) window.scrollTo({ top, behavior: 'instant' });
+  }
+
+  function release() {
+    clearTimeout(releaseTimer);
+    settling = false;
+  }
+
+  function land() {
+    // Absorb just the tail of this gesture, not the next swipe or keystroke.
+    settling = true;
+    clearTimeout(releaseTimer);
+    releaseTimer = setTimeout(release, 120);
+    show('details', detailsStart);
+  }
+
+  function sync() {
+    if (settling && scrollY >= detailsStart - .5) {
+      if (scrollY > detailsStart + .5) land();
+      return;
+    }
+    release();
+    if (scrollY <= introEnd + .5) show('intro');
+    else if (scrollY >= detailsStart - .5) show('details');
+    else if (page.dataset.aboutScreen === 'details') show('intro', introEnd);
+    else land();
+  }
+
+  measure();
+  sync();
+  reduced.addEventListener('change', cancelTurn);
+  window.addEventListener('scroll', sync, { passive: true });
+  for (const event of ['pointerdown', 'keydown']) {
+    document.addEventListener(event, release, { passive: true });
+  }
+  document.addEventListener('focusin', event => {
+    release();
+    cancelTurn();
+    if (intro.contains(event.target) && page.dataset.aboutScreen === 'details') show('intro', 0);
+    if (details.contains(event.target) && page.dataset.aboutScreen === 'intro') show('details', detailsStart);
+  });
+  function resize() {
+    if (intro.offsetHeight !== detailsStart) cancelTurn();
+    const wasDetails = page.dataset.aboutScreen === 'details';
+    measure();
+    if (wasDetails && scrollY < detailsStart) show('details', detailsStart);
+    if (!wasDetails && scrollY > introEnd) show('intro', introEnd);
+  }
+  window.addEventListener('resize', resize);
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(resize);
+    observer.observe(intro);
+    observer.observe(header);
+  }
+})();
+</script>
