@@ -3,6 +3,7 @@ layout: post
 title: "投资里最贵的不是看错，而是那几分钟“上头”"
 subtitle: "德州扑克里的 Tilt，如何悄悄改写你的交易参数？"
 date: 2026-09-02 00:00:00 +0800
+redirect_from: /posts/2026/08/23/investment-tilt-rules/
 lang: zh
 categories: [投资, 决策系统]
 tags: [情绪管理, Tilt, 决策纪律, 仓位管理]

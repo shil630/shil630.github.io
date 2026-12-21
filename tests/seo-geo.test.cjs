@@ -36,7 +36,7 @@ test('llms.txt and llms-full.txt dynamically read tools, exclude drafts and expo
 test('_includes/seo-schema.html defines ProfilePage/Person, BreadcrumbList and CollectionPage schemas', () => {
   const schema = fs.readFileSync(path.join(rootDir, '_includes/seo-schema.html'), 'utf8');
   assert.ok(schema.includes('"@type": "ProfilePage"'), 'Must include ProfilePage schema');
-  assert.ok(schema.includes('"@type": "Person"'), 'Must include Person schema');
+  assert.ok(schema.includes('{% include author-identity.html %}'), 'Profile must use the shared Person identity');
   assert.ok(schema.includes('"@type": "BreadcrumbList"'), 'Must include BreadcrumbList schema');
   assert.ok(schema.includes('"@type": "CollectionPage"'), 'Must include CollectionPage schema for /tools/');
 });
