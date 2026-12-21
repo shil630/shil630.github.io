@@ -1,20 +1,15 @@
 <script>
-(() => {
+document.addEventListener('DOMContentLoaded', () => {
   const intro = document.querySelector('.about-opening');
   const details = document.querySelector('.about-details');
+  const footer = document.querySelector('.site-footer');
   const header = document.getElementById('site-header');
   const page = document.body;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let animations = [];
-  let introEnd, detailsStart;
-  let settling = false;
-  let releaseTimer;
-
-  function measure() {
-    detailsStart = intro.offsetHeight;
-    // A short viewport can scroll through the whole framework before turning.
-    introEnd = Math.max(0, detailsStart + header.offsetHeight - innerHeight);
-  }
+  let introEnd, detailsStart, headerHeight, viewportHeight;
+  let offset = 0;
+  let settleUntil = 0;
 
   function cancelTurn() {
     for (const animation of animations) animation.cancel();
@@ -39,66 +34,86 @@
     ];
   }
 
-  function show(screen, top) {
-    const previous = page.dataset.aboutScreen;
-    if (previous !== screen) {
-      cancelTurn();
-      page.dataset.aboutScreen = screen;
-      if (previous && top !== undefined) turn(screen === 'details');
-    }
-    if (top !== undefined) window.scrollTo({ top, behavior: 'instant' });
+  function show(screen, top, animate = false) {
+    if (page.dataset.aboutScreen !== screen) page.dataset.aboutScreen = screen;
+    if (Math.abs(scrollY - top) > .5) window.scrollTo({ top, behavior: 'instant' });
+    offset = screen === 'details' ? Math.max(0, scrollY - detailsStart) : Math.max(0, scrollY);
+    if (animate) turn(screen === 'details');
   }
 
   function release() {
-    clearTimeout(releaseTimer);
-    settling = false;
+    settleUntil = 0;
   }
 
-  function land() {
-    // Absorb just the tail of this gesture, not the next swipe or keystroke.
-    settling = true;
-    clearTimeout(releaseTimer);
-    releaseTimer = setTimeout(release, 120);
-    show('details', detailsStart);
+  // Scroll anchoring can fire before ResizeObserver. Restore the last in-panel
+  // position against the new boundary before interpreting any scroll as a turn.
+  function measure() {
+    if (reduced.matches) return false;
+    const screen = page.dataset.aboutScreen;
+    if (screen && detailsStart === intro.offsetHeight &&
+        headerHeight === header.offsetHeight && viewportHeight === innerHeight) return false;
+    release();
+    cancelTurn();
+    detailsStart = intro.offsetHeight;
+    headerHeight = header.offsetHeight;
+    viewportHeight = innerHeight;
+    introEnd = Math.max(0, detailsStart + headerHeight - viewportHeight);
+    if (!screen) {
+      if (scrollY < (introEnd + detailsStart) / 2) show('intro', Math.min(scrollY, introEnd));
+      else show('details', Math.max(scrollY, detailsStart));
+    } else if (screen === 'details') show(screen, detailsStart + offset);
+    else show(screen, Math.min(offset, introEnd));
+    return true;
   }
 
   function sync() {
-    if (settling && scrollY >= detailsStart - .5) {
-      if (scrollY > detailsStart + .5) land();
+    if (reduced.matches || measure()) return;
+    const screen = page.dataset.aboutScreen;
+    const forward = screen === 'intro';
+    const edge = forward ? introEnd : detailsStart;
+    if (forward ? scrollY <= edge + .5 : scrollY >= edge - .5) {
+      // Only absorb the tail of the gesture. Further events never extend the deadline.
+      show(screen, performance.now() < settleUntil ? edge : scrollY);
       return;
     }
-    release();
-    if (scrollY <= introEnd + .5) show('intro');
-    else if (scrollY >= detailsStart - .5) show('details');
-    else if (page.dataset.aboutScreen === 'details') show('intro', introEnd);
-    else land();
+    cancelTurn();
+    const inGap = scrollY > introEnd + .5 && scrollY < detailsStart - .5;
+    settleUntil = inGap ? performance.now() + 210 : 0;
+    show(forward ? 'details' : 'intro', inGap ? (forward ? detailsStart : introEnd) : scrollY, inGap);
   }
 
-  measure();
-  sync();
-  reduced.addEventListener('change', cancelTurn);
+  function reset() {
+    cancelTurn();
+    release();
+    delete page.dataset.aboutScreen;
+    measure();
+  }
+
+  reset();
+  reduced.addEventListener('change', reset);
   window.addEventListener('scroll', sync, { passive: true });
   for (const event of ['pointerdown', 'keydown']) {
     document.addEventListener(event, release, { passive: true });
   }
-  document.addEventListener('focusin', event => {
+  document.addEventListener('focusin', ({ target }) => {
+    if (reduced.matches) return;
+    const first = intro.contains(target);
+    if (!first && !details.contains(target) && !footer?.contains(target)) return;
     release();
     cancelTurn();
-    if (intro.contains(event.target) && page.dataset.aboutScreen === 'details') show('intro', 0);
-    if (details.contains(event.target) && page.dataset.aboutScreen === 'intro') show('details', detailsStart);
-  });
-  function resize() {
-    if (intro.offsetHeight !== detailsStart) cancelTurn();
-    const wasDetails = page.dataset.aboutScreen === 'details';
     measure();
-    if (wasDetails && scrollY < detailsStart) show('details', detailsStart);
-    if (!wasDetails && scrollY > introEnd) show('intro', introEnd);
-  }
-  window.addEventListener('resize', resize);
+    // Respect native focus scrolling, but keep the link clear of the sticky header.
+    const rect = target.getBoundingClientRect();
+    const delta = Math.min(rect.top - headerHeight - 8, Math.max(0, rect.bottom - innerHeight + 8));
+    const top = scrollY + delta;
+    if (first) show('intro', Math.min(top, introEnd));
+    else show('details', Math.max(top, detailsStart));
+  });
+  window.addEventListener('resize', measure);
   if ('ResizeObserver' in window) {
-    const observer = new ResizeObserver(resize);
+    const observer = new ResizeObserver(measure);
     observer.observe(intro);
     observer.observe(header);
   }
-})();
+});
 </script>

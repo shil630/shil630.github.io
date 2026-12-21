@@ -2,7 +2,7 @@
 <script>
 (() => {
   const field = document.querySelector('.probability-field');
-  const narrow = matchMedia('(max-width: 719px)');
+  const narrow = matchMedia('(max-width: 660px)');
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const slots = [
@@ -44,7 +44,25 @@
     return layer;
   }
 
+  // Correct for viewport aspect ratio at layout time, not on animation frames.
+  const batches = [];
+  function scaleDots() {
+    if (!field.clientWidth || !field.clientHeight) return;
+    const ratio = Math.sqrt((field.clientHeight / 600) / (field.clientWidth / 1440));
+    for (const { path, dots } of batches) {
+      let d = '';
+      for (const [x, y, r] of dots) {
+        const rx = +(r * ratio).toFixed(2);
+        const ry = +(r / ratio).toFixed(2);
+        const arc = 'a' + rx + ' ' + ry + ' 0 1 0 ';
+        d += 'M' + (x - rx) + ' ' + y + arc + (2 * rx) + ' 0' + arc + (-2 * rx) + ' 0Z';
+      }
+      path.setAttribute('d', d);
+    }
+  }
+
   function draw() {
+    batches.length = 0;
     const compact = narrow.matches;
     const step = compact ? 16 : 8;
     const content = document.createDocumentFragment();
@@ -60,7 +78,8 @@
       });
       content.append(cluster);
       const peak = group(cluster, 2.5);
-      const bands = Array.from({ length: 4 }, () => group(peak, 1.4));
+      // One filled path per opacity level in each band instead of thousands of nodes.
+      const bands = Array.from({ length: 4 }, () => ({ layer: group(peak, 1.4), paths: new Map() }));
       const start = center < 720 ? 32 : 720;
       const end = center < 720 ? 720 : 1416;
       for (let x = start; x < end; x += step) {
@@ -68,24 +87,42 @@
         const band = bands[(x / step) % bands.length];
         for (let j = 1; j * (compact ? 10 : 8) < amplitude; j++) {
           const p = 1 - j * (compact ? 10 : 8) / amplitude;
-          const dot = document.createElementNS(field.namespaceURI, 'circle');
-          dot.setAttribute('cx', x);
-          dot.setAttribute('cy', 484 - j * 8);
-          dot.setAttribute('r', (compact ? 1.96 : 1) * (.35 + 1.64 * p ** .6));
-          dot.setAttribute('opacity', (.16 + .35 * p) * Math.min(1, j / 7, (x - 25) / 100, (1415 - x) / 100));
-          band.append(dot);
+          const radius = (compact ? 1.96 : 1) * (.35 + 1.64 * p ** .6);
+          const alpha = (.16 + .35 * p) * Math.min(1, j / 7, (x - 25) / 100, (1415 - x) / 100);
+          const opacity = Math.round(alpha * 24) / 24;
+          if (!opacity) continue;
+          if (!band.paths.has(opacity)) band.paths.set(opacity, []);
+          band.paths.get(opacity).push([x, 484 - j * 8, radius]);
+        }
+      }
+      for (const { layer, paths } of bands) {
+        for (const [opacity, dots] of paths) {
+          const path = document.createElementNS(field.namespaceURI, 'path');
+          path.setAttribute('opacity', opacity);
+          batches.push({ path, dots });
+          layer.append(path);
         }
       }
     }
     field.replaceChildren(content);
+    scaleDots();
   }
 
   draw();
+  if ('ResizeObserver' in window) new ResizeObserver(scaleDots).observe(field);
+  else window.addEventListener('resize', scaleDots);
   narrow.addEventListener('change', draw);
   reduced.addEventListener('change', draw);
+  let intersecting = true;
+  function updatePlayback() {
+    field.classList.toggle('is-paused', document.hidden || !intersecting);
+  }
+  document.addEventListener('visibilitychange', updatePlayback);
+  updatePlayback();
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
-      field.classList.toggle('is-paused', !entry.isIntersecting);
+      intersecting = entry.isIntersecting;
+      updatePlayback();
     }).observe(field);
   }
 })();

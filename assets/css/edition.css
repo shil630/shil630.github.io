@@ -38,8 +38,11 @@
 .home-cover {
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - 54px);
-  min-height: calc(100dvh - 54px);
+  min-height: calc(100vh - 55px);
+  min-height: calc(100dvh - 55px);
+}
+@media (min-width: 801px) {
+  body:has(.site-header:not(.is-collapsed)) .home-cover { min-height: calc(100dvh - 73px); }
 }
 .hero-fullscreen {
   flex: 1 0 auto;
@@ -165,6 +168,7 @@
 }
 :is(.post-card,.archive-card):is(:hover,:focus-visible) .list-title-groups > span,
 .post-card:is(:hover,:focus-visible) .post-card-title:not(:has(.list-title-groups)),
+.archive-card:is(:hover,:focus-visible) .archive-title:not(:has(.list-title-groups)),
 .post-related-card:is(:hover,:focus-visible) .post-related-title {
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em;
 }
@@ -377,12 +381,11 @@
 .site-main:has(.about-opening) { padding-top: 0; }
 .about-opening {
   display: flex; flex-direction: column; justify-content: center;
-  min-height: calc(100svh - 54px);
-  min-height: calc(100dvh - 55px);
+  min-height: calc(100svh - 55px);
   padding-block: clamp(32px, 6svh, 88px) clamp(40px, 8svh, 112px);
 }
 @media (min-width: 801px) {
-  body:has(.site-header:not(.is-collapsed)) .about-opening { min-height: calc(100dvh - 73px); }
+  body:has(.site-header:not(.is-collapsed)) .about-opening { min-height: calc(100svh - 73px); }
 }
 .about-profile {
   flex-direction: row; align-items: center; gap: 22px;
@@ -408,7 +411,7 @@
   margin: clamp(44px, 8svh, 112px) 0 clamp(28px, 5svh, 60px); text-align: left; text-wrap: balance;
 }
 .about-details {
-  min-height: calc(100dvh - 54px);
+  min-height: calc(100svh - 55px);
   padding-top: clamp(36px, 7svh, 88px);
 }
 .page .prose .about-details > h2:first-child { margin-top: 0; }
@@ -420,7 +423,8 @@
   .page .about-details .about-resume-grid + h2 { margin-top: 32px; }
   .site-main .about-details :is(.about-focus-card, .about-contact-card) { padding-block: 14px; }
 }
-@media screen {
+@media screen and (prefers-reduced-motion: no-preference) {
+  html:has([data-about-screen]) { scroll-behavior: auto; overflow-anchor: none; }
   /* Keep both panels in reading and tab order, even while one is offscreen. */
   [data-about-screen="intro"] :is(.about-details, .site-footer),
   [data-about-screen="details"] .about-opening { opacity: 0; }

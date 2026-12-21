@@ -35,7 +35,65 @@ test('field plays automatically, respects reduced motion and pauses offscreen', 
   assert.doesNotMatch(css.replace(motion, ''), /animation(?:-name)?:\s*(?:probability-|pen-stroke)/);
   assert.match(field, /--phase.*Math.random/);
   assert.match(field, /IntersectionObserver/);
-  assert.match(field, /toggle\('is-paused', !entry.isIntersecting\)/);
+  assert.match(field, /max-width: 660px/);
+  assert.match(field, /new ResizeObserver\(scaleDots\)/);
+});
+
+test('batched dots preserve their aspect on tall and wide canvases without restarting animation', () => {
+  const source = read('_includes/probability-field.html');
+  function element() {
+    return {
+      children: [], dataset: {}, style: { setProperty() {} }, addEventListener() {},
+      append(node) { this.children.push(node); },
+      replaceChildren(fragment) { this.children = fragment.children; },
+      setAttribute(key, value) { this[key] = value; }
+    };
+  }
+  const field = Object.assign(element(), { clientWidth: 375, clientHeight: 380 });
+  const { draw, scaleDots, batches } = require('node:vm').runInNewContext(
+    source.slice(source.indexOf('// Each peak'), source.indexOf('  draw();')) +
+    '\n({ draw, scaleDots, batches })',
+    { field, document: { createElementNS: element, createDocumentFragment: element }, narrow: { matches: true } }
+  );
+  draw();
+  const peak = field.children[0];
+  assert.ok(batches.length > 0 && batches.length <= 96);
+  for (const width of [375, 1920]) {
+    field.clientWidth = width;
+    scaleDots();
+    assert.equal(field.children[0], peak);
+    for (const { path, dots } of batches) {
+      assert.equal(path.d.split('M').length - 1, dots.length);
+      const [, rx, ry] = path.d.match(/a([\d.]+) ([\d.]+) /);
+      assert.ok(Math.abs(rx * width / 1440 - ry * 380 / 600) < .02);
+    }
+  }
+});
+
+test('offscreen and background playback guards work independently', () => {
+  const field = read('_includes/probability-field.html');
+  const code = field.slice(field.indexOf('let intersecting'), field.indexOf('})();'));
+  let visible, intersect, paused;
+  const document = { hidden: true, addEventListener(type, fn) { if (type === 'visibilitychange') visible = fn; } };
+  class IntersectionObserver {
+    constructor(fn) { intersect = isIntersecting => fn([{ isIntersecting }]); }
+    observe() {}
+  }
+  require('node:vm').runInNewContext(code, {
+    document, window: { IntersectionObserver }, IntersectionObserver,
+    field: { classList: { toggle(name, value) { paused = value; } } }
+  });
+  assert.equal(paused, true);
+  intersect(false);
+  document.hidden = false;
+  visible();
+  assert.equal(paused, true);
+  intersect(true);
+  assert.equal(paused, false);
+  document.hidden = true;
+  visible();
+  intersect(true);
+  assert.equal(paused, true);
 });
 
 test('successive appearances change region without covering the other peak', () => {
@@ -75,36 +133,122 @@ test('about opens with three decorative stickers before the projects section', (
   assert.match(css, /\.about-opening\s*\{[^}]*min-height:\s*calc\(100svh/);
 });
 
-test('about turns once per gesture and allows overflow within each screen', () => {
+function aboutPage(start = 0) {
   const code = read('_includes/about-screens.html').split('<script>')[1].split('</script>')[0];
   const events = {};
-  const intro = { offsetHeight: 800 };
+  let now = 0;
+  const panel = name => ({ contains: target => target.panel === name });
+  const intro = { ...panel('intro'), offsetHeight: 800 };
+  const header = { offsetHeight: 60 };
+  const elements = { '.about-opening': intro, '.about-details': panel('details'), '.site-footer': panel('footer') };
+  const reduced = { matches: false, addEventListener(type, fn) { events[type] = fn; } };
+  const dataset = {};
   const env = {
-    scrollY: 0, innerHeight: 700, setTimeout, clearTimeout,
-    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    scrollY: start, innerHeight: 700, performance: { now: () => now },
+    matchMedia: () => reduced,
     addEventListener(type, fn) { events[type] = fn; },
-    scrollTo({ top }) { env.scrollY = top; },
+    scrollTo({ top }) { env.scrollY = Math.max(0, top); },
     document: {
-      body: { dataset: {} }, addEventListener(type, fn) { events[type] = fn; },
-      querySelector(selector) { return selector === '.about-opening' ? intro : {}; },
-      getElementById() { return { offsetHeight: 60 }; }
+      body: { dataset }, addEventListener(type, fn) { events[type] = fn; },
+      querySelector: selector => elements[selector], getElementById: () => header
     }
   };
   env.window = env;
   require('node:vm').runInNewContext(code, env);
-  function scroll(y, screen, expectedY) {
-    env.scrollY = y;
-    events.scroll();
-    assert.equal(env.document.body.dataset.aboutScreen, screen);
-    assert.equal(env.scrollY, expectedY);
-  }
+  assert.equal(dataset.aboutScreen, undefined);
+  events.DOMContentLoaded();
+  return {
+    env, intro, header, events, reduced, dataset,
+    scroll(y, screen, expectedY, elapsed = 0) {
+      now += elapsed;
+      env.scrollY = y;
+      events.scroll();
+      assert.equal(dataset.aboutScreen, screen);
+      assert.equal(env.scrollY, expectedY);
+    },
+    focus(panel, y, screen) {
+      const target = { panel, getBoundingClientRect: () => ({ top: y - env.scrollY, bottom: y + 24 - env.scrollY }) };
+      events.focusin({ target });
+      assert.equal(dataset.aboutScreen, screen);
+      const { top, bottom } = target.getBoundingClientRect();
+      assert.ok(top >= header.offsetHeight && bottom <= env.innerHeight);
+    }
+  };
+}
+
+test('a continuous wheel stream cannot renew the settling window in either direction', () => {
+  const { scroll } = aboutPage();
   scroll(130, 'intro', 130);
   scroll(170, 'details', 800);
-  scroll(870, 'details', 800);
+  for (let i = 0; i < 4; i++) scroll(850, 'details', 800, 50);
+  scroll(850, 'details', 850, 50);
+  scroll(780, 'intro', 160);
+  scroll(120, 'intro', 160, 80);
+  scroll(100, 'intro', 160, 90);
+  scroll(60, 'intro', 60, 90);
+});
+
+test('fresh keyboard, touch and reverse gestures release the landing immediately', () => {
+  const { scroll, events } = aboutPage();
+  scroll(170, 'details', 800);
   events.pointerdown();
   scroll(970, 'details', 970);
   scroll(770, 'intro', 160);
+  events.keydown();
   scroll(0, 'intro', 0);
+  scroll(170, 'details', 800);
+  scroll(790, 'intro', 160);
+});
+
+test('layout changes keep details and its offset regardless of scroll/resize ordering', () => {
+  const { env, intro, scroll, events, header } = aboutPage(875);
+  intro.offsetHeight = 700;
+  scroll(690, 'details', 775);
+  events.resize();
+  assert.equal(env.scrollY, 775);
+  intro.offsetHeight = 830;
+  events.resize();
+  assert.equal(env.scrollY, 905);
+  scroll(830, 'details', 830);
+  intro.offsetHeight = 740;
+  scroll(830, 'details', 740);
+  header.offsetHeight = 80;
+  env.innerHeight = 580;
+  events.resize();
+  scroll(730, 'intro', 240);
+});
+
+test('focus in either panel and the separate footer is kept inside the usable viewport', () => {
+  const { focus } = aboutPage();
+  focus('details', 1650, 'details');
+  focus('intro', 94, 'intro');
+  focus('footer', 2000, 'details');
+  focus('details', 885, 'details');
+  focus('intro', 780, 'intro');
+});
+
+test('reduced motion restores natural scroll and turning can be re-enabled', () => {
+  const { events, reduced, scroll, dataset } = aboutPage();
+  reduced.matches = true;
+  events.change();
+  scroll(240, undefined, 240);
+  events.resize();
+  scroll(600, undefined, 600);
+  reduced.matches = false;
+  events.change();
+  assert.equal(dataset.aboutScreen, 'details');
+  scroll(765, 'intro', 160);
+});
+
+test('cover accounts for desktop navigation and archive supports ungrouped titles', () => {
+  assert.match(css, /\.home-cover\s*\{[^}]*100dvh - 73px/);
+  assert.match(css, /\.archive-card:is\(:hover,:focus-visible\) \.archive-title:not\(:has\(\.list-title-groups\)\)/);
+});
+
+test('dedicated OG card basenames match the case-insensitive build check', () => {
+  const meta = read('_includes/share-image-meta.html');
+  assert.match(meta, /assign share_file = .*last \| downcase/);
+  for (const ext of ['jpg', 'jpeg', 'png']) assert.ok(meta.includes("share_file == 'og." + ext + "'"));
 });
 
 test('the byline uses the color cutout at desktop and mobile sizes', () => {
