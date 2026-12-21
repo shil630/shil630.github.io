@@ -41,7 +41,8 @@
   {% capture default_author %}"author":{"@type":"Person","name":{{ site.author | jsonify }}}{% endcapture %}
   {% capture linked_author %}"author":{ {% include author-identity.html %} }{% endcapture %}
   {{ seo_tags | replace_first: default_author, linked_author }}
-  {% if page.image == site.og_image %}
+  {% assign share_file = page.image.path | default: page.image | split: '/' | last %}
+  {% if page.image == site.og_image or share_file == 'og.jpg' %}
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">

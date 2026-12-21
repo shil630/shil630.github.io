@@ -10,7 +10,7 @@ categories: [投资, 决策系统]
 tags: [左侧交易, 右侧交易, 仓位管理, 决策框架]
 description: "复盘自己在 SpaceX 左侧分批建仓和立讯精密右侧进场时的不同取舍，理清价格、信息、等待与退出这四笔交易成本。"
 series: 投资
-image: "/assets/images/posts/left-right-trade-costs/information-price-tradeoff-blog.png"
+image: "/assets/images/posts/left-right-trade-costs/og.jpg"
 key_points:
   - "左侧和右侧代表不同的交易成本取舍，左侧用更长的等待换较低的价格，右侧用更高的价格换市场的确认反应。"
   - "放量涨停反映的是市场情绪和定价变化，本身并不能证明公司经营已经兑现。"

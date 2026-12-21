@@ -164,6 +164,8 @@ assert!(urls.uniq == urls, "sitemap 存在重复 URL")
 %w[/ /about/ /archive/ /work/ /tools/].each do |path|
   assert!(urls.include?(origin + path), "sitemap 缺少 #{path}")
 end
+config = YAML.safe_load(File.read("_config.yml"), aliases: true)
+twitter_creator = "@#{config.fetch('twitter').fetch('username')}"
 urls.each do |url|
   assert!(url.start_with?(origin + "/") && !url.split("/").include?(".."), "sitemap 地址错误：#{url}")
   path = URI.parse(url).path
@@ -171,6 +173,8 @@ urls.each do |url|
   file = File.join(file, "index.html") if path.end_with?("/")
   assert!(File.file?(file), "sitemap 指向不存在的产物：#{url}")
   doc = Nokogiri::HTML(File.read(file, encoding: "UTF-8"))
+  creators = doc.css('meta[name="twitter:creator"], meta[property="twitter:creator"]')
+  assert!(creators.map { |m| m["content"] } == [twitter_creator], "#{path} 需要唯一的 X 作者用户名")
   assert!(!doc.at_css('script#cta-preview-script'), "#{path} 不应发布本地 CTA 验收面板")
   if doc.at_css('[data-track-cta]')
     cta_scripts = doc.css('script[src^="/assets/js/analytics.js"]')
@@ -232,7 +236,6 @@ def dimensions(file)
 end
 
 # Read the source independently: a body illustration must not silently become a share card.
-config = YAML.safe_load(File.read("_config.yml"), aliases: true)
 default_image = config.fetch("og_image")
 %w[posts pages].each do |kind|
   entry = config.fetch("defaults").find { |rule| rule.dig("scope", "type") == kind && rule.dig("scope", "path") == "" }
@@ -241,6 +244,9 @@ end
 
 def check_card!(file)
   assert!(File.file?(file) && dimensions(file) == [1200, 630], "#{file} 分享图应为 1200×630")
+  if File.extname(file).downcase.match?(/\A\.jpe?g\z/)
+    assert!(File.binread(file, 3) == "\xFF\xD8\xFF".b, "#{file} 扩展名与 JPEG 文件头不符")
+  end
   assert!(File.size(file) <= 250_000, "#{file} 分享图须压缩至 250 KB 以内")
 end
 
@@ -255,10 +261,18 @@ def check_share!(doc, expected, origin, build_dir, page)
   end
   if page == "/" || File.basename(expected).match?(/\Aog\.(png|jpe?g)\z/i)
     check_card!(File.join(build_dir, expected))
+    if expected.end_with?(".jpg")
+      { "type" => "image/jpeg", "width" => "1200", "height" => "630" }.each do |key, value|
+        tags = doc.css(%(meta[property="og:image:#{key}"]))
+        assert!(tags.map { |tag| tag["content"] } == [value], "#{page} 分享图 #{key} 错误")
+      end
+    end
   end
 end
 
 check_share!(home_doc, default_image, origin, build_dir, "/")
+work_doc = Nokogiri::HTML(File.read(File.join(build_dir, "work/index.html"), encoding: "UTF-8"))
+check_share!(work_doc, "/assets/images/work/og.jpg", origin, build_dir, "/work/")
 mime = { ".jpg" => "image/jpeg", ".jpeg" => "image/jpeg", ".png" => "image/png" }.fetch(File.extname(default_image).downcase)
 assert!(home_doc.at_css('meta[property="og:image:type"]')&.[]("content") == mime, "默认分享图 MIME 不匹配")
 dirs = ["_posts"]

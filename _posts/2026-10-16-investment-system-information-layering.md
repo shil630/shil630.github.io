@@ -11,7 +11,7 @@ tags: [投资系统, 信息分层, 信号与噪音, 决策流程, 交易纪律]
 description: "从 UX 防误触视角拆解盘中看到消息就想下单的原因，用四层过滤和《三栏信息过滤卡》把传闻、一手披露、买入理由和交易动作拆开。"
 series: 投资
 related_tool: investment-checklist
-image: "/assets/images/posts/investment-system-information-layering/noise-shortcut-vs-buffered-system-blog.png"
+image: "/assets/images/posts/investment-system-information-layering/og.jpg"
 key_points:
   - "券商 App 和财经快讯把下单的阻力降得很低，缺少前置过滤时，市场噪音很容易直接推动交易。"
   - "把收到消息、核对一手材料、对照买入理由和考虑交易拆成四层，证据不足时先不改判，启动复核也不等于立刻买卖。"

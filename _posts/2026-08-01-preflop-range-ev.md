@@ -10,7 +10,7 @@ tags: [德州扑克, 翻前范围, 期望值, 决策纪律]
 description: '从一手弃掉的小盲位 AQo 出发，说明翻前范围怎样把位置、前序行动和筹码深度落到个人规则里。文内附公开版翻前开池范围工具，仅覆盖 8 人桌、200BB 以上、前面无人入池场景。'
 series: 德州
 related_tool: preflop-range
-image: '/assets/images/posts/preflop-range-ev/hand-role-conditions-blog.png'
+image: '/assets/images/posts/preflop-range-ev/og.jpg'
 key_points:
   - "翻前范围不是一张固定的起手牌排行榜，同一手牌在不同位置、前序行动和筹码深度下，该继续还是弃牌会完全不同。"
   - "我用来复盘面对 3-Bet 的 8 到 9 人桌矩阵属于个人记录，目前对外开放的翻前开池范围工具仅覆盖 8 人桌、200BB 以上且前面无人入池的开池参考。"

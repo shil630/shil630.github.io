@@ -9,7 +9,7 @@ categories: [投资, 决策系统]
 tags: [公司研究, 股票估值, 投资决策, 仓位管理]
 description: "复盘研究标普全球 SPGI 后只建轻仓观察的思考过程：拆清传统业务与 AI 调用模式的两种可能、当时的价格判断，以及后续会看哪些证据。"
 series: 投资
-image: "/assets/images/posts/spgi-company-stock-position/company-thesis-chain-blog.png"
+image: "/assets/images/posts/spgi-company-stock-position/og.jpg"
 key_points:
   - "看懂一家好公司和当下要不要重仓是两件事，前者看未来能不能继续赚钱，后者看当时的价格留了多少安全边际。"
   - "金融数据如果从按人头买席位转向 API 或 Agent 调用，既可能让权威数据更值钱，也可能先压缩原有的收费模式。"

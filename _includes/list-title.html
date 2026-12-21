@@ -1,0 +1,6 @@
+{%- comment -%}Prefer clause boundaries, but allow a long clause to wrap on narrow screens.{%- endcomment -%}
+{%- assign clauses = include.title | escape | replace: '，', '，</span><span>' | replace: '：', '：</span><span>' -%}
+{%- if include.title contains '：' -%}
+  {%- assign clauses = clauses | replace: '、', '、</span><span>' -%}
+{%- endif -%}
+<span class="list-title-groups"><span>{{ clauses }}</span></span>

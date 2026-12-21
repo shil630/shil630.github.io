@@ -91,60 +91,62 @@ image: "/assets/images/blog-home-og-editorial-v3.jpg"
     {% endif %}
   {% endif %}
 
-  <div class="section-heading section-heading-compact">
-    <h2 data-en="Latest Articles" data-zh="最新文章">最新文章</h2>
-    <a class="section-pill-link" href="{{ '/archive/' | relative_url }}"><span data-en="All Articles" data-zh="全部文章">全部文章</span></a>
-  </div>
+  <div class="latest-articles" id="latest-articles">
+    <div class="section-heading section-heading-compact">
+      <h2 data-en="Latest Articles" data-zh="最新文章">最新文章</h2>
+      <a class="section-pill-link" href="{{ '/archive/' | relative_url }}"><span data-en="All Articles" data-zh="全部文章">全部文章</span></a>
+    </div>
 
-  {% if has_zh and has_en %}
-  <div class="filter-bar">
-    <span class="filter-label" data-en="Filter" data-zh="筛选">筛选</span>
-    <button class="filter-chip active" data-filter="all" data-en="All" data-zh="全部">全部</button>
-    <button class="filter-chip" data-filter="zh">中文</button>
-    <button class="filter-chip" data-filter="en">English</button>
-  </div>
-  {% endif %}
+    {% if has_zh and has_en %}
+    <div class="filter-bar">
+      <span class="filter-label" data-en="Filter" data-zh="筛选">筛选</span>
+      <button class="filter-chip active" data-filter="all" data-en="All" data-zh="全部">全部</button>
+      <button class="filter-chip" data-filter="zh">中文</button>
+      <button class="filter-chip" data-filter="en">English</button>
+    </div>
+    {% endif %}
 
-  <ul class="post-list">
-    {% for post in paginator.posts %}
-    <li class="post-item" data-lang="{{ post.lang | default: site.lang }}">
-      <a class="post-card" href="{{ post.url | relative_url }}">
-        <div class="post-card-body">
-          <div class="post-card-meta">
-            <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
-            {% if post.series %}
-              {% assign series_topic = topics | where: "topic_series", post.series | first %}
-              <span class="post-series-badge" data-zh="{{ post.series | escape }}" data-en="{{ series_topic.title_en | default: post.series | escape }}">{{ post.series | escape }}</span>
-            {% endif %}
-            {% if has_zh and has_en %}
-            <span class="post-lang-badge">{% if post.lang == 'en' %}EN{% else %}中文{% endif %}</span>
-            {% endif %}
+    <ul class="post-list">
+      {% for post in paginator.posts %}
+      <li class="post-item" data-lang="{{ post.lang | default: site.lang }}">
+        <a class="post-card" href="{{ post.url | relative_url }}">
+          <div class="post-card-body">
+            <div class="post-card-meta">
+              <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
+              {% if post.series %}
+                {% assign series_topic = topics | where: "topic_series", post.series | first %}
+                <span class="post-series-badge" data-zh="{{ post.series | escape }}" data-en="{{ series_topic.title_en | default: post.series | escape }}">{{ post.series | escape }}</span>
+              {% endif %}
+              {% if has_zh and has_en %}
+              <span class="post-lang-badge">{% if post.lang == 'en' %}EN{% else %}中文{% endif %}</span>
+              {% endif %}
+            </div>
+            <h3 class="post-card-title">{% include list-title.html title=post.title %}</h3>
+            {% if post.subtitle %}<p class="post-card-subtitle">{{ post.subtitle }}</p>{% elsif post.description %}<p class="post-card-subtitle">{{ post.description }}</p>{% endif %}
           </div>
-          <h3 class="post-card-title">{{ post.title }}</h3>
-          {% if post.subtitle %}<p class="post-card-subtitle">{{ post.subtitle }}</p>{% elsif post.description %}<p class="post-card-subtitle">{{ post.description }}</p>{% endif %}
-        </div>
-      </a>
-    </li>
-    {% endfor %}
-  </ul>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
 
-  {% if paginator.total_pages > 1 %}
-  <nav class="pagination">
-    {% if paginator.previous_page %}
-    <a class="pagination-prev" href="{{ paginator.previous_page_path | relative_url }}"><span data-en="Newer" data-zh="较新">较新</span></a>
-    {% else %}
-    <span class="pagination-prev pagination-disabled"><span data-en="Newer" data-zh="较新">较新</span></span>
+    {% if paginator.total_pages > 1 %}
+    <nav class="pagination">
+      {% if paginator.previous_page %}
+      <a class="pagination-prev" href="{{ paginator.previous_page_path | relative_url }}"><span data-en="Newer" data-zh="较新">较新</span></a>
+      {% else %}
+      <span class="pagination-prev pagination-disabled"><span data-en="Newer" data-zh="较新">较新</span></span>
+      {% endif %}
+      <span class="pagination-info">{{ paginator.page }} / {{ paginator.total_pages }}</span>
+      {% if paginator.next_page %}
+      <a class="pagination-next" href="{{ paginator.next_page_path | relative_url }}"><span data-en="Older" data-zh="较早">较早</span></a>
+      {% else %}
+      <span class="pagination-next pagination-disabled"><span data-en="Older" data-zh="较早">较早</span></span>
+      {% endif %}
+    </nav>
     {% endif %}
-    <span class="pagination-info">{{ paginator.page }} / {{ paginator.total_pages }}</span>
-    {% if paginator.next_page %}
-    <a class="pagination-next" href="{{ paginator.next_page_path | relative_url }}"><span data-en="Older" data-zh="较早">较早</span></a>
-    {% else %}
-    <span class="pagination-next pagination-disabled"><span data-en="Older" data-zh="较早">较早</span></span>
-    {% endif %}
-  </nav>
-  {% endif %}
 
-  <p class="empty-hint" hidden data-en="No articles in this language yet." data-zh="该语言下暂时还没有文章。">该语言下暂时还没有文章。</p>
+    <p class="empty-hint" hidden data-en="No articles in this language yet." data-zh="该语言下暂时还没有文章。">该语言下暂时还没有文章。</p>
+  </div>
 </section>
 
 <section class="home-tools wrap" id="home-tools" aria-labelledby="home-tools-heading">

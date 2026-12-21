@@ -50,7 +50,7 @@ layout: default
           <a class="archive-card" href="{{ post.url | relative_url }}" data-track-cta data-cta-type="topic_article" data-placement="topic_{{ group }}">
             <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
             <span class="archive-card-main">
-              <strong class="archive-title">{{ post.title | escape }}</strong>
+              <strong class="archive-title">{% include list-title.html title=post.title %}</strong>
               {% if post.subtitle %}<span class="archive-subtitle">{{ post.subtitle | escape }}</span>{% endif %}
             </span>
           </a>

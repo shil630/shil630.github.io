@@ -10,7 +10,7 @@ categories: [投资, 决策系统]
 tags: [情绪管理, Tilt, 决策纪律, 仓位管理]
 description: "手已经放在下单键上时，先不用背术语。用四格上头复位卡查清情绪正在改掉买入范围、仓位大小、操作节奏还是退出条件，并附一次盈利后放宽仓位的事后试填。"
 series: 投资
-image: "/assets/images/posts/investment-tilt-reset/tilt-scenarios-parameters-blog.png"
+image: "/assets/images/posts/investment-tilt-reset/og.jpg"
 key_points:
   - "投资里的“上头”，通常表现为情绪一来就改掉了事先定好的规则，具体落在买什么、买多少、什么时候动手或什么时候退出这四件事上。"
   - "手已经悬在下单键上时，不用先背六种 Tilt 名称，先停下五分钟填一遍四格复位卡，打断惯性动作就好，暂停本身不保证一定恢复理性。"
