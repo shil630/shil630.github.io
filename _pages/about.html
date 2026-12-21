@@ -8,49 +8,62 @@ description: "我是石亮（Liang Shi），美国 Parsons 设计与技术硕士
 permalink: /about/
 ---
 
-<section class="about-profile about-intro">
-  <img class="about-avatar" src="{{ site.logo | relative_url }}" alt="石亮 / Liang Shi" width="84" height="84">
-  <div class="about-profile-body">
-    <div class="about-name-row">
-      <strong class="about-name" data-en="Liang Shi" data-zh="石亮">石亮</strong>
-      <span class="about-name-en" data-en="石亮" data-zh="Liang Shi">Liang Shi</span>
+<div class="about-opening">
+  <section class="about-profile about-intro">
+    <img class="about-avatar" src="{{ '/assets/images/editorial-portrait-color.webp' | relative_url }}" alt="石亮 / Liang Shi" width="384" height="384">
+    <div class="about-profile-body">
+      <div class="about-name-row">
+        <strong class="about-name" data-en="Liang Shi" data-zh="石亮">石亮</strong>
+        <span class="about-name-en" data-en="石亮" data-zh="Liang Shi">Liang Shi</span>
+      </div>
+      <div class="about-badges">
+        <span data-en="Experience Design Director" data-zh="体验设计总监">体验设计总监</span>
+        <span><span data-en="Building " data-zh="正在构建">正在构建</span><a href="https://thesisee.com" target="_blank" rel="noopener" data-track-cta data-cta-type="external_project" data-placement="about_intro" data-zh="持见" data-en="Thesisee">持见</a></span>
+      </div>
     </div>
-    <div class="about-badges">
-      <span data-en="Experience Design Director" data-zh="体验设计总监">体验设计总监</span>
-      <span data-en="U.S. Stock Investor &amp; Poker Player" data-zh="美股与德州长期实践者">美股与德州长期实践者</span>
-      <span><span data-en="Building " data-zh="正在构建">正在构建</span><a href="https://thesisee.com" target="_blank" rel="noopener" data-track-cta data-cta-type="external_project" data-placement="about_intro" data-zh="持见" data-en="Thesisee">持见</a></span>
-    </div>
-  </div>
-</section>
+  </section>
 
-<h2 class="framework-heading"><mark data-en="Positive EV" data-zh="正EV">正EV</mark> <span data-en="Framework" data-zh="决策框架">决策框架</span></h2>
-<div class="decision-framework about-framework">
-  <div class="decision-step decision-step-ev">
-    {% include decision-figure.html step="ev" %}
-    <div class="decision-step-head">
-      <strong>EV</strong>
-      <span data-en="Is It Worth It?" data-zh="值不值得">值不值得</span>
+  <div class="about-bio">
+    <div class="lang-zh">
+      <p><span>从纽约、波特兰到北京、上海，</span><span>我在中美科技公司做了十几年 UX 设计。</span></p>
+      <p><span>我喜欢打德州扑克，也长期投资美股。</span><span>复盘时，我常问自己：</span><span>如果不知道结果，</span><span>只凭当时的信息，我还会这样选吗？</span></p>
     </div>
-    <p class="decision-step-desc" data-en="I filter out noise and look for a positive expected value." data-zh="分辨信号与噪音，只参与正期望值的牌局。">分辨信号与噪音，只参与正期望值的牌局。</p>
+    <div class="lang-en" hidden>
+      <p>From New York and Portland to Beijing and Shanghai, I’ve spent over a decade in UX design at tech companies in the U.S. and China.</p>
+      <p>I play Texas Hold’em and invest in U.S. stocks for the long run. When I review a hand or an investment, I ask myself: Given what I knew then, would I make the same call?</p>
+    </div>
   </div>
-  <div class="decision-step decision-step-size">
-    {% include decision-figure.html step="size" %}
-    <div class="decision-step-head">
-      <strong>SIZE</strong>
-      <span data-en="How Much?" data-zh="投入多少">投入多少</span>
+
+  <h2 class="framework-heading"><mark data-en="Positive EV" data-zh="正EV">正EV</mark> <span data-en="Framework" data-zh="决策框架">决策框架</span></h2>
+  <div class="decision-framework about-framework">
+    <div class="decision-step decision-step-ev">
+      <img class="decision-figure" src="{{ '/assets/images/decision-ev.webp' | relative_url }}" width="480" height="320" alt="">
+      <div class="decision-step-head">
+        <strong>EV</strong>
+        <span data-en="Is It Worth It?" data-zh="值不值得">值不值得</span>
+      </div>
+      <p class="decision-step-desc" data-en="I filter out noise and look for a positive expected value." data-zh="分辨信号与噪音，只参与正期望值的牌局。">分辨信号与噪音，只参与正期望值的牌局。</p>
     </div>
-    <p class="decision-step-desc" data-en="I weigh my conviction against how much I can afford to lose." data-zh="按把握与回撤上限决定仓位尺度。">按把握与回撤上限决定仓位尺度。</p>
-  </div>
-  <div class="decision-step decision-step-exit">
-    {% include decision-figure.html step="exit" %}
-    <div class="decision-step-head">
-      <strong>EXIT</strong>
-      <span data-en="When to Exit?" data-zh="何时退出">何时退出</span>
+    <div class="decision-step decision-step-size">
+      <img class="decision-figure" src="{{ '/assets/images/decision-size.webp' | relative_url }}" width="480" height="320" alt="">
+      <div class="decision-step-head">
+        <strong>SIZE</strong>
+        <span data-en="How Much?" data-zh="投入多少">投入多少</span>
+      </div>
+      <p class="decision-step-desc" data-en="I weigh my conviction against how much I can afford to lose." data-zh="按把握与回撤上限决定仓位尺度。">按把握与回撤上限决定仓位尺度。</p>
     </div>
-    <p class="decision-step-desc" data-en="I set exit conditions up front and leave when they’re met." data-zh="入场前写清证伪条件，触发即离场。">入场前写清证伪条件，触发即离场。</p>
+    <div class="decision-step decision-step-exit">
+      <img class="decision-figure" src="{{ '/assets/images/decision-exit.webp' | relative_url }}" width="480" height="320" alt="">
+      <div class="decision-step-head">
+        <strong>EXIT</strong>
+        <span data-en="When to Exit?" data-zh="何时退出">何时退出</span>
+      </div>
+      <p class="decision-step-desc" data-en="I set exit conditions up front and leave when they’re met." data-zh="入场前写清证伪条件，触发即离场。">入场前写清证伪条件，触发即离场。</p>
+    </div>
   </div>
 </div>
 
+<div class="about-details">
 <h2><span data-en="Projects &amp; Writing" data-zh="正在构建与输出">正在构建与输出</span></h2>
 <div class="about-focus-grid">
   <a class="about-focus-card" href="https://thesisee.com" target="_blank" rel="noopener" data-track-cta data-cta-type="external_project" data-placement="about_focus">
@@ -186,3 +199,6 @@ permalink: /about/
   </a>
   {% endif %}
 </div>
+</div>
+
+{% include about-screens.html %}

@@ -9,7 +9,7 @@ categories: [投资, 决策系统]
 tags: [投资系统, 账户隔离, 仓位管理, 风险管理]
 description: '既想稳又怕错过时，不用先急着多开券商账户。可以先做资金分工，用单账户资产分组或账户隔离把不同用途的钱按不同规则执行，复核时再合并检查整体风险。'
 series: 投资
-image: '/assets/images/posts/account-separation/账户分工与资金流向-blog.png'
+image: '/assets/images/posts/account-separation/og.jpg'
 key_points:
   - "资金分工既可以在同一个证券账户里按资产分组落实，也可以拆到不同券商账户做隔离，核心是先把每笔钱的用途和边界写清。"
   - "账户有主分工不等于里面只能买单一风格，成长账户同样要过 EV、SIZE、EXIT，不是给盘中冲动开的后门。"

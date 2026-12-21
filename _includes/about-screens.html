@@ -1,0 +1,122 @@
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const intro = document.querySelector('.about-opening');
+  const details = document.querySelector('.about-details');
+  const footer = document.querySelector('.site-footer');
+  const header = document.getElementById('site-header');
+  const page = document.body;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let animations = [];
+  let introEnd, detailsStart, headerHeight, viewportHeight;
+  let offset = 0;
+  let settleUntil = 0;
+
+  function cancelTurn() {
+    for (const animation of animations) animation.cancel();
+    animations = [];
+  }
+
+  function turn(forward) {
+    if (reduced.matches || !intro.animate) return;
+    const [outgoing, incoming] = forward ? [intro, details] : [details, intro];
+    const direction = forward ? 1 : -1;
+    // Counter the scroll jump so the outgoing panel starts exactly where it was.
+    const shift = direction * (detailsStart - introEnd);
+    const frame = (y, opacity) => ({ transform: 'translateY(' + y + 'px)', opacity });
+    const exit = 185;
+    animations = [
+      outgoing.animate([frame(shift, 1), frame(shift - direction * 24, 0)], {
+        duration: exit, easing: 'cubic-bezier(.32,0,.68,.55)'
+      }),
+      incoming.animate([frame(direction * 32, 0), frame(0, 1)], {
+        delay: exit, duration: 335, fill: 'backwards', easing: 'cubic-bezier(.16,.65,.25,1)'
+      })
+    ];
+  }
+
+  function show(screen, top, animate = false) {
+    if (page.dataset.aboutScreen !== screen) page.dataset.aboutScreen = screen;
+    if (Math.abs(scrollY - top) > .5) window.scrollTo({ top, behavior: 'instant' });
+    offset = screen === 'details' ? Math.max(0, scrollY - detailsStart) : Math.max(0, scrollY);
+    if (animate) turn(screen === 'details');
+  }
+
+  function release() {
+    settleUntil = 0;
+  }
+
+  // Scroll anchoring can fire before ResizeObserver. Restore the last in-panel
+  // position against the new boundary before interpreting any scroll as a turn.
+  function measure() {
+    if (reduced.matches) return false;
+    const screen = page.dataset.aboutScreen;
+    const boundaryMoved = detailsStart !== intro.offsetHeight;
+    if (screen && !boundaryMoved && headerHeight === header.offsetHeight && viewportHeight === innerHeight) return false;
+    detailsStart = intro.offsetHeight;
+    headerHeight = header.offsetHeight;
+    viewportHeight = innerHeight;
+    introEnd = Math.max(0, detailsStart + headerHeight - viewportHeight);
+    // Browser chrome can resize the viewport mid-gesture without moving the
+    // panel boundary. Preserve this frame's scroll rather than replaying offset.
+    if (screen === 'details' && !boundaryMoved) return false;
+    release();
+    cancelTurn();
+    if (!screen) {
+      if (scrollY < (introEnd + detailsStart) / 2) show('intro', Math.min(scrollY, introEnd));
+      else show('details', Math.max(scrollY, detailsStart));
+    } else if (screen === 'details') show(screen, detailsStart + offset);
+    else show(screen, Math.min(offset, introEnd));
+    return true;
+  }
+
+  function sync() {
+    if (reduced.matches || measure()) return;
+    const screen = page.dataset.aboutScreen;
+    const forward = screen === 'intro';
+    const edge = forward ? introEnd : detailsStart;
+    if (forward ? scrollY <= edge + .5 : scrollY >= edge - .5) {
+      // Only absorb the tail of the gesture. Further events never extend the deadline.
+      show(screen, performance.now() < settleUntil ? edge : scrollY);
+      return;
+    }
+    cancelTurn();
+    const inGap = scrollY > introEnd + .5 && scrollY < detailsStart - .5;
+    settleUntil = inGap ? performance.now() + 210 : 0;
+    show(forward ? 'details' : 'intro', inGap ? (forward ? detailsStart : introEnd) : scrollY, inGap);
+  }
+
+  function reset() {
+    cancelTurn();
+    release();
+    delete page.dataset.aboutScreen;
+    measure();
+  }
+
+  reset();
+  reduced.addEventListener('change', reset);
+  window.addEventListener('scroll', sync, { passive: true });
+  for (const event of ['pointerdown', 'keydown']) {
+    document.addEventListener(event, release, { passive: true });
+  }
+  document.addEventListener('focusin', ({ target }) => {
+    if (reduced.matches) return;
+    const first = intro.contains(target);
+    if (!first && !details.contains(target) && !footer?.contains(target)) return;
+    release();
+    cancelTurn();
+    measure();
+    // Respect native focus scrolling, but keep the link clear of the sticky header.
+    const rect = target.getBoundingClientRect();
+    const delta = Math.min(rect.top - headerHeight - 8, Math.max(0, rect.bottom - innerHeight + 8));
+    const top = scrollY + delta;
+    if (first) show('intro', Math.min(top, introEnd));
+    else show('details', Math.max(top, detailsStart));
+  });
+  window.addEventListener('resize', measure);
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(measure);
+    observer.observe(intro);
+    observer.observe(header);
+  }
+});
+</script>

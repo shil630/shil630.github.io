@@ -9,7 +9,7 @@ categories: [投资, 决策系统]
 tags: [AI投资, 期望值, 仓位管理, 投资纪律]
 description: "看好 AI 又担心估值泡沫时，我用 EV、SIZE、EXIT 三关，把行业判断拆成公司层面的问题、仓位上限与复核节奏。"
 series: 投资
-image: "/assets/images/posts/ai-investment-three-gates/ai-five-layers-blog.png"
+image: "/assets/images/posts/ai-investment-three-gates/og.jpg"
 key_points:
   - "看好 AI 改变世界，离今天该买哪家公司、用什么价格买还差得很远，需要把行业信念拆成公司层面的可检验问题。"
   - "重仓之后很容易根据仓位去强行找证据，仓位上限和现金弹性用来先管住风险。"

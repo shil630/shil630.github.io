@@ -1,0 +1,9 @@
+{%- comment -%}Only dedicated cards have guaranteed dimensions. Respect dimensions from jekyll-seo-tag.{%- endcomment -%}
+{%- assign share_path = page.image.path | default: page.image | default: site.og_image -%}
+{%- assign share_file = share_path | split: '/' | last | downcase -%}
+{%- if share_path == site.og_image or share_file == 'og.jpg' or share_file == 'og.jpeg' or share_file == 'og.png' or include.tool -%}
+  {%- assign share_ext = share_file | split: '.' | last -%}
+  <meta property="og:image:type" content="{% if share_ext == 'png' %}image/png{% else %}image/jpeg{% endif %}">
+  {% if include.tool or page.image.width == nil %}<meta property="og:image:width" content="1200">{% endif %}
+  {% if include.tool or page.image.height == nil %}<meta property="og:image:height" content="630">{% endif %}
+{%- endif -%}

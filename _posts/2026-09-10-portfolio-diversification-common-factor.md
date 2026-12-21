@@ -9,7 +9,7 @@ categories: [投资, 决策系统]
 tags: [投资组合, 分散投资, 风险管理, 认知带宽, 仓位管理]
 description: "从把芯片、光模块和电力设备买成同一资本开支敞口的复盘出发，区分深度覆盖、观察仓与持仓总数，用组合底层前提检查卡排查隐性重叠与差异化缓冲。"
 series: 投资
-image: "/assets/images/posts/portfolio-diversification-common-factor/hidden-factor-common-exposure-blog.png"
+image: "/assets/images/posts/portfolio-diversification-common-factor/og.jpg"
 key_points:
   - "账户里横跨芯片、光模块和电力设备等不同行业，顺着商业链条往上看，利润来源仍可能高度依赖同一批云厂商的资本开支。"
   - "个人纯手工深度跟踪核心标的的精力往往有限，但深度覆盖、轻仓观察和多账户持仓总数不是一回事，关键看有没有超出自己的跟踪边界。"

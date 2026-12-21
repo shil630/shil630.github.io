@@ -9,7 +9,7 @@ categories: [投资, 决策系统]
 tags: [投资系统, 认知偏差, 概率思维, 决策复盘]
 description: '一次盈利往往混着判断、环境和运气。结合德扑上风期和特斯拉浮盈后加仓的复盘，用盈利归因把可重复的过程与结果带来的胆量分开。'
 series: 投资
-image: '/assets/images/posts/winning-streak-illusion/fragile-process-loop-blog.png'
+image: '/assets/images/posts/winning-streak-illusion/og.jpg'
 key_points:
   - "连续赢钱很容易让人把环境顺风和偶然结果当成能力，接着悄悄放宽原本的范围、尺度和仓位边界。"
   - "判断一笔盈利靠什么赚到，要把事前留下的依据、当时市场环境以及盈利后自己放大的动作分开查，不能只拿涨跌下结论。"
