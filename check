@@ -205,6 +205,15 @@ tool_ids.each do |tool_id|
   assert!(webapp["name"] && !webapp["name"].strip.empty?, "#{tool_id} WebApplication 缺少 name")
   assert!(webapp["description"] && !webapp["description"].strip.empty?, "#{tool_id} WebApplication 缺少 description")
   assert!(webapp["url"] == canonical, "#{tool_id} WebApplication url 必须匹配 canonical")
+  image = "#{origin}/assets/images/tools/#{tool_id}.png"
+  assert!([webapp["image"], head.at_css('meta[property="og:image"]')['content'],
+           head.at_css('meta[name="twitter:image"]')['content']].all? { |url| url == image },
+          "#{tool_id} 的 WebApplication、OG 和 Twitter 必须使用该工具的独立分享图")
+  guide = doc.at_css("section#guide")
+  assert!(guide && guide.at_css("h2") && guide.css("dl > div").size >= 3 &&
+          guide.css("dl > div").all? { |row| %w[dt dd].all? { |tag| !row.at_css(tag)&.text.to_s.strip.empty? } },
+          "#{tool_id} 缺少静态使用说明或问答不完整")
+  assert!(doc.at_css('a[href="#guide"]') || guide.parent.at_css("summary"), "#{tool_id} 缺少说明入口")
   assert!(webapp["applicationCategory"] && !webapp["applicationCategory"].strip.empty?, "#{tool_id} WebApplication 缺少 applicationCategory")
   assert!(webapp["operatingSystem"] == "All", "#{tool_id} WebApplication operatingSystem 必须为 All")
   assert!(webapp["browserRequirements"] == "Requires JavaScript. Requires HTML5.", "#{tool_id} WebApplication browserRequirements 声明不正确")
@@ -255,7 +264,7 @@ tool_ids.each do |tool_id|
   end
 end
 assert!(tool_titles.uniq.size == tool_ids.size && tool_descriptions.uniq.size == tool_ids.size, "工具 title/description 必须各自独立")
-puts "✓ 工具的唯一元数据、JSON-LD (WebApplication + BreadcrumbList)、GTM、事件脚本、分享图、文章推荐、订阅与 sitemap 正常"
+puts "✓ 工具的唯一元数据、JSON-LD (WebApplication + BreadcrumbList)、GTM、事件脚本、独立分享图、静态说明、文章推荐、订阅与 sitemap 正常"
 
 
 preflop_article_path = Dir.glob(File.join(build_dir, "posts", "**", "preflop-range-ev", "index.html")).first

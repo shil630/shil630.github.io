@@ -1,6 +1,7 @@
 ---
 title: "微信公众号 Markdown 排版工具"
 description: "将 Markdown 转为适合公众号的富文本，支持实时预览、主题切换、复制与 HTML 导出。正文在浏览器本地处理。"
+image: /assets/images/tools/wechat-formatter.png
 tool_id: wechat-formatter
 ---
 <!doctype html>
@@ -300,6 +301,24 @@ tool_id: wechat-formatter
     .eyebrow { color: var(--muted); font-size: 11px; letter-spacing: .12em; font-weight: 600; }
     .state { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; }
     .state b { width: 6px; height: 6px; border-radius: 50%; background: #78966c; }
+    .format-help { flex: none; }
+    .format-help summary { cursor: pointer; list-style: none; }
+    .format-help summary::-webkit-details-marker { display: none; }
+    .format-help .guide-link { padding: 0; }
+    .format-help .guide-link::after { content: " ＋"; }
+    .format-help[open] .guide-link::after { content: " −"; }
+    .format-help .tool-guide {
+      margin: 0 0 16px;
+      padding: 12px 16px 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      max-height: 35vh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .format-help .tool-guide h2 { font-size: 16px; margin: 0; }
+    .format-help .tool-guide dl > div { grid-template-columns: 1fr; gap: 4px; padding-block: 10px; }
     .toolbar {
       display: flex;
       align-items: flex-start;
@@ -1006,11 +1025,35 @@ tool_id: wechat-formatter
 
     <!-- Workspace (Editor) -->
     <section class="workspace" id="workspacePanel" role="tabpanel" aria-labelledby="tabEdit">
-      <div class="workspace-sticky-header">
-        <div class="workspace-head">
+      <details class="format-help">
+        <summary class="workspace-head">
           <span class="eyebrow">01 / 编辑原稿</span>
+          <span class="guide-link">排版说明</span>
           <span class="state"><b></b><span id="wordCount">0 字</span></span>
-        </div>
+        </summary>
+        <section class="tool-guide" id="guide" aria-labelledby="guide-title" tabindex="0">
+          <h2 id="guide-title">Markdown 怎么排版到公众号？</h2>
+          <dl>
+            <div>
+              <dt>如何导入原稿？</dt>
+              <dd>粘贴 Markdown，或点「打开 .md」选择文件。试试单独一行写 <code>## 小标题</code>，下一段写 <code>**重点**</code>。也支持引用、列表、表格和代码块。</dd>
+            </div>
+            <div>
+              <dt>外链和图片怎么处理？</dt>
+              <dd>开启「外链转文末脚注」可把链接集中到文末，也可用 <code>[^1]</code> 标注并另起一行写 <code>[^1]: 来源</code>。图片请使用可访问的 HTTPS 地址，本地文件路径不会自动上传。</dd>
+            </div>
+            <div>
+              <dt>如何复制到公众号？</dt>
+              <dd>选择主题，检查预览中的标题、表格和图片。手机上先切到「排版预览」。点「复制到公众号」，再到公众号编辑器粘贴。样式可能有差异，发布前请用微信预览确认。</dd>
+            </div>
+            <div>
+              <dt>复制失败怎么办？</dt>
+              <dd>手动选中预览里的正文再复制，或点「下载 HTML」留存排版结果。原稿自动保存在当前浏览器，换设备前请另存 Markdown。</dd>
+            </div>
+          </dl>
+        </section>
+      </details>
+      <div class="workspace-sticky-header">
         <div class="toolbar">
           <div class="insert-tools" role="group" aria-label="插入格式">
             <button class="tool-btn insert-btn" data-insert="## 小标题" aria-label="插入二级标题"><span>二级标题</span></button>
