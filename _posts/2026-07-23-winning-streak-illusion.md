@@ -46,7 +46,7 @@ source_file: "内容项目/05-W6-上风期幻觉/08-Blog终稿-v1.1.md"
 
 好结果往往会推动几个很隐蔽的变化，手牌范围变宽，下注变重，买入频率变高，仓位边界变松，原本应该补查的证据不知不觉被账户里的浮盈替代了。
 
-![四步流程图展示先得到好结果，再把结果归因给自己，随后扩大原来的动作，最后在环境改变后暴露漏洞，德扑与投资分别对应对手弃牌或股价上涨、自我评价上升、范围下注或频率仓位扩大，以及抓诈唬或浮盈回撤。](/assets/images/posts/winning-streak-illusion/fragile-process-loop-blog.png)
+![对手弃牌或股价上涨后，自我评价上升，范围或仓位随之放大。对手开始跟注或浮盈回撤后，原来的问题才暴露。](/assets/images/posts/winning-streak-illusion/fragile-process-loop-v3.png)
 
 *图注：两段经历共享同一种放大路径，好结果抬高自我评价，随后扩大范围、尺度、频率或仓位。*
 
@@ -59,7 +59,7 @@ source_file: "内容项目/05-W6-上风期幻觉/08-Blog终稿-v1.1.md"
 | 过程清楚 | 值得复用，但仍要检查环境和运气 | 可能是正常波动，先看证据有没有变化 |
 | 过程脆弱 | 最容易误学，优先检查自己放大了什么 | 问题比较明显，先停止继续放大 |
 
-![二乘二矩阵横向比较结果不错与结果不好，纵向比较过程清楚与过程脆弱，指出结果不错但过程脆弱是最容易误学的象限，应优先检查盈利后放大了什么。](/assets/images/posts/winning-streak-illusion/result-process-matrix-blog.png)
+![把结果和过程分开看，左下格是结果不错、过程脆弱，优先检查盈利后放大了什么。](/assets/images/posts/winning-streak-illusion/result-process-matrix-v3.png)
 
 *图注：结果和过程要分开评分，最容易误学的是结果不错掩盖了脆弱过程。*
 

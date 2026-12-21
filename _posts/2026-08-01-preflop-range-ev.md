@@ -61,7 +61,7 @@ source_file: "内容项目/06-W7-翻前范围与EV/08-Blog终稿-v1.3.md"
 
 所以我说“小盲面对枪口位开池和 CO 3-Bet 时会弃掉 AQo”，只是我在上述牌局假设下定的一条个人规则，不是放之四海而皆准的答案。
 
-![关系图展示小盲位、枪口位开池后 CO 再加注、200BB 以上且具体尺度需绑定牌局三个条件共同汇入 AQo 当前节点，只看牌力会舍不得弃，按范围判断则会追问它是否仍属于继续范围，说明牌没变而场景变了。](/assets/images/posts/preflop-range-ev/hand-role-conditions-blog.png)
+![同一手 AQo，在小盲位面对枪口位开池和 CO 再加注，还要结合筹码和具体尺度判断。](/assets/images/posts/preflop-range-ev/hand-role-conditions-v3.png)
 
 *图注：AQo 的绝对牌力没有变化，位置、前序行动和筹码尺度共同决定它在当前节点里的角色。图中只解释判断结构，不提供通用打法。*
 
@@ -71,7 +71,7 @@ source_file: "内容项目/06-W7-翻前范围与EV/08-Blog终稿-v1.3.md"
 
 目前对外开放的[翻前开池范围](https://shiliang.me/tools/preflop-range/)只包含开池部分，对应的预设场景是 **8 人桌、200BB 以上、前面无人入池（RFI）**，用来查个人开池参考。它不包含面对 open 或面对 3-Bet 的场景，也不是用来自动求解 3-Bet 策略的求解器。它不会计算一手牌的 EV，不会按具体抽水、下注尺度和有效筹码自动求解，更证明不了画出来的范围就是最优解。
 
-![五步流程图展示先选择位置再选择场景，在范围矩阵中画出动作，对照近似参考范围检查临场放宽的偏移，最后写下一句执行规则，工具不替人算答案，只留下基准、偏移与规则。](/assets/images/posts/preflop-range-ev/range-tool-workflow-blog.png)
+![个人复盘从位置、场景到画范围、查偏移和写规则。公开工具仅覆盖 8 人桌、200BB 以上且前面无人入池的开池参考，不含面对 3-Bet 的场景。](/assets/images/posts/preflop-range-ev/range-tool-workflow-v3.png)
 
 *图注：工具不替我求解，它把位置、场景、范围偏移和执行规则留在同一个任务里，供下一次复盘。*
 
@@ -81,7 +81,7 @@ source_file: "内容项目/06-W7-翻前范围与EV/08-Blog终稿-v1.3.md"
 
 加注与跟注合计约占全部起手牌组合的 2.9%。这仍然只是我在已说明牌局假设下的个人基准，不能脱离尺度、抽水和对手信息去照抄。
 
-![13×13 起手牌矩阵展示小盲位面对枪口位开池与 CO 再加注、200BB 以上时的个人基准，加注格为 QQ+ 与 AKs 共 22 个组合约 1.7%，跟注格为 TT、JJ 与 AQs 共 16 个组合约 1.2%，其余弃牌，合计继续约 2.9%，仅适用于已说明的牌局假设。](/assets/images/posts/preflop-range-ev/sb-range-matrix-blog.png)
+![8 至 9 人桌、200BB 以上，小盲位面对 UTG 开池与 CO 再加注时的个人复盘。加注 QQ+ 与 AKs 共 22 个组合，跟注 TT、JJ 与 AQs 共 16 个组合，其余弃牌。合计约 2.9%，不是公开版开池工具的场景。](/assets/images/posts/preflop-range-ev/sb-range-matrix-v3.png)
 
 *图注：这是我当前在小盲位面对枪口位开池与 CO 再加注时写下的个人基准，加注 QQ+、AKs，跟注 TT、JJ、AQs，其余弃牌。图中是个人规则示例，不脱离尺度、抽水和对手信息照抄。*
 

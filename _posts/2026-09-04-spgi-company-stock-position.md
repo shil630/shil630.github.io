@@ -28,7 +28,7 @@ source_file: "内容项目/10-W11-公司股票仓位判断/08-Blog终稿-v1.2.md
 
 看财报、看护城河，其实都在问一件事，这家公司以后是会更赚钱，还是走下坡路。光靠“行业龙头”这种大词不够，手里得有一条能持续复核的判断链，从它靠什么赚钱、优势怎么维持，一直追到出现什么变化说明原来的逻辑不成立了。
 
-![Company Thesis 三层判断链：从价值来源、优势保持一路追到失效条件。中间标注传统席位转向 API / Agent 是待验证方向，末端列出定价权、客户黏性和商业兑现可能发生的变化。](/assets/images/posts/spgi-company-stock-position/company-thesis-chain-blog.png)
+![从评级、指数和数据的价值来源，追到标准与工作流黏性，再问：如果金融数据从传统席位转向 API 或 Agent 调用，利润能否接上？](/assets/images/posts/spgi-company-stock-position/company-thesis-chain-v3.png)
 
 *图注：对一家公司的判断不能只停在“行业龙头”，要从价值来源、优势保持一直追到失效条件。*
 
@@ -46,7 +46,7 @@ source_file: "内容项目/10-W11-公司股票仓位判断/08-Blog终稿-v1.2.md
 
 如果因为看好尚未兑现的 AI 前景就直接重仓，相当于提前为不确定的增量买单。
 
-![Company / Stock 状态矩阵：横向比较价格包含高预期与价格留下安全边际，纵向比较公司判断强与走弱或不清楚。四个区域分别对应持续跟踪、进入决策候选、警惕价值陷阱和不让价格替公司下结论。](/assets/images/posts/spgi-company-stock-position/company-stock-matrix-blog.png)
+![四格比较。左上公司强、价格含高预期，持续跟踪、耐心等赔率；右上公司强且有安全边际，进入决策候选；左下公司走弱、看起来便宜，先查便宜的原因；右下公司不清楚、波动极大，先把公司问题研究清楚。](/assets/images/posts/spgi-company-stock-position/company-stock-matrix-v3.png)
 
 *图注：公司判断和股票条件可以不同步，先把两层分别看清楚，再决定是否进入重点考虑。*
 

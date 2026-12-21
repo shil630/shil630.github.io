@@ -30,7 +30,7 @@ source_file: "内容项目/11-W12-持仓分散与组合风险/08-Blog终稿-v1.2
 
 顺着商业链条往上看，原因并不复杂。它们的订单和利润来源高度指向同一个源头，也就是微软、Meta、亚马逊、谷歌这几家超大规模云厂商的资本开支（CapEx）。如果云厂商继续加大投入，整条链条一起受益。如果云厂商放缓资本开支，很多环节会在同一个季度面对预期下修。关于云厂商资本开支与现金流的后续财报变化，可以看延伸阅读[《英伟达营收翻倍，四大巨头合计自由现金流转负：AI 资本开支到底走到哪一步了？》](/posts/2026/12/12/ai-capex-cycle-structural-defense/)。
 
-![表面分散与真实敞口示意，上方排列着芯片、网络、存储和电力基础设施等多个行业卡片，下方均汇聚指向超大规模云厂商资本开支，说明表面分散掩盖了单一的底层风险敞口。](/assets/images/posts/portfolio-diversification-common-factor/hidden-factor-common-exposure-blog.png)
+![算力芯片、高速互联、存储芯片和电力与基建都可能依赖云厂商的资本开支。按季度滚动下单的硬件和多年期交付的电力或基建订单，受影响的时间和大小可能不同。](/assets/images/posts/portfolio-diversification-common-factor/hidden-factor-common-exposure-v3.png)
 
 *图注：表面上持仓横跨多个行业，顺着产业链穿透后，可能共同依赖同一个资本开支前提。*
 
@@ -44,7 +44,7 @@ source_file: "内容项目/11-W12-持仓分散与组合风险/08-Blog终稿-v1.2
 
 遇到良率波动、竞品降价或管理层指引偏谨慎时，因为了解不够深，很难分清这是短期噪音，还是长期壁垒在松动。行情剧烈波动时，信息处理不过来，更容易陷入僵住不动或盘中冲动操作。
 
-![坐标图展示持仓数量与认知掌控质量的关系，横轴为持仓数量，纵轴为掌控度。曲线在 3 至 5 只时达到平衡区，超过 8 只后掌控力快速下降，说明持仓过多会导致注意力分散与管理过载。](/assets/images/posts/portfolio-diversification-common-factor/cognitive-bandwidth-overload-blog.png)
+![业余时间纯手工研究时，作者通常能深度覆盖 3 到 5 只核心标的，超过 8 只为个人压力情境，不是统计结论或持仓总数限制。](/assets/images/posts/portfolio-diversification-common-factor/cognitive-bandwidth-overload-v3.png)
 
 *图注：图中的 3 至 5 只和超过 8 只是个人经验示意，不是统计结论，用来说明有限精力下的深度跟踪存在上限。*
 

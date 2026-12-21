@@ -38,7 +38,7 @@ source_file: "内容项目/09-W10-投资情绪管理/08-Blog终稿-v1.2.md"
 4. 出现什么确凿事实，或者到了什么预设时间点，才允许我重新做决定？
 ```
 
-![流程图展示 Tilt 从触发到动作的路径，亏损、上涨、踏空、被质疑或顺风引发情绪，情绪会让人改动原本的规则条件，因此在动作发生前暂停五分钟，先写复位卡。](/assets/images/posts/investment-tilt-reset/tilt-rewind-loop-blog.png)
+![触发、情绪、改写规则与动作之间，在行动前暂停五分钟，记录变化并等到复核条件出现。](/assets/images/posts/investment-tilt-reset/tilt-rewind-loop-v3.png)
 
 *图注：情绪通常先改动范围、尺度、节奏或退出条件，再变成具体动作。暂停点放在动作之前，用来把变化写出来。*
 
@@ -61,7 +61,7 @@ source_file: "内容项目/09-W10-投资情绪管理/08-Blog终稿-v1.2.md"
 
 借用牌桌上的六种常见场景，可以把不同情绪和被改写的投资规则对应起来看。
 
-![三列表格展示六种 Tilt 场景与投资规则变化，每行对应牌桌触发、投资里的动作偏移，以及被触碰的范围、尺度、节奏或退出条件。](/assets/images/posts/investment-tilt-reset/tilt-scenarios-parameters-blog.png)
+![Bad Beat 不复核就加仓，Revenge 急于回本，Winner 顺风加重仓位，均可能改变尺度和范围。Fear 提前卖出、Ego 拖延退出涉及节奏和退出；FOMO 跳过研究涉及范围和节奏。](/assets/images/posts/investment-tilt-reset/tilt-scenarios-parameters-v3.png)
 
 *图注：六种 Tilt 的起因不同，最后都可能让人改掉原本的范围、尺度、节奏或退出条件。本文把它们当作复盘场景，不是扑克术语的唯一标准。*
 

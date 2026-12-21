@@ -32,7 +32,7 @@ source_file: "内容项目/02-W3-牌风与投资风格/21-Blog终稿-v1.1.md"
 
 如果把投资者放到牌桌上，大概能对应出四种常见状态。
 
-![四象限图横轴为买入后主动管理或被动反应，纵轴为机会准入严格或宽松，四格依次为紧凶、紧弱、松凶、松弱，作者以虚线标注自己正从松弱练习走向更严格、主动。](/assets/images/investment-behavior-quadrant.svg)
+![机会准入与买入后的管理方式交叉成四种牌风，虚线由松弱指向紧凶，表示作者的练习方向。](/assets/images/posts/investment-style-tight-aggressive/investment-behavior-quadrant-v3.png)
 
 | 风格 | 牌桌特征 | 放到投资里的表现 |
 | :--- | :--- | :--- |
@@ -89,7 +89,7 @@ source_file: "内容项目/02-W3-牌风与投资风格/21-Blog终稿-v1.1.md"
 
 > **卖出不是因为我突然看空美光，只是仓位已经超过了组合允许的尺度。**
 
-![示意图显示价格仍在上涨，但仓位多次超过硬上限后被分批削减，回到目标区间。](/assets/images/position-trim-anonymous.svg)
+![示意图显示价格仍在上涨，但仓位多次超过硬上限后被分批削减，回到目标区间。](/assets/images/posts/investment-style-tight-aggressive/position-trim-anonymous-v3.png)
 
 *匿名示意图，不代表真实价格、收益或交易建议。*
 
