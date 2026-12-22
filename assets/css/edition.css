@@ -378,6 +378,8 @@
 .work-contact-card .copy-email-btn { border-color: var(--fg-faint); }
 
 /* Profile and framework read as text. Only real destinations get a card. */
+/* Let native focus scrolling clear the sticky header and focus ring. */
+html:has(body[data-content-slug="about"]) { scroll-padding-top: 64px; }
 .site-main:has(.about-opening) { padding-top: 0; }
 .about-opening {
   display: flex; flex-direction: column; justify-content: center;
@@ -385,6 +387,7 @@
   padding-block: clamp(32px, 6svh, 88px) clamp(40px, 8svh, 112px);
 }
 @media (min-width: 801px) {
+  html:has(body[data-content-slug="about"] .site-header:not(.is-collapsed)) { scroll-padding-top: 84px; }
   body:has(.site-header:not(.is-collapsed)) .about-opening { min-height: calc(100svh - 73px); }
 }
 .about-profile {
@@ -411,7 +414,6 @@
   margin: clamp(44px, 8svh, 112px) 0 clamp(28px, 5svh, 60px); text-align: left; text-wrap: balance;
 }
 .about-details {
-  min-height: calc(100svh - 55px);
   padding-top: clamp(36px, 7svh, 88px);
 }
 .page .prose .about-details > h2:first-child { margin-top: 0; }

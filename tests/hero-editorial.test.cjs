@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
+const { existsSync, readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const read = file => readFileSync(join(__dirname, '..', file), 'utf8');
 const home = read('index.html');
@@ -140,8 +140,20 @@ test('about opens with three decorative stickers before the projects section', (
 test('about keeps both sections visible without taking over scrolling', () => {
   const about = read('_pages/about.html');
   assert.match(about, /class="about-opening"[\s\S]*class="about-details"/);
-  assert.doesNotMatch(about, /about-screens\.html|data-about-screen|scrollTo\(|scrollIntoView\(/);
-  assert.doesNotMatch(css, /data-about-screen|\.about-(?:opening|details)\s*\{[^}]*(?:scroll-snap|opacity:\s*0\b)/);
+  assert.equal(existsSync(join(__dirname, '../_includes/about-screens.html')), false);
+  assert.doesNotMatch(about, /<script\b|about-screens\.html|data-about-screen/i);
+  assert.doesNotMatch(read('assets/js/main.js'), /aboutScreen|data-about-screen/);
+  for (const sheet of [css, read('assets/css/main.css')]) {
+    assert.doesNotMatch(sheet, /data-about-screen/);
+    assert.doesNotMatch(sheet, /\b(?:html|body|about-opening|about-details|site-main)\b[^{}]*\{[^}]*scroll-snap-/i);
+    assert.doesNotMatch(sheet, /\.about-(?:opening|details)\b[^{}]*\{[^}]*opacity\s*:\s*0\s*[;!}]/i);
+  }
+});
+
+test('about reserves focus space for both header sizes without stretching details', () => {
+  assert.match(css, /html:has\([^{}]*"about"[^{}]*\)\s*\{[^}]*scroll-padding-top:\s*64px/);
+  assert.match(css, /html:has\([^{}]*"about"[^{}]*:not\(\.is-collapsed\)\)\s*\{[^}]*scroll-padding-top:\s*84px/);
+  assert.doesNotMatch(css, /\.about-details\s*\{[^}]*min-height:/);
 });
 
 test('cover accounts for desktop navigation and archive supports ungrouped titles', () => {
