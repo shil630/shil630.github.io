@@ -273,6 +273,18 @@ end
 check_share!(home_doc, default_image, origin, build_dir, "/")
 work_doc = Nokogiri::HTML(File.read(File.join(build_dir, "work/index.html"), encoding: "UTF-8"))
 check_share!(work_doc, "/assets/images/work/og.jpg", origin, build_dir, "/work/")
+portfolio = YAML.safe_load(File.read("_data/works.yml"))
+entries = portfolio.fetch("works") + portfolio.fetch("capabilities")
+cards = work_doc.css(".work-item, .capability-item")
+assert!(cards.size == entries.size && !cards.empty?, "作品卡片数量与数据不符")
+cards.zip(entries).each do |card, entry|
+  buttons = card.css('button.work-request[hidden][aria-controls="work-dialog"][aria-haspopup="dialog"]')
+  assert!(buttons.size == 1 && card.css(".media-zoom-btn, [data-lightbox-src]").empty?, "作品卡必须只有一个详情入口")
+  %w[zh en].each do |lang|
+    expected = entry["title_#{lang}"] || entry["title"]
+    assert!(expected && buttons.first["data-title-#{lang}"] == expected, "作品弹窗标题不匹配：#{expected}")
+  end
+end
 mime = { ".jpg" => "image/jpeg", ".jpeg" => "image/jpeg", ".png" => "image/png" }.fetch(File.extname(default_image).downcase)
 assert!(home_doc.at_css('meta[property="og:image:type"]')&.[]("content") == mime, "默认分享图 MIME 不匹配")
 dirs = ["_posts"]

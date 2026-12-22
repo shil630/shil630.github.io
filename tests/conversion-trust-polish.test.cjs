@@ -15,6 +15,7 @@ const mainJs = fs.readFileSync(path.join(rootDir, 'assets/js/main.js'), 'utf8');
 
 function createMockElement(tagName, { id = '', attrs = {}, textContent = '' } = {}) {
   const attrMap = { ...attrs };
+  const listeners = {};
   const children = [];
   const el = {
     id,
@@ -37,8 +38,10 @@ function createMockElement(tagName, { id = '', attrs = {}, textContent = '' } = 
     setAttribute(k, v) { attrMap[k] = String(v); },
     getAttribute(k) { return Object.prototype.hasOwnProperty.call(attrMap, k) ? attrMap[k] : null; },
     removeAttribute(k) { delete attrMap[k]; },
+    toggleAttribute(k, enabled) { if (enabled) el.setAttribute(k, ''); else el.removeAttribute(k); },
     hasAttribute(k) { return Object.prototype.hasOwnProperty.call(attrMap, k); },
-    addEventListener() {},
+    addEventListener(type, fn) { (listeners[type] ||= []).push(fn); },
+    emit(type, event = {}) { (listeners[type] || []).forEach(fn => fn(event)); },
     appendChild(child) {
       child.parentNode = el;
       children.push(child);
@@ -71,7 +74,8 @@ function bootCopyRuntime({
   supportsCommandEvent = false,
   lang = 'zh',
   writeTextImpl = null,
-  execCommandImpl = null
+  execCommandImpl = null,
+  setup
 } = {}) {
   const docListeners = [];
   const timers = [];
@@ -162,6 +166,7 @@ function bootCopyRuntime({
     context.CommandEvent = mockWindow.CommandEvent;
   }
 
+  if (setup) setup({ byId, doc: mockDocument, copyBtn, emailTarget });
   vm.runInNewContext(mainJs, context);
 
   return {
@@ -204,10 +209,136 @@ test('/about/ and /work/ declare non-nested command="--copy" buttons with adjace
   assert.ok(aboutMailAnchor && !/<button\b/.test(aboutMailAnchor[1]), 'Copy button must never be nested inside mailto <a>');
 
   assert.match(workHtml, /<span\s+class="work-contact-email"\s+id="work-contact-email">/);
-  assert.match(workHtml, /<button\s+type="button"\s+class="copy-email-btn copy-email-btn--pill"\s+command="--copy"\s+commandfor="work-contact-email"/);
-  assert.match(workHtml, /<\/button>\s*<span\s+class="copy-status"\s+role="status"><\/span>/);
-  const workMailAnchor = workHtml.match(/<a\b[^>]*class="[^"]*work-contact-btn[^"]*"[^>]*>([\s\S]*?)<\/a>/);
-  assert.ok(workMailAnchor && !/<button\b/.test(workMailAnchor[1]), 'Copy email button must not sit inside mailto <a>');
+  const [intro, footer] = workHtml.split('<div class="work-contact-card">');
+  const dialog = intro.match(/<dialog\b[\s\S]*?<\/dialog>/)[0];
+  for (const [section, placement, target] of [
+    [dialog, 'work_dialog', 'work-dialog-email'],
+    [footer, 'work_contact', 'work-contact-email']
+  ]) {
+    assert.ok(section.includes('id="' + target + '"'));
+    const [anchor] = section.match(/<a class="work-contact-btn" href="mailto:[\s\S]*?<\/a>/);
+    assert.doesNotMatch(anchor, /<button\b/);
+    assert.ok(anchor.includes('data-track-cta data-cta-type="contact_email" data-placement="' + placement + '"'));
+    const [copy] = section.match(/<button[^>]+command="--copy"[^>]*>[\s\S]*?<\/button>\s*<span class="copy-status" role="status"><\/span>/);
+    assert.ok(copy.includes('commandfor="' + target + '"'));
+    assert.ok(copy.includes('data-track-cta data-cta-type="copy_email" data-placement="' + placement + '"'));
+  }
+});
+
+function bootWork({ missing, ...options } = {}) {
+  const dialog = createMockElement('dialog');
+  const palette = createMockElement('dialog');
+  const lightbox = createMockElement('dialog');
+  for (const modal of [dialog, palette, lightbox]) {
+    modal.showModal = () => { modal.open = true; };
+    modal.close = () => { modal.open = false; modal.emit('close'); };
+  }
+  const title = createMockElement('h2');
+  const mail = createMockElement('a', { attrs: { href: 'mailto:author@example.org' } });
+  const cards = [['设计 & 系统', 'Design & Systems'], ['产品', 'Product #2']].map(([zh, en]) =>
+    Object.assign(createMockElement('button', { attrs: { 'data-title-zh': zh, 'data-title-en': en } }), { hidden: true }));
+  const image = createMockElement('img');
+  image.src = '/article.jpg';
+  const runtime = bootCopyRuntime({ ...options, supportsCommandEvent: true,
+    setup({ byId, doc, copyBtn }) {
+      Object.assign(byId, {
+        'work-dialog': dialog, 'work-dialog-title': missing === 'title' ? null : title,
+        'image-lightbox': lightbox, 'lightbox-img': createMockElement('img'),
+        'cmd-palette': palette, 'cmd-input': createMockElement('input'), 'cmd-results': createMockElement('div')
+      });
+      dialog.querySelector = selector => selector === '.copy-email-btn' ? copyBtn : missing === 'mail' ? null : mail;
+      dialog.contains = node => node === copyBtn;
+      copyBtn.closest = selector => selector === 'dialog' || (selector === 'dialog[open]' && dialog.open) ? dialog : null;
+      doc.activeElement = doc.body;
+      doc.querySelectorAll = selector => ({ '.work-request': cards, '.prose img': [image] })[selector] || [];
+      doc.querySelector = selector => selector === 'dialog[open]' && dialog.open ? dialog : null;
+    }
+  });
+  const dispatch = (type, event) => runtime.docListeners.filter(l => l.type === type).forEach(l => l.fn(event));
+  const copy = () => dispatch('command', { command: '--copy', source: runtime.copyBtn, target: runtime.emailTarget });
+  return { ...runtime, cards, dialog, title, mail, palette, image, lightbox, dispatch, copy };
+}
+
+test('work requests localize the title and replace rather than append the encoded subject', () => {
+  for (const lang of ['zh', 'en']) {
+    const ctx = bootWork({ lang });
+    for (const card of ctx.cards) {
+      assert.equal(card.hidden, false);
+      card.emit('click');
+      assert.equal(ctx.dialog.open, true);
+      const title = card.getAttribute('data-title-' + lang);
+      assert.equal(ctx.title.lang, lang);
+      assert.equal(ctx.title.textContent, title);
+      const prefix = lang === 'zh' ? '想了解作品详情：' : 'Project Details: ';
+      assert.equal(ctx.mail.href, 'mailto:author@example.org?subject=' + encodeURIComponent(prefix + title));
+      ctx.dialog.close();
+    }
+  }
+});
+
+test('work dialog blocks palette shortcuts only while open', () => {
+  const ctx = bootWork();
+  for (const shortcut of [{ key: 'k', metaKey: true }, { key: 'K', ctrlKey: true }, { key: '/' }]) {
+    ctx.cards[0].emit('click');
+    const press = () => ctx.dispatch('keydown', { ...shortcut, preventDefault() {} });
+    press();
+    assert.ok(!ctx.palette.open);
+    ctx.dialog.close();
+    press();
+    assert.equal(ctx.palette.open, true);
+    ctx.palette.close();
+  }
+});
+
+test('missing work elements leave requests hidden and do not break article image zoom', () => {
+  for (const missing of ['mail', 'title']) {
+    const ctx = bootWork({ missing });
+    assert.ok(ctx.cards.every(card => card.hidden));
+    ctx.image.emit('click');
+    assert.equal(ctx.lightbox.open, true);
+    ctx.lightbox.close();
+    ctx.image.emit('keydown', { key: 'Enter', preventDefault() {} });
+    assert.equal(ctx.lightbox.open, true);
+  }
+});
+
+test('fallback selects inside the modal even with body focus; closing clears success and failure', async () => {
+  for (const writeTextImpl of [null, () => Promise.reject(Error('denied')), () => { throw Error('blocked'); }]) {
+    let copied;
+    const ctx = bootWork({ writeTextImpl, execCommandImpl() {
+      copied = ctx.dialog.children[0]?.value;
+      return !!copied && !writeTextImpl;
+    } });
+    ctx.cards[0].emit('click');
+    ctx.copy();
+    await ctx.runNextTick();
+    assert.equal(copied, ctx.emailTarget.textContent.trim());
+    assert.equal(ctx.dialog.children.length, 0);
+    assert.equal(ctx.statusTip.textContent, writeTextImpl ? '复制失败' : '已复制');
+    ctx.dialog.close();
+    ctx.cards[1].emit('click');
+    assert.equal(ctx.statusTip.textContent, '');
+    assert.ok(!ctx.copyBtn.hasAttribute('data-copied') && !ctx.copyBtn.hasAttribute('data-failed'));
+  }
+});
+
+test('late clipboard outcomes cannot overwrite a new work dialog or run fallback there', async () => {
+  for (const success of [true, false]) {
+    let settle;
+    let fallback = 0;
+    const ctx = bootWork({
+      writeTextImpl: () => new Promise((resolve, reject) => { settle = success ? resolve : reject; }),
+      execCommandImpl: () => ++fallback
+    });
+    ctx.cards[0].emit('click');
+    ctx.copy();
+    ctx.dialog.close();
+    ctx.cards[1].emit('click');
+    settle();
+    await ctx.runNextTick();
+    assert.equal(fallback, 0);
+    assert.equal(ctx.statusTip.textContent, '');
+  }
 });
 
 test('main.js fallback click path copies trimmed email, announces bilingual status with repeat-click guard, keeps button enabled, and cleans up on timeout', async () => {
