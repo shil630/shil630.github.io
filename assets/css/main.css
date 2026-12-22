@@ -919,59 +919,54 @@ img { max-width: 100%; height: auto; }
   border-radius: var(--card-radius);
   background: var(--bg-soft);
 }
-.media-zoom-btn {
+.work-item, .capability-item {
   position: relative;
-  display: block;
+  isolation: isolate;
+}
+.work-request {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
   padding: 0;
   border: 0;
-  background: none;
-  color: inherit;
-  cursor: zoom-in;
+  border-radius: var(--card-radius);
+  background: transparent;
+  cursor: pointer;
+  scroll-margin-top: 96px;
 }
-.media-zoom-btn img {
+.work-request:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 5px;
+}
+.work-item-media img, .capability-media img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .media-zoom-btn:hover img {
-    transform: scale(1.015);
-  }
-}
-.media-zoom-hint {
+.work-request-hint {
   position: absolute;
   right: 12px;
   bottom: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
   padding: 5px 11px;
-  border-radius: 999px;
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
-  font-weight: 600;
+  border-radius: var(--button-radius);
+  font: 600 12px/1.5 var(--font-sans);
   color: #fff;
-  background: rgba(14, 16, 19, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgb(24 22 19 / 84%);
   opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.18s ease;
 }
-.media-zoom-btn:hover .media-zoom-hint,
-.media-zoom-btn:focus-visible .media-zoom-hint {
+.work-request:is(:hover,:focus-visible) + div .work-request-hint {
   opacity: 1;
 }
 @media (hover: none) {
-  .media-zoom-hint {
-    opacity: 0.85;
-  }
+  .work-request:not([hidden]) + div .work-request-hint { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .work-request-hint { transition: opacity .18s ease; }
+  .work-request + div img { transition: transform .35s ease; }
+  .work-request:hover + div img { transform: scale(1.015); }
 }
 .work-section-title {
   margin: 0 0 30px;

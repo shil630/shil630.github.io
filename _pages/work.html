@@ -23,13 +23,11 @@ image: "/assets/images/work/og.jpg"
         <h2 class="work-item-title" data-en="{{ work.challenge_en | escape }}" data-zh="{{ work.challenge_zh | escape }}">{{ work.challenge_zh | escape }}</h2>
         <p class="work-item-summary" data-en="{{ work.description_en | escape }}" data-zh="{{ work.description_zh | escape }}">{{ work.description_zh | escape }}</p>
       </div>
-      <div class="work-item-media">
-        {% if forloop.first %}
-          {% include work-image.html entry=work loading="eager" %}
-        {% else %}
-          {% include work-image.html entry=work %}
-        {% endif %}
-      </div>
+      {% if forloop.first %}
+        {% include work-image.html entry=work media="work-item-media" loading="eager" %}
+      {% else %}
+        {% include work-image.html entry=work media="work-item-media" %}
+      {% endif %}
     </article>
     {% endfor %}
   </div>
@@ -41,12 +39,31 @@ image: "/assets/images/work/og.jpg"
       <p class="capability-eyebrow" data-en="{{ item.eyebrow_en | escape }}" data-zh="{{ item.eyebrow_zh | escape }}">{{ item.eyebrow_zh | escape }}</p>
       <h3 class="capability-title" data-en="{{ item.title_en | escape }}" data-zh="{{ item.title_zh | escape }}">{{ item.title_zh | escape }}</h3>
       <p class="capability-desc" data-en="{{ item.description_en | escape }}" data-zh="{{ item.description_zh | escape }}">{{ item.description_zh | escape }}</p>
-      <div class="capability-media">
-        {% include work-image.html entry=item %}
-      </div>
+      {% include work-image.html entry=item media="capability-media" %}
     </article>
     {% endfor %}
   </div>
+
+  <dialog class="work-dialog" id="work-dialog" closedby="any" aria-labelledby="work-dialog-title" aria-describedby="work-dialog-note">
+    <div class="work-dialog-header">
+      <span data-en="Project Details" data-zh="作品详情">作品详情</span>
+      <button class="lightbox-close" type="button" id="work-dialog-close" aria-label="关闭" data-aria-label-zh="关闭" data-aria-label-en="Close">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      </button>
+    </div>
+    <h2 id="work-dialog-title"></h2>
+    <p id="work-dialog-note" data-en="Email me to learn more about this project and the design decisions behind it." data-zh="想了解这个项目的设计过程和细节，欢迎给我发邮件。">想了解这个项目的设计过程和细节，欢迎给我发邮件。</p>
+    <span id="work-dialog-email">{{ site.email | escape }}</span>
+    <div class="work-dialog-actions">
+      <a class="work-contact-btn" href="mailto:{{ site.email | escape }}" data-en="Send Email" data-zh="发邮件">发邮件</a>
+      <span class="copy-action">
+        <button type="button" class="copy-email-btn copy-email-btn--pill" command="--copy" commandfor="work-dialog-email">
+          <span class="copy-btn-text" data-en="Copy Email" data-zh="复制邮箱">复制邮箱</span>
+        </button>
+        <span class="copy-status" role="status"></span>
+      </span>
+    </div>
+  </dialog>
 
   <div class="work-contact-card">
     <div class="work-contact-copy">

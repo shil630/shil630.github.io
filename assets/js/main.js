@@ -281,7 +281,25 @@
     return true;
   }
 
-  /* ---------- Native <dialog> Lightbox (work showcase + article diagrams) ---------- */
+  /* ---------- Work enquiries until individual case studies are available ---------- */
+  var workDialog = document.getElementById("work-dialog");
+  if (wireTopLayerDialog(workDialog, document.getElementById("work-dialog-close"))) {
+    var workTitle = document.getElementById("work-dialog-title");
+    var workMail = workDialog.querySelector("a");
+    var mailto = workMail.getAttribute("href");
+    document.querySelectorAll(".work-request").forEach(function (btn) {
+      btn.hidden = false;
+      btn.addEventListener("click", function () {
+        var title = btn.getAttribute("data-title-" + uiLang);
+        var subject = (uiLang === "en" ? "Project Details: " : "想了解作品详情：") + title;
+        workTitle.textContent = title;
+        workMail.href = mailto + "?subject=" + encodeURIComponent(subject);
+        workDialog.showModal();
+      });
+    });
+  }
+
+  /* ---------- Native <dialog> Lightbox (article diagrams) ---------- */
   var lightbox = document.getElementById("image-lightbox");
   if (wireTopLayerDialog(lightbox, document.getElementById("lightbox-close"))) {
     var lightboxImg = document.getElementById("lightbox-img");
@@ -302,24 +320,6 @@
       }
       lightbox.showModal();
     }
-
-    document.querySelectorAll(".media-zoom-btn[data-lightbox-src]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var lang = uiLang;
-        var title = lang === "en"
-          ? (btn.getAttribute("data-lightbox-title-en") || btn.getAttribute("data-lightbox-title") || "")
-          : (btn.getAttribute("data-lightbox-title-zh") || btn.getAttribute("data-lightbox-title") || "");
-        var sub = lang === "en"
-          ? (btn.getAttribute("data-lightbox-sub-en") || "")
-          : (btn.getAttribute("data-lightbox-sub-zh") || "");
-        openLightbox({
-          src: btn.getAttribute("data-lightbox-src"),
-          alt: btn.getAttribute("data-lightbox-alt") || title,
-          title: title,
-          subtitle: sub
-        });
-      });
-    });
 
     document.querySelectorAll(".prose img").forEach(function (img) {
       if (img.classList.contains("about-avatar") || img.classList.contains("decision-figure") || img.closest("a")) return;
@@ -914,6 +914,7 @@
       var keyLower = (e.key || "").toLowerCase();
       if ((e.metaKey || e.ctrlKey) && !e.altKey && keyLower === "k") {
         e.preventDefault();
+        if (workDialog && workDialog.open) return;
         if (cmdPalette.open) {
           closeTopLayerDialog(cmdPalette);
         } else {
@@ -952,7 +953,8 @@
     field.value = text;
     field.setAttribute("readonly", "");
     field.style.cssText = "position:fixed;inset-block-start:0;opacity:0";
-    document.body.appendChild(field);
+    var modal = previousFocus && previousFocus.closest && previousFocus.closest("dialog[open]");
+    (modal || document.body).appendChild(field);
     field.select();
     try {
       return document.execCommand("copy");
