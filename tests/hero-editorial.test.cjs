@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
+const { existsSync, readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const read = file => readFileSync(join(__dirname, '..', file), 'utf8');
 const home = read('index.html');
@@ -137,129 +137,23 @@ test('about opens with three decorative stickers before the projects section', (
   assert.match(css, /\.about-opening\s*\{[^}]*min-height:\s*calc\(100svh/);
 });
 
-function aboutPage(start = 0) {
-  const code = read('_includes/about-screens.html').split('<script>')[1].split('</script>')[0];
-  const events = {};
-  let now = 0;
-  const panel = name => ({ contains: target => target.panel === name });
-  const intro = { ...panel('intro'), offsetHeight: 800 };
-  const header = { offsetHeight: 60 };
-  const elements = { '.about-opening': intro, '.about-details': panel('details'), '.site-footer': panel('footer') };
-  const reduced = { matches: false, addEventListener(type, fn) { events[type] = fn; } };
-  const dataset = {};
-  const env = {
-    scrollY: start, innerHeight: 700, performance: { now: () => now },
-    matchMedia: () => reduced,
-    addEventListener(type, fn) { events[type] = fn; },
-    scrollTo({ top }) { env.scrollY = Math.max(0, top); },
-    document: {
-      body: { dataset }, addEventListener(type, fn) { events[type] = fn; },
-      querySelector: selector => elements[selector], getElementById: () => header
-    }
-  };
-  env.window = env;
-  require('node:vm').runInNewContext(code, env);
-  assert.equal(dataset.aboutScreen, undefined);
-  events.DOMContentLoaded();
-  return {
-    env, intro, header, events, reduced, dataset,
-    scroll(y, screen, expectedY, elapsed = 0) {
-      now += elapsed;
-      env.scrollY = y;
-      events.scroll();
-      assert.equal(dataset.aboutScreen, screen);
-      assert.equal(env.scrollY, expectedY);
-    },
-    focus(panel, y, screen) {
-      const target = { panel, getBoundingClientRect: () => ({ top: y - env.scrollY, bottom: y + 24 - env.scrollY }) };
-      events.focusin({ target });
-      assert.equal(dataset.aboutScreen, screen);
-      const { top, bottom } = target.getBoundingClientRect();
-      assert.ok(top >= header.offsetHeight && bottom <= env.innerHeight);
-    }
-  };
-}
-
-test('a continuous wheel stream cannot renew the settling window in either direction', () => {
-  const { scroll } = aboutPage();
-  scroll(130, 'intro', 130);
-  scroll(170, 'details', 800);
-  for (let i = 0; i < 4; i++) scroll(850, 'details', 800, 50);
-  scroll(850, 'details', 850, 50);
-  scroll(780, 'intro', 160);
-  scroll(120, 'intro', 160, 80);
-  scroll(100, 'intro', 160, 90);
-  scroll(60, 'intro', 60, 90);
+test('about keeps both sections visible without taking over scrolling', () => {
+  const about = read('_pages/about.html');
+  assert.match(about, /class="about-opening"[\s\S]*class="about-details"/);
+  assert.equal(existsSync(join(__dirname, '../_includes/about-screens.html')), false);
+  assert.doesNotMatch(about, /<script\b|about-screens\.html|data-about-screen/i);
+  assert.doesNotMatch(read('assets/js/main.js'), /aboutScreen|data-about-screen/);
+  for (const sheet of [css, read('assets/css/main.css')]) {
+    assert.doesNotMatch(sheet, /data-about-screen/);
+    assert.doesNotMatch(sheet, /\b(?:html|body|about-opening|about-details|site-main)\b[^{}]*\{[^}]*scroll-snap-/i);
+    assert.doesNotMatch(sheet, /\.about-(?:opening|details)\b[^{}]*\{[^}]*opacity\s*:\s*0\s*[;!}]/i);
+  }
 });
 
-test('fresh keyboard, touch and reverse gestures release the landing immediately', () => {
-  const { scroll, events } = aboutPage();
-  scroll(170, 'details', 800);
-  events.pointerdown();
-  scroll(970, 'details', 970);
-  scroll(770, 'intro', 160);
-  events.keydown();
-  scroll(0, 'intro', 0);
-  scroll(170, 'details', 800);
-  scroll(790, 'intro', 160);
-});
-
-test('history restores the second panel before any turn, including its reading position', () => {
-  assert.match(css, /html:has\(body\[data-content-slug="about"\]\)\s*\{[^}]*scroll-behavior: auto/);
-  const { env, dataset } = aboutPage(898);
-  assert.equal(dataset.aboutScreen, 'details');
-  assert.equal(env.scrollY, 898);
-});
-
-test('layout changes keep details and its offset regardless of scroll/resize ordering', () => {
-  const { env, intro, scroll, events, header } = aboutPage(875);
-  intro.offsetHeight = 700;
-  scroll(690, 'details', 775);
-  events.resize();
-  assert.equal(env.scrollY, 775);
-  intro.offsetHeight = 830;
-  events.resize();
-  assert.equal(env.scrollY, 905);
-  scroll(830, 'details', 830);
-  intro.offsetHeight = 740;
-  scroll(830, 'details', 740);
-  header.offsetHeight = 80;
-  env.innerHeight = 580;
-  events.resize();
-  scroll(730, 'intro', 240);
-});
-
-test('viewport-only resizing during a gesture does not replay the previous scroll offset', () => {
-  const { env, events, scroll } = aboutPage(880);
-  env.innerHeight += 48;
-  scroll(920, 'details', 920);
-  env.innerHeight -= 48;
-  env.scrollY = 960;
-  events.resize();
-  assert.equal(env.scrollY, 960);
-  scroll(960, 'details', 960);
-});
-
-test('focus in either panel and the separate footer is kept inside the usable viewport', () => {
-  const { focus } = aboutPage();
-  focus('details', 1650, 'details');
-  focus('intro', 94, 'intro');
-  focus('footer', 2000, 'details');
-  focus('details', 885, 'details');
-  focus('intro', 780, 'intro');
-});
-
-test('reduced motion restores natural scroll and turning can be re-enabled', () => {
-  const { events, reduced, scroll, dataset } = aboutPage();
-  reduced.matches = true;
-  events.change();
-  scroll(240, undefined, 240);
-  events.resize();
-  scroll(600, undefined, 600);
-  reduced.matches = false;
-  events.change();
-  assert.equal(dataset.aboutScreen, 'details');
-  scroll(765, 'intro', 160);
+test('about reserves focus space for both header sizes without stretching details', () => {
+  assert.match(css, /html:has\([^{}]*"about"[^{}]*\)\s*\{[^}]*scroll-padding-top:\s*64px/);
+  assert.match(css, /html:has\([^{}]*"about"[^{}]*:not\(\.is-collapsed\)\)\s*\{[^}]*scroll-padding-top:\s*84px/);
+  assert.doesNotMatch(css, /\.about-details\s*\{[^}]*min-height:/);
 });
 
 test('cover accounts for desktop navigation and archive supports ungrouped titles', () => {

@@ -378,6 +378,8 @@
 .work-contact-card .copy-email-btn { border-color: var(--fg-faint); }
 
 /* Profile and framework read as text. Only real destinations get a card. */
+/* Let native focus scrolling clear the sticky header and focus ring. */
+html:has(body[data-content-slug="about"]) { scroll-padding-top: 64px; }
 .site-main:has(.about-opening) { padding-top: 0; }
 .about-opening {
   display: flex; flex-direction: column; justify-content: center;
@@ -385,6 +387,7 @@
   padding-block: clamp(32px, 6svh, 88px) clamp(40px, 8svh, 112px);
 }
 @media (min-width: 801px) {
+  html:has(body[data-content-slug="about"] .site-header:not(.is-collapsed)) { scroll-padding-top: 84px; }
   body:has(.site-header:not(.is-collapsed)) .about-opening { min-height: calc(100svh - 73px); }
 }
 .about-profile {
@@ -411,7 +414,6 @@
   margin: clamp(44px, 8svh, 112px) 0 clamp(28px, 5svh, 60px); text-align: left; text-wrap: balance;
 }
 .about-details {
-  min-height: calc(100svh - 55px);
   padding-top: clamp(36px, 7svh, 88px);
 }
 .page .prose .about-details > h2:first-child { margin-top: 0; }
@@ -422,13 +424,6 @@
   .about-details .about-resume-grid { margin-bottom: 32px; }
   .page .about-details .about-resume-grid + h2 { margin-top: 32px; }
   .site-main .about-details :is(.about-focus-card, .about-contact-card) { padding-block: 14px; }
-}
-/* History restoration starts before the panel controller is initialized. */
-html:has(body[data-content-slug="about"]) { scroll-behavior: auto; overflow-anchor: none; }
-@media screen and (prefers-reduced-motion: no-preference) {
-  /* Keep both panels in reading and tab order, even while one is offscreen. */
-  [data-about-screen="intro"] :is(.about-details, .site-footer),
-  [data-about-screen="details"] .about-opening { opacity: 0; }
 }
 .about-framework { gap: 28px; margin: 0; }
 .about-framework .decision-step {
