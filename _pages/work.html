@@ -14,6 +14,7 @@ image: "/assets/images/work/og.jpg"
 
   <div class="work-list">
     {% for work in site.data.works.works %}
+    {% assign detail = site.pages | where: "work_id", work.slug | first %}
     <article class="work-item" id="{{ work.slug }}">
       <div class="work-item-copy">
         <p class="work-item-meta">
@@ -22,11 +23,17 @@ image: "/assets/images/work/og.jpg"
         </p>
         <h2 class="work-item-title" data-en="{{ work.challenge_en | escape }}" data-zh="{{ work.challenge_zh | escape }}">{{ work.challenge_zh | escape }}</h2>
         <p class="work-item-summary" data-en="{{ work.description_en | escape }}" data-zh="{{ work.description_zh | escape }}">{{ work.description_zh | escape }}</p>
+        {% if detail %}
+        <a class="work-case-link" href="{{ detail.url | relative_url }}" data-work-open="{{ work.slug | escape }}">
+          <span data-en="Read case study" data-zh="查看完整案例">查看完整案例</span>
+          <span class="sr-only"> {{ work.title | escape }}</span>
+        </a>
+        {% endif %}
       </div>
       {% if forloop.first %}
-        {% include work-image.html entry=work media="work-item-media" loading="eager" %}
+        {% include work-image.html entry=work media="work-item-media" detail=detail loading="eager" %}
       {% else %}
-        {% include work-image.html entry=work media="work-item-media" %}
+        {% include work-image.html entry=work media="work-item-media" detail=detail %}
       {% endif %}
     </article>
     {% endfor %}

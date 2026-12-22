@@ -1,0 +1,235 @@
+---
+layout: work-case
+work_id: protect-redesign
+permalink: /work/protect-redesign/
+title: "UniFi Protect Redesign：多摄像机安防管理体验设计"
+title_en: "UniFi Protect Redesign: Reviewing Video Across Cameras"
+description: "石亮在 Ubiquiti 的 UniFi Protect 设计案例。从用户手里的时间、地点和画面线索出发，重新设计多摄像机回放、事件检索、告警测试与操作记录。"
+image:
+  path: /assets/images/work/protect-redesign/og.jpg
+  alt: "UniFi Protect Redesign：多款摄像机与展示实时监控画面的电脑和手机"
+product: "UniFi Protect"
+company: Ubiquiti Inc.
+role: 体验设计 · Web 与移动端
+role_en: UX Design · Web & Mobile
+deck: "从几十路摄像机一整天的录像里，\n定位到真正想看的那几秒。"
+deck_en: "Finding the few seconds you need across a full day of footage from dozens of cameras."
+figures:
+  cover:
+    image: /assets/images/work/protect-redesign/cover.webp
+    width: 1800
+    height: 1009
+    title_zh: "UniFi Protect 软硬件产品"
+    title_en: "UniFi Protect across devices"
+    alt: "多款 UniFi 摄像机与展示 Protect 实时画面的电脑和手机。"
+  dashboard:
+    image: /assets/images/work/protect-redesign/dashboard.webp
+    width: 1099
+    height: 621
+    title_zh: "多路实时监看"
+    title_en: "Live camera dashboard"
+    alt: "主面板显示办公楼内外的多路实时画面，侧栏列出 34 台摄像机、存储情况及最近的检测记录。"
+  spotlights:
+    image: /assets/images/work/protect-redesign/spotlights.webp
+    width: 1420
+    height: 813
+    title_zh: "Spotlights 重点关注"
+    title_en: "Spotlights on desktop and mobile"
+    alt: "桌面和手机上都用缩略图呈现用户关注的人、宠物、车辆和其他对象。"
+  analysis:
+    image: /assets/images/work/protect-redesign/analysis.webp
+    width: 1400
+    height: 564
+    title_zh: "停车场入口的分时统计"
+    title_en: "Detections by time at the parking gate"
+    alt: "北侧停车场入口的柱状图显示，5:30 至 6:00 共检测到 8 次，其中行人和车辆各 4 次。"
+  timeline:
+    image: /assets/images/work/protect-redesign/timeline.webp
+    width: 1820
+    height: 1210
+    title_zh: "按时间和画面回看"
+    title_en: "Timeline and object summaries"
+    alt: "停车场入口录像旁是摄像机列表和时间轴，下方按时间排列行人、动物及车辆的画面摘要。"
+  multi:
+    image: /assets/images/work/protect-redesign/multi.webp
+    width: 1830
+    height: 1056
+    title_zh: "四路画面同步回放"
+    title_en: "Synchronized playback across four cameras"
+    alt: "停车场、车库、楼梯和大堂四个视角并排显示，共用右边的一条时间轴。"
+  dwell:
+    image: /assets/images/work/protect-redesign/dwell.webp
+    width: 1312
+    height: 738
+    title_zh: "停留时间"
+    title_en: "Time in view"
+    alt: "街道画面中，车辆和行人旁分别标出在镜头内停留的时长。"
+  find:
+    image: /assets/images/work/protect-redesign/find.webp
+    width: 1840
+    height: 1036
+    title_zh: "Find Anything 事件检索"
+    title_en: "Find Anything search"
+    alt: "左侧可按摄像机、事件类型、衣着颜色和随身物品筛选，右侧显示来自不同地点的录像片段。"
+  match:
+    image: /assets/images/work/protect-redesign/match.webp
+    width: 1810
+    height: 1027
+    title_zh: "从一帧录像中查找相关画面"
+    title_en: "Finding related footage from a single frame"
+    alt: "左侧保留电梯口的原始画面，右侧显示不同摄像机的候选片段和匹配范围滑杆。"
+  alarm:
+    image: /assets/images/work/protect-redesign/alarm.webp
+    width: 1420
+    height: 797
+    title_zh: "从测试告警到手机通知"
+    title_en: "Testing an alarm on a phone"
+    alt: "网页端提示测试会触发已配置的动作，手机锁屏显示车库入口的告警通知。"
+  audit:
+    image: /assets/images/work/protect-redesign/audit.webp
+    width: 1720
+    height: 517
+    title_zh: "管理员操作记录"
+    title_en: "Administrator activity log"
+    alt: "日志按时间列出设置变更、查看录像、导出片段和删除录像等操作。"
+---
+{% assign figures = page.figures %}
+<div class="case-cover">
+  {% include case-image.html entry=figures.cover loading="eager" %}
+</div>
+<p class="case-zoom-note" data-zh="轻点图片放大，左右滑动查看细节" data-en="Tap an image to enlarge it. Swipe across wide views.">轻点图片放大，左右滑动查看细节</p>
+
+<div class="case-chapter case-intro">
+  <div class="case-copy">
+    <p class="lang-zh">假设同事来找你，想看今天早上停车场入口的一段录像。你问他几点，他说记不清了，只记得当时有个人背着双肩包。</p>
+    <p class="lang-en" hidden>Imagine a colleague asks for a clip from the parking entrance this morning. You ask what time. They’re not sure. What they do remember is someone wearing a backpack.</p>
+    <p class="lang-zh">做 UniFi Protect 改版时，我常用这类问题来想一件事：如果用户说不出摄像机的名字，也给不了准确的时间，打开产品以后，他能从哪里开始找？</p>
+    <p class="lang-en" hidden>While redesigning UniFi Protect, I kept coming back to this question: if someone can’t name the camera or give you a timestamp, where do you let them start?</p>
+    <h2 data-zh="关于 Ubiquiti 和 UniFi Protect" data-en="Ubiquiti and UniFi Protect">关于 Ubiquiti 和 UniFi Protect</h2>
+    <p class="lang-zh">我在 Ubiquiti 做体验设计。公司从网络设备起家，在 UniFi 这条产品线上，我们既做硬件，也做管理这些硬件的软件。比如在一栋办公楼里，Network 管网络，Access 管门禁，Protect 则把摄像机拍到的画面和录像放到一起，让人能在电脑和手机上查看。</p>
+    <p class="lang-en" hidden>I worked on UX at Ubiquiti, a company that started in networking. With UniFi, we design both the hardware and the software that manages it. In an office building, Network runs the network, Access manages the doors, and Protect brings live feeds and recordings together on desktop and mobile.</p>
+  </div>
+  <figure class="case-wide">
+    {% include case-image.html entry=figures.dashboard %}
+    <figcaption data-zh="这个站点接了 34 台摄像机。看现在的情况，一屏能看到很多地方。要找早上发生的一件事，又是另一个问题。" data-en="This site has 34 cameras. The grid shows what’s happening in several places right now. Finding something that happened this morning is a different task.">这个站点接了 34 台摄像机。看现在的情况，一屏能看到很多地方。要找早上发生的一件事，又是另一个问题。</figcaption>
+  </figure>
+  <div class="case-copy">
+    <h2 data-zh="三类用户的使用场景" data-en="Three user scenarios">三类用户的使用场景</h2>
+    <p class="lang-zh">在 UniFi 的三类用户画像里，David 在家里装摄像机，想随时拿手机看一眼。Brenda 经营一家 15 人的创意公司，办公室出了状况，往往得自己查录像。Michael 负责连锁共享办公空间的 IT，接到同事的求助时，他甚至不在那栋楼里。</p>
+    <p class="lang-en" hidden>Our UniFi personas helped me picture three settings. David wants a quick look at home from his phone. Brenda runs a 15-person creative agency and may need to review an incident herself. Michael manages IT for a chain of coworking spaces and may be nowhere near the building when a colleague calls.</p>
+    <p class="lang-zh">对 Michael 来说，知道停车场入口在哪儿的人，和坐在电脑前查录像的人，很可能是两个人。那只双肩包，可能是他们之间最好用的线索。</p>
+    <p class="lang-en" hidden>For Michael, the person who knows the entrance and the person searching the recordings may be two different people. That backpack might be the best clue they share.</p>
+  </div>
+</div>
+
+<section class="case-chapter">
+  <div class="case-copy">
+    <h2><span class="case-number">01</span><span data-zh="区分“看一眼”和“查一件事”" data-en="Separating a quick check from an investigation">区分“看一眼”和“查一件事”</span></h2>
+    <p class="lang-zh">我们把社区里的讨论和功能请求、应用商店的差评、客服工单放到一起看。有人想少收几条通知，有人想在手机上也能像在电脑上一样仔细地看回放。设备多了以后，管理员还要让几十台摄像机按同一套规则工作。</p>
+    <p class="lang-en" hidden>We looked at community discussions, feature requests, negative app reviews and support tickets. People wanted fewer notifications and the same control over playback on their phones as on desktop. Admins also needed a consistent way to manage dozens of cameras.</p>
+    <p class="lang-zh">我先把两件很容易混在一起的事分开。比如 David 想看看家里的狗最近在哪儿出现过。他会经常打开 App 看，但未必希望狗每次经过客厅，手机都响一下。</p>
+    <p class="lang-en" hidden>I started by separating two needs that are easy to confuse. David might often open the app to see where his dog has been. That doesn’t mean he wants a notification every time the dog crosses the living room.</p>
+  </div>
+  <div class="case-detail">
+    {% include case-image.html entry=figures.spotlights %}
+    <div class="case-copy">
+      <h3 data-zh="把经常看的对象放在首页" data-en="Keep familiar subjects on the home screen">把经常看的对象放在首页</h3>
+      <p class="lang-zh">在 Spotlights 里，可以把常看的人、宠物或车辆放到首页。手机屏幕窄，就把它们排成一行，下面仍然留给实时画面。</p>
+      <p class="lang-en" hidden>Spotlights puts people, pets or vehicles you regularly check on the home screen. On a phone, a single row leaves room for the live view below.</p>
+      <p class="lang-zh">平时随手看一眼的需求到这里就解决了。要是有人来问早上的事，我还需要给他留一个往回找的入口。</p>
+      <p class="lang-en" hidden>That covers the everyday quick check. When someone asks about what happened this morning, I still need to give them a way back into the recordings.</p>
+    </div>
+  </div>
+</section>
+
+<section class="case-chapter">
+  <div class="case-copy">
+    <h2><span class="case-number">02</span><span data-zh="知道在哪儿，不知道是几点" data-en="A place, but no exact time">知道在哪儿，不知道是几点</span></h2>
+    <p class="lang-zh">先从停车场入口这条线索找。选对了摄像机，面前还有一整个早上的录像。如果只有一根时间轴，就得拖一下、停一下，看看画面里有没有人，再接着拖。</p>
+    <p class="lang-en" hidden>Let’s start with the parking entrance. Even after picking the right camera, there’s a whole morning to watch. With just a playhead, you scrub, stop, look for someone in the frame and scrub again.</p>
+    <p class="lang-zh">我想让用户在按下播放之前，就能大致判断哪些时段值得看。我们把指定区域里检测到的人和车按时间画成柱状图。这样可以先看哪段时间有活动，再去查具体画面。</p>
+    <p class="lang-en" hidden>I wanted people to be able to choose a stretch of time before pressing play. We plotted person and vehicle detections by time for a selected area. The chart shows when there was activity, so you have somewhere to start.</p>
+    <figure>
+      {% include case-image.html entry=figures.analysis %}
+      <figcaption data-zh="比如早上 5:30 到 6:00，有 4 次行人检测、4 次车辆检测。这里算的是检测次数，同一个人可能出现不止一次。" data-en="Between 5:30 and 6:00 a.m. there were four person detections and four vehicle detections. One person can appear more than once.">比如早上 5:30 到 6:00，有 4 次行人检测、4 次车辆检测。这里算的是检测次数，同一个人可能出现不止一次。</figcaption>
+    </figure>
+    <h3 data-zh="用底部缩略图直接看发生了什么" data-en="Seeing what happened in the bottom thumbnail strip">用底部缩略图直接看发生了什么</h3>
+    <p class="lang-zh">柱状图能帮我缩小范围，但它回答不了谁背着双肩包。我把这台摄像机拍到的人和车按时间排在画面下方。看到一个可能相关的片段，点一下就能回到那一刻，看它前后发生的事。</p>
+    <p class="lang-en" hidden>A chart can narrow the window, but it can’t show me a backpack. I put a chronological strip of people and vehicles below the video. Pick a promising thumbnail to jump to that moment and play what came before and after.</p>
+  </div>
+  <figure class="case-wide">
+    {% include case-image.html entry=figures.timeline %}
+    <figcaption data-zh="左侧切摄像机，中间看录像，底部按画面找片段；不管是按时间还是按画面，都能直接定位到回放位置。" data-en="Switch cameras on the left, watch footage in the center and scan frames along the bottom. You can jump straight to playback by time or by frame.">左侧切摄像机，中间看录像，底部按画面找片段；不管是按时间还是按画面，都能直接定位到回放位置。</figcaption>
+  </figure>
+  <div class="case-copy">
+    <h3 data-zh="换个角度看，时间别跟着变" data-en="Change the angle, keep the time">换个角度看，时间别跟着变</h3>
+    <p class="lang-zh">停车场入口的镜头拍到有人进楼，接下来要看大堂。如果换一路就得重新对一次时间，前面找准的那几秒又丢了。所以在多路回放里，我们让几个画面共用一条时间轴。</p>
+    <p class="lang-en" hidden>The entrance camera shows someone walking into the building, so the next place to check is the lobby. If switching cameras means finding the time all over again, you lose the seconds you just pinned down. In multi-camera playback, we put multiple views on a single shared timeline.</p>
+  </div>
+  <figure class="case-wide">
+    {% include case-image.html entry=figures.multi %}
+    <figcaption data-zh="一起拖动右侧的时间轴，同一时刻的停车场、车库、楼梯和大堂就能对照着看。" data-en="Scrub the timeline on the right to compare the parking area, garage, stairs and lobby at the same instant.">一起拖动右侧的时间轴，同一时刻的停车场、车库、楼梯和大堂就能对照着看。</figcaption>
+  </figure>
+  <div class="case-detail">
+    {% include case-image.html entry=figures.dwell %}
+    <div class="case-copy">
+      <h3 data-zh="在画面旁直接显示停留时长" data-en="Showing dwell time right on screen">在画面旁直接显示停留时长</h3>
+      <p class="lang-zh">比如要判断路边这辆车是刚停下来还是已经停了很久，过去得分别找出它出现和离开的时间。现在无论看实时画面还是回放，在车旁边就能直接读到它在这个镜头里停留了多久。</p>
+      <p class="lang-en" hidden>To tell whether a car at the curb just pulled up or has been there a while, you used to have to track down when it arrived and when it left. Now, both live and in playback, you can read how long it has been in view right beside the car.</p>
+    </div>
+  </div>
+</section>
+
+<section class="case-chapter">
+  <div class="case-copy">
+    <h2><span class="case-number">03</span><span data-zh="只剩下“双肩包”这条线索时" data-en="When a backpack is the only clue">只剩下“双肩包”这条线索时</span></h2>
+    <p class="lang-zh">换个情况。同事说的“停车场入口”，可能是车库的卷帘门，也可能是通往大堂的侧门。我不想让他先弄清楚每个镜头叫什么，才能开始查。</p>
+    <p class="lang-en" hidden>Now suppose “parking entrance” could mean the garage door or the side door to the lobby. I didn’t want someone to have to learn the camera names before they could start looking.</p>
+    <p class="lang-zh">重做 Find Anything 时，我们把原来要分头找的条件合到了一起。可以先选“双肩包”并加上大致时间，如果还记得上衣颜色就再缩小一点范围；遇到不容易用选项描述的线索，也可以直接用文字做语义搜索。</p>
+    <p class="lang-en" hidden>When we redesigned Find Anything, we combined filters that used to live in separate searches. You can start with Backpack, add a rough time window and narrow the results by shirt color if you remember it. For a detail filters don’t cover, you can type a description into semantic search.</p>
+  </div>
+  <figure class="case-wide">
+    {% include case-image.html entry=figures.find %}
+    <figcaption data-zh="左边是可以组合的线索，右边把不同摄像机的候选片段排在一起。每一帧都保留来源和时间。" data-en="Combine clues on the left. Results from different cameras keep their source and timestamp visible.">左边是可以组合的线索，右边把不同摄像机的候选片段排在一起。每一帧都保留来源和时间。</figcaption>
+  </figure>
+  <div class="case-copy">
+    <h3 data-zh="找到一帧以后，就不用再描述一遍" data-en="Once you have a frame, use it as the query">找到一帧以后，就不用再描述一遍</h3>
+    <p class="lang-zh">如果已经在录像里看到了要找的人，再让用户用颜色、衣着描述一遍，反而会丢掉信息。我们把下一步放进了播放器：暂停，点选画面里的人，UniFi Edge AI 会从其他镜头里找出可能相关的片段。</p>
+    <p class="lang-en" hidden>Once the person is visible, asking the user to describe their clothes and colors again throws information away. We put the next step in the player. Pause and select someone in the frame, and UniFi Edge AI looks for possible matches across cameras.</p>
+  </div>
+  <figure class="case-wide">
+    {% include case-image.html entry=figures.match %}
+    <figcaption data-zh="以电梯口这帧为例。左边保留原画面，右边可以收紧或放宽匹配范围，逐条回看候选片段。" data-en="In this example, the elevator view stays on the left. On the right, you can broaden or narrow the matches and review each clip.">以电梯口这帧为例。左边保留原画面，右边可以收紧或放宽匹配范围，逐条回看候选片段。</figcaption>
+  </figure>
+  <div class="case-copy">
+    <p class="lang-zh">这里我刻意把原画面留下来。两个穿着相似的人，缩略图看起来可能很像。要判断是不是同一件事，还得把时间、地点和前后的动作放在一起看。</p>
+    <p class="lang-en" hidden>I kept the original frame in view for comparison. Two people in similar clothes can look alike in a thumbnail. You still need the time, place and surrounding footage to judge whether the clips belong to the same incident.</p>
+  </div>
+</section>
+
+<section class="case-chapter">
+  <div class="case-copy">
+    <h2><span class="case-number">04</span><span data-zh="让告警只在需要时发出来" data-en="Sending alerts only when needed">让告警只在需要时发出来</span></h2>
+    <p class="lang-zh">回到开头的停车场。白天有人进出很正常，打烊以后，值班的人可能希望马上知道。这和 David 有空时打开手机看一眼，是两种完全不同的需求。</p>
+    <p class="lang-en" hidden>Back at the garage, people come and go all day. After closing, the person on duty may want to know right away. That’s a different need from David opening the app when he has a spare moment.</p>
+    <p class="lang-zh">给几十台摄像机配告警时，我最想帮管理员确认两件事：这条规则具体会在什么情况下触发，以及触发以后通知到底能不能发出去。在 Alarm Manager 里，可以先预览触发条件，再测试配置好的动作。</p>
+    <p class="lang-en" hidden>When configuring alarms across dozens of cameras, I wanted admins to be sure of two things: exactly what would trigger a rule, and whether the notification would actually go out. In Alarm Manager, they can preview the trigger conditions and test the configured action.</p>
+    <figure>
+      {% include case-image.html entry=figures.alarm %}
+      <figcaption data-zh="测试会真的执行这条规则的动作，所以点击前先提醒一次。图中，管理员在电脑上发起测试，在手机上确认收到了通知。" data-en="A test runs the actual action, so it asks for confirmation. Here the admin starts the test on desktop and checks the notification on a phone.">测试会真的执行这条规则的动作，所以点击前先提醒一次。图中，管理员在电脑上发起测试，在手机上确认收到了通知。</figcaption>
+    </figure>
+  </div>
+  <div class="case-copy">
+    <h3 data-zh="录像之外的管理员操作记录" data-en="Logging admin activity beyond the footage">录像之外的管理员操作记录</h3>
+    <p class="lang-zh">如果同事已经把那段录像导出来了，下一班接手的人很难知道。除了查画面里发生了什么，有时需要核对的其实是“谁动过系统”。我们在日志里补上了管理员的登录会话、配置变更，以及查看、导出和删除录像的记录。</p>
+    <p class="lang-en" hidden>If a colleague had already exported the clip, the next shift had no easy way to tell. Beyond checking what happened on camera, teams sometimes need to verify who touched the system. We expanded the log to record admin sessions, configuration changes and who viewed, exported or deleted footage.</p>
+  </div>
+  <figure class="case-wide">
+    {% include case-image.html entry=figures.audit %}
+    <figcaption data-zh="按管理员操作筛选，可以核对哪段录像被处理过、谁做的、发生在什么时候。" data-en="Filter by admin activity to see which recording was involved, who acted on it and when.">按管理员操作筛选，可以核对哪段录像被处理过、谁做的、发生在什么时候。</figcaption>
+  </figure>
+  <div class="case-copy">
+    <p class="lang-zh">这次改版里，我最在意的是换镜头的那一刻。用户好不容易找到了停车场的那几秒，接下来只想知道走进大堂之后发生了什么。切到另一个镜头时，刚才找到的那几秒应该还在，不用从头再对一次时间。</p>
+    <p class="lang-en" hidden>What mattered most to me in this redesign was the moment you switch cameras. After finally finding those few seconds at the parking entrance, all you want to see is what happened next in the lobby. Switching to another camera should keep those exact seconds in place, so you don’t have to line up the time all over again.</p>
+  </div>
+</section>

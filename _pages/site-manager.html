@@ -1,0 +1,497 @@
+---
+layout: work-case
+work_id: site-manager
+next_work: console-setup
+permalink: /work/site-manager/
+title: "UniFi Site Manager：多站点管理体验设计"
+title_en: "UniFi Site Manager: Designing for Multiple Sites"
+description: "石亮在 Ubiquiti 负责的 UniFi Site Manager 设计案例：从家庭和小型办公室到多站点企业，如何重构 UniFi 导航、集中监控站点，并用 Site Magic 简化跨站点 VPN 配置。"
+image:
+  path: /assets/images/work/site-manager/og.jpg
+  alt: "UniFi Site Manager 的桌面站点总览与移动端列表"
+product: "UniFi Site Manager"
+company: Ubiquiti Inc.
+role: 设计负责人 · Web 与移动端
+role_en: Design Lead · Web & Mobile
+deck: "站点扩大到数百个之后，\n依然保持管理单个站点时的直观。"
+deck_en: "Keeping hundreds of sites as intuitive to manage as one."
+figures:
+  ecosystem:
+    image: /assets/images/work/site-manager/ecosystem.webp
+    width: 1400
+    height: 1250
+    title_zh: "UniFi 软硬件产品体系"
+    title_en: "The UniFi ecosystem"
+    alt: "UniFi OS 控制台通过交换机连接安防设备、无线接入点、电话和显示设备，下方列出对应应用。"
+  home:
+    image: /assets/images/work/site-manager/home.webp
+    width: 720
+    height: 473
+    title_zh: "家庭部署"
+    title_en: "Home network"
+    alt: "家中的无线接入点、监控摄像头和个人电脑。"
+  business:
+    image: /assets/images/work/site-manager/business.webp
+    width: 720
+    height: 504
+    title_zh: "小型企业部署"
+    title_en: "Small business"
+    alt: "一间配有无线接入点、摄像头和门禁的小型商业空间。"
+  enterprise:
+    image: /assets/images/work/site-manager/enterprise.webp
+    width: 720
+    height: 509
+    title_zh: "企业级部署"
+    title_en: "Enterprise deployment"
+    alt: "多层办公楼中，每层都有独立的办公区域和网络设备。"
+  mapping:
+    image: /assets/images/work/site-manager/mapping.webp
+    width: 1920
+    height: 1080
+    title_zh: "原有信息架构与导航路径"
+    title_en: "Mapping the original navigation"
+    alt: "虚线连接全局入口、站点主页、应用和具体设置，标出两组不同的切换入口。"
+  old-settings:
+    image: /assets/images/work/site-manager/old-settings.webp
+    width: 1440
+    height: 901
+    title_zh: "两个设置入口"
+    title_en: "Two settings shortcuts"
+    alt: "Network 仪表盘顶栏有系统设置入口，左侧边栏另有应用设置齿轮。"
+  control-plane:
+    image: /assets/images/work/site-manager/control-plane.webp
+    width: 1440
+    height: 843
+    title_zh: "统一设置入口"
+    title_en: "One settings menu"
+    alt: "从 Network 的设置导航选择 Control Plane，即可管理系统和应用更新。"
+  portal:
+    image: /assets/images/work/site-manager/portal.webp
+    width: 1440
+    height: 825
+    title_zh: "原来的 UniFi Portal"
+    title_en: "The original UniFi Portal"
+    alt: "旧版站点卡片以主机图片和应用入口为主，顶部工具栏主要用于搜索。"
+  isp:
+    image: /assets/images/work/site-manager/isp.webp
+    width: 1440
+    height: 845
+    title_zh: "ISP Viewer · 线路质量"
+    title_en: "ISP Viewer"
+    alt: "按站点对比运营商、平均延迟和丢包率，上方折线显示多条线路的延迟变化。"
+  updates:
+    image: /assets/images/work/site-manager/updates.webp
+    width: 1440
+    height: 845
+    title_zh: "Update Manager · 应用更新"
+    title_en: "Update Manager"
+    alt: "按站点查看应用版本，在右侧设置发布渠道和自动更新时间。"
+  screen:
+    image: /assets/images/work/site-manager/screen.webp
+    width: 1872
+    height: 1088
+    title_zh: "桌面端站点总览"
+    title_en: "Site Manager on desktop"
+    alt: "总览中每座城市的站点都有独立卡片，展示网络状态、主机与应用。"
+  phone:
+    image: /assets/images/work/site-manager/phone.webp
+    width: 570
+    height: 1236
+    title_zh: "移动端站点列表"
+    title_en: "Site list on mobile"
+    alt: "手机端用列表显示站点的网络健康度、设备数和运营商。"
+  plan-a:
+    image: /assets/images/work/site-manager/plan-a.webp
+    width: 1440
+    height: 884
+    title_zh: "方案 A：站点概览"
+    title_en: "A: Site overview"
+    alt: "站点概览整合主机、应用和平面图上的无线覆盖范围。"
+  settings:
+    image: /assets/images/work/site-manager/settings.webp
+    width: 1440
+    height: 889
+    title_zh: "方案 B：系统设置"
+    title_en: "B: System settings"
+    alt: "左侧导航管理设备、管理员和存储，主区集中显示应用更新。"
+  switch-original:
+    image: /assets/images/work/site-manager/switch-original.webp
+    width: 1672
+    height: 100
+    title_zh: "原版：九宫格菜单"
+    title_en: "Original: App grid"
+    alt: "应用切换入口隐藏在右上角的九宫格内。"
+  switch-middle:
+    image: /assets/images/work/site-manager/switch-middle.webp
+    width: 1676
+    height: 100
+    title_zh: "探索：展开应用"
+    title_en: "Exploration: Visible apps"
+    alt: "把应用图标直接放在顶栏中间，当前应用仍显示在左侧。"
+  switch-final:
+    image: /assets/images/work/site-manager/switch-final.webp
+    width: 1676
+    height: 90
+    title_zh: "探索：左上角切换"
+    title_en: "Exploration: Top-left switcher"
+    alt: "当前应用和其他应用集中在左上角，像标签页一样切换。"
+  list:
+    image: /assets/images/work/site-manager/list.webp
+    width: 1440
+    height: 540
+    title_zh: "关键站点列表"
+    title_en: "Critical sites in list view"
+    alt: "重点站点列表中，每行并列显示离线设备数、网络健康度和更新状态。"
+  outage:
+    image: /assets/images/work/site-manager/outage.webp
+    width: 632
+    height: 380
+    title_zh: "断网记录"
+    title_en: "Internet outage"
+    alt: "站点的时间条标出了下午 3:20 到 3:30 的断网时段。"
+  offline:
+    image: /assets/images/work/site-manager/offline.webp
+    width: 544
+    height: 380
+    title_zh: "主机离线"
+    title_en: "Console offline"
+    alt: "主机离线，不再显示可用的应用入口。"
+  updating:
+    image: /assets/images/work/site-manager/updating.webp
+    width: 544
+    height: 380
+    title_zh: "主机更新中"
+    title_en: "Console updating"
+    alt: "主机更新显示进度与预计剩余时间。"
+  before:
+    image: /assets/images/work/site-manager/before.webp
+    width: 1300
+    height: 641
+    title_zh: "原流程：两端分别配置"
+    title_en: "Before: Two separate forms"
+    alt: "分别在两个站点填写连接参数，需要交叉核对。"
+  pick:
+    image: /assets/images/work/site-manager/pick.webp
+    width: 1610
+    height: 438
+    title_zh: "Site Magic：选择网络"
+    title_en: "Site Magic: Network selection"
+    alt: "每个站点旁直接勾选允许互联的网络。"
+  vpn:
+    image: /assets/images/work/site-manager/vpn.webp
+    width: 1440
+    height: 845
+    title_zh: "Site Magic：连接关系"
+    title_en: "Site Magic: Connected sites"
+    alt: "连接后的拓扑视图，左侧为各个站点，右侧列出已接入的网络。"
+  conference:
+    image: /assets/images/work/site-manager/conference.webp
+    width: 1280
+    height: 720
+    title_zh: "UniFi World Conference 发布现场"
+    title_en: "UniFi World Conference"
+    alt: "发布会现场的大屏幕显示 UniFi World Conference。"
+  menu:
+    image: /assets/images/work/site-manager/menu.webp
+    width: 475
+    height: 367
+    title_zh: "站点与应用切换"
+    title_en: "Site and app switchers"
+    alt: "站点下拉列表紧挨当前的 Network 应用，底部可以返回 Site Manager。"
+---
+{% assign figures = page.figures %}
+<div class="case-cover">
+  {% include case-image.html entry=figures.screen loading="eager" %}
+  {% include case-image.html entry=figures.phone loading="eager" %}
+</div>
+<p class="case-zoom-note" data-zh="轻点图片放大，左右滑动查看细节" data-en="Tap an image to enlarge it. Swipe across wide views.">轻点图片放大，左右滑动查看细节</p>
+
+<div class="case-chapter case-intro">
+  <div class="case-copy">
+    <p class="lang-zh">在 Ubiquiti，我负责 UniFi Site Manager 的体验设计。越来越多企业开始大规模部署 UniFi 后，我和团队重新梳理了整个软件体系。我们希望管理员在一个地方就能管好分布在不同城市的网络，也让普通人依然能上手使用。</p>
+    <p class="lang-en" hidden>I led UX design for UniFi Site Manager at Ubiquiti. As more companies deployed UniFi at scale, my team and I reworked how the software fit together. We wanted admins to manage networks across cities from one place while keeping it easy for everyday users to pick up.</p>
+    <h2 data-zh="关于 Ubiquiti 和 UniFi" data-en="Ubiquiti and the UniFi ecosystem">关于 Ubiquiti 和 UniFi</h2>
+    <p class="lang-zh">Ubiquiti 做网络基础设施和企业 IT 解决方案，UniFi 是旗下的核心产品线，硬件和管理软件由同一家公司设计。</p>
+    <p class="lang-en" hidden>Ubiquiti builds network infrastructure and enterprise IT systems. For UniFi, its core product line, the company designs both the hardware and the management software.</p>
+    <p class="lang-zh">给一间办公室搭建网络，可以从一台网关、一台交换机和几个无线接入点开始，用 Network 管理有线网络和 Wi-Fi。以后添了摄像头和门禁，就用 Protect 和 Access。电话系统和联网显示设备则分别由 Talk 和 Connect 管理。</p>
+    <p class="lang-en" hidden>An office might start with a gateway, a switch and a few access points. Network manages wired connections and Wi-Fi. Add cameras and door readers, and Protect and Access manage them. Talk handles phones, and Connect manages devices such as digital displays.</p>
+    <figure>
+      {% include case-image.html entry=figures.ecosystem %}
+      <figcaption data-zh="一套 UniFi 部署中，五个应用分别管理不同类型的硬件。" data-en="Five applications manage the hardware in a UniFi deployment.">一套 UniFi 部署中，五个应用分别管理不同类型的硬件。</figcaption>
+    </figure>
+    <p class="lang-zh">这些应用运行在搭载 UniFi OS 的控制台上。我们把一间办公室、一家门店或一个园区这样的管理单元称为站点（Site）。同一站点可以有多台控制台。Site Manager 是用户访问和管理所有站点的统一入口。</p>
+    <p class="lang-en" hidden>The apps run on consoles powered by UniFi OS. An office, a store or a campus can be managed as a site. One site can include several consoles. Site Manager gives people a single entry point to all their sites.</p>
+    <h2 data-zh="三类典型用户" data-en="Three types of users">三类典型用户</h2>
+    <p class="lang-zh">UniFi 早期的核心用户是家庭技术爱好者和中小企业。随着企业客户增加，同一套软件需要适应差别很大的工作环境。下面这三类用户画像，最能说明这种变化。</p>
+    <p class="lang-en" hidden>Home enthusiasts and small businesses were at the heart of UniFi’s early market. As enterprise deployments grew, the same software had to work in very different settings. These three personas illustrate the range.</p>
+  </div>
+  <div class="case-pair case-profiles">
+    <figure>
+      {% include case-image.html entry=figures.home %}
+      <figcaption>
+        <strong data-zh="David · 家庭用户" data-en="David · Home user">David · 家庭用户</strong>
+        <span data-zh="David 喜欢折腾智能家居。他想让全家人的设备都能稳定上网，也想自己掌控家里的安防系统，但不想为此先学一遍网络工程。" data-en="David loves smart home devices. He wants reliable Wi-Fi for his family and control over home security without having to learn network engineering.">David 喜欢折腾智能家居。他想让全家人的设备都能稳定上网，也想自己掌控家里的安防系统，但不想为此先学一遍网络工程。</span>
+      </figcaption>
+    </figure>
+    <figure>
+      {% include case-image.html entry=figures.business %}
+      <figcaption>
+        <strong data-zh="Brenda · 小企业主" data-en="Brenda · Business owner">Brenda · 小企业主</strong>
+        <span data-zh="Brenda 经营着一家 15 人的创意公司，没有专职 IT 人员。她需要把员工和访客的网络分开，也希望日后增加监控和门禁时，自己就能维护。" data-en="Brenda runs a 15-person creative agency with no dedicated IT staff. She needs separate Wi-Fi for employees and guests, and a security system she can expand and maintain herself.">Brenda 经营着一家 15 人的创意公司，没有专职 IT 人员。她需要把员工和访客的网络分开，也希望日后增加监控和门禁时，自己就能维护。</span>
+      </figcaption>
+    </figure>
+    <figure>
+      {% include case-image.html entry=figures.enterprise %}
+      <figcaption>
+        <strong data-zh="Michael · 企业 IT 经理" data-en="Michael · IT manager">Michael · 企业 IT 经理</strong>
+        <span data-zh="Michael 负责一家连锁共享办公企业在东南亚多个城市的 IT 运维。他要统一部署网络，还要在没有技术人员驻场的情况下，远程判断和处理故障。" data-en="Michael runs IT for a chain of coworking spaces across Southeast Asia. He needs consistent deployments and a way to resolve problems remotely where there’s no technician on site.">Michael 负责一家连锁共享办公企业在东南亚多个城市的 IT 运维。他要统一部署网络，还要在没有技术人员驻场的情况下，远程判断和处理故障。</span>
+      </figcaption>
+    </figure>
+  </div>
+  <div class="case-copy">
+    <p class="lang-zh">这次设计重点关注的是 Michael。对 David 和 Brenda 来说，容易上手很重要。Michael 很熟悉网络技术，他的难处在别的地方：一个操作哪怕只花几十秒，换到几十个站点上重复做，时间就都耗在这里了。</p>
+    <p class="lang-en" hidden>We focused on Michael. For David and Brenda, ease of use means getting started without specialist knowledge. Michael already knows networking. What costs him time is repeating a simple, thirty-second task across dozens of sites.</p>
+    <h2 data-zh="从 Simplifying IT 到 Rethinking IT" data-en="From Simplifying IT to Rethinking IT">从 Simplifying IT 到 Rethinking IT</h2>
+    <p class="lang-zh">过去，我们习惯用消费级产品的设计思路简化专业设备的配置。把复杂的过程拆成几步，每一步只给用户看当下需要的信息。这在第一次设置设备时很有效。</p>
+    <p class="lang-en" hidden>We used to borrow from consumer products. We broke complex setups into steps and showed only what someone needed at each step. That worked well when configuring a device for the first time.</p>
+    <p class="lang-zh">但 Michael 要查哪些办公室的设备还没更新时，这套做法就不合适了。藏进下一层的版本号，恰好是他要放在一起比较的信息。这也让我重新思考，在不同规模下，软件怎样才算好用。</p>
+    <p class="lang-en" hidden>That approach breaks down when Michael needs to see which offices still have devices waiting for updates. The version numbers we tucked away are exactly what he needs to compare. It made me rethink what makes software easy to use at different scales.</p>
+    <table class="case-principles">
+      <thead>
+        <tr><th scope="col" lang="en">Simplifying IT</th><th scope="col" lang="en">Rethinking IT</th></tr>
+      </thead>
+      <tbody>
+        <tr><td data-zh="降低初次使用的门槛" data-en="Make the first setup easy">降低初次使用的门槛</td><td data-zh="减少长期使用中的重复工作" data-en="Reduce repetitive work over time">减少长期使用中的重复工作</td></tr>
+        <tr><td data-zh="一步步完成一项任务" data-en="Guide one task at a time">一步步完成一项任务</td><td data-zh="在不同应用间接着做同一件事" data-en="Carry a task across apps">在不同应用间接着做同一件事</td></tr>
+        <tr><td data-zh="只显示当前步骤所需的信息" data-en="Show what each step requires">只显示当前步骤所需的信息</td><td data-zh="把需要比较的信息放在一起" data-en="Bring related data together for comparison">把需要比较的信息放在一起</td></tr>
+        <tr><td data-zh="让单个功能容易上手" data-en="Make each feature easy to learn">让单个功能容易上手</td><td data-zh="站点增加后，整套系统依然好用" data-en="Keep the system usable as sites multiply">站点增加后，整套系统依然好用</td></tr>
+      </tbody>
+    </table>
+    <h2 data-zh="回到工作流里看问题" data-en="Framing the problem around daily workflows">回到工作流里看问题</h2>
+    <p class="lang-zh">我和团队把社区反馈放回多站点管理员的日常工作流里梳理。查一次故障往往要在不同应用间反复切换，想确认还有哪些站点受影响，又得逐个点进去看；等到部署更新、调整权限或者连接两个办公室，同样的操作又要重复很多遍。</p>
+    <p class="lang-en" hidden>My team and I mapped community feedback onto the daily workflows of multi-site admins. Troubleshooting often meant jumping back and forth between apps, and checking which other sites were affected meant clicking into them one by one. When it came to rolling out updates, adjusting permissions or connecting two offices, the same steps had to be repeated over and over.</p>
+    <p class="lang-zh">我把这些问题归纳成三个设计目标。</p>
+    <p class="lang-en" hidden>I grouped those problems into three design goals.</p>
+    <ol class="case-goals">
+      <li data-zh="统一导航结构，管理员跨站点、跨应用切换时始终清楚自己在哪里。" data-en="Unify the navigation structure so admins always know where they are when switching between sites and apps.">统一导航结构，管理员跨站点、跨应用切换时始终清楚自己在哪里。</li>
+      <li data-zh="把所有站点的实时状态集中展示出来，管理员在进入具体站点之前就能判断哪里需要处理。" data-en="Bring live status for every site into one view so admins can see what needs attention before opening a specific site.">把所有站点的实时状态集中展示出来，管理员在进入具体站点之前就能判断哪里需要处理。</li>
+      <li data-zh="把跨站点的配置和监控收拢到一起，同一件事尽量只做一次。" data-en="Consolidate cross-site configuration and monitoring so a task spanning multiple sites can be done once wherever possible.">把跨站点的配置和监控收拢到一起，同一件事尽量只做一次。</li>
+    </ol>
+    <p class="lang-zh">我们用 Working Backwards 的方法推进：先画出管理员完成任务最顺畅的理想流程，再拿高保真原型和产品、工程团队一起验证取舍。进入实际部署后，结合 HomeLab 测试和社区反馈继续调整。</p>
+    <p class="lang-en" hidden>We used a working-backwards approach, starting with the smoothest flow for an admin to finish a task, then testing trade-offs with product and engineering using high-fidelity prototypes. Once the designs moved into real deployments, we kept refining them with HomeLab testing and community feedback.</p>
+  </div>
+</div>
+
+<section class="case-chapter">
+  <div class="case-copy">
+    <h2><span class="case-number">01</span><span data-zh="重新梳理 UniFi 的软件体系" data-en="Rethinking how UniFi fits together">重新梳理 UniFi 的软件体系</span></h2>
+    <p class="lang-zh">动手设计新的 Site Manager 之前，我先把原来的导航路径画了出来。从全局的站点列表，到一个站点的 UniFi OS，再到 Network 这样的应用，最后才是应用里具体的功能。</p>
+    <p class="lang-en" hidden>Before designing Site Manager, I mapped the paths through the existing software. The global site list led to UniFi OS at a site, then to an app such as Network, and finally to the feature inside it.</p>
+    <p class="lang-zh">各条产品线独立发展了一段时间，功能边界开始重叠。仅仅是修改一项设置，用户就得先判断应该去操作系统里找，还是去某个应用里找。</p>
+    <p class="lang-en" hidden>The product lines had evolved independently, and their responsibilities overlapped. Even a small change required people to work out whether the setting belonged to the operating system or to an app.</p>
+  </div>
+  <figure class="case-wide">
+    {% include case-image.html entry=figures.mapping %}
+    <figcaption data-zh="改版前的导航路径。站点切换、应用切换和设置分散在不同层级。" data-en="The original paths between the site list, UniFi OS, individual apps and their settings.">改版前的导航路径。站点切换、应用切换和设置分散在不同层级。</figcaption>
+  </figure>
+  <div class="case-copy">
+    <h3 data-zh="明确 UniFi OS 的定位" data-en="Defining the role of UniFi OS">明确 UniFi OS 的定位</h3>
+    <p class="lang-zh">控制台初始化完成后，用户默认会来到 UniFi OS 首页，这里用来启动应用，也用来管理硬件和用户。但多数时候，用户一打开首页就直奔 Network 或 Protect，这让我们开始质疑，它是否还有必要作为每个人工作的起点。</p>
+    <p class="lang-en" hidden>After setting up a console, people landed on the UniFi OS home screen by default. It let them launch apps and manage hardware and users, yet most went straight to Network or Protect. That made us question whether it needed to be everyone’s starting point at all.</p>
+    <p class="lang-zh">我们沿着两个方向做了原型。</p>
+    <p class="lang-en" hidden>We prototyped two directions.</p>
+  </div>
+  <div class="case-pair">
+    <figure>
+      {% include case-image.html entry=figures.plan-a %}
+      <figcaption>
+        <strong data-zh="A · 扩展站点概览" data-en="A · Expand the overview">A · 扩展站点概览</strong>
+        <span data-zh="在平面图上看设备和无线覆盖，直观，但和应用功能重叠，常用设置也藏得更深。" data-en="Floor plans made coverage easy to see, but duplicated app features and buried common settings.">在平面图上看设备和无线覆盖，直观，但和应用功能重叠，常用设置也藏得更深。</span>
+      </figcaption>
+    </figure>
+    <figure>
+      {% include case-image.html entry=figures.settings %}
+      <figcaption>
+        <strong data-zh="B · 聚焦系统设置" data-en="B · Focus on system settings">B · 聚焦系统设置</strong>
+        <span data-zh="把设备、管理员和更新集中起来。安装完成后，用户仍然可以在这里管理主机。" data-en="Keep devices, admins and updates together so people can return here to manage their console after setup.">把设备、管理员和更新集中起来。安装完成后，用户仍然可以在这里管理主机。</span>
+      </figcaption>
+    </figure>
+  </div>
+  <div class="case-copy">
+    <p class="lang-zh">既然日常工作都在应用里完成，就没必要再让用户经过一个功能相似的首页。我们选择了 B，把各个应用共享的用户、设备、存储和系统日志留给 UniFi OS。</p>
+    <p class="lang-en" hidden>People were doing their daily work in the apps. There was little reason to send them through another dashboard with much the same functionality. We chose B, keeping shared users, devices, storage and system logs in UniFi OS.</p>
+    <p class="lang-zh">我们在 HomeLab 的实际部署中测试了这套方案，结合社区反馈反复调整左侧菜单和设置流程。A 里用平面图管理设备的想法也保留了下来，后来发展成独立的 InnerSpace 应用。</p>
+    <p class="lang-en" hidden>Real deployments in HomeLab and community feedback helped us refine the sidebar and settings flows. The floor plan in A took on a life of its own as InnerSpace.</p>
+    <h3 data-zh="把应用切换从九宫格里拿出来" data-en="Moving app switching out of the nine-dot menu">把应用切换从九宫格里拿出来</h3>
+    <p class="lang-zh">当时的应用启动器和 Google 的九宫格菜单很像。Google 有许多可以独立使用的应用，把它们收进一个菜单很方便。UniFi 的应用数量相对固定，而且经常要配合着用。</p>
+    <p class="lang-en" hidden>Our app launcher looked like Google’s nine-dot menu. A menu works well for a large collection of independent apps. UniFi had a small, relatively stable set of apps that people often used together.</p>
+    <p class="lang-zh">比如一台摄像头掉线，Michael 在 Protect 里发现问题，接下来要去 Network 检查它连着的交换机端口。应用换了，排查的还是同一个站点里的同一台设备。</p>
+    <p class="lang-en" hidden>Take a camera going offline. Michael spots the problem in Protect, then opens Network to check the switch port the camera is plugged into. He’s changed apps, but he’s still investigating the same device at the same site.</p>
+    <p class="lang-zh">我和 CEO 在日常设计讨论中反复推敲这个细节。把应用露出来只是第一步，切换的位置还要和用户接下来要用的导航靠在一起。</p>
+    <p class="lang-en" hidden>The CEO and I revisited this detail in our daily design sessions. Exposing the apps was only the first step. The switcher also needed to sit near the navigation people would use next.</p>
+    <ol class="case-strips">
+      <li>
+        {% include case-image.html entry=figures.switch-original %}
+        <span data-zh="原版：右上角的九宫格，点开才知道能去哪。" data-en="Originally, available apps were hidden in the top-right menu.">原版：右上角的九宫格，点开才知道能去哪。</span>
+      </li>
+      <li>
+        {% include case-image.html entry=figures.switch-middle %}
+        <span data-zh="第一版：把应用展开，但切换入口离左侧导航太远。" data-en="The first iteration exposed the apps, far from the left navigation.">第一版：把应用展开，但切换入口离左侧导航太远。</span>
+      </li>
+      <li>
+        {% include case-image.html entry=figures.switch-final %}
+        <span data-zh="第二版：当前应用和其他应用放在一起，像切换标签页一样。" data-en="The second iteration grouped the current app and its neighbors into tabs.">第二版：当前应用和其他应用放在一起，像切换标签页一样。</span>
+      </li>
+    </ol>
+    <div class="case-detail">
+      {% include case-image.html entry=figures.menu %}
+      <div>
+        <p class="lang-zh">最后，我们把站点选择也移到了左上角。站点名称始终挨着当前应用，切到 Network，Michael 一眼就能确认自己还在刚才的站点。</p>
+        <p class="lang-en" hidden>Finally, we moved the site selector to the top left. With the site name beside the active app, Michael can see he’s still at the right location when he switches to Network.</p>
+      </div>
+    </div>
+    <h3 data-zh="合并系统和应用设置入口" data-en="Combining system and app settings">合并系统和应用设置入口</h3>
+    <p class="lang-zh">导航理顺之后，界面上还留着两个设置入口。系统设置和应用设置在工程上分工明确，但用户只是想改一项配置，没必要先理解这套内部分工。</p>
+    <p class="lang-en" hidden>Even after we cleaned up the navigation, two settings entry points remained. System and app settings had a clear boundary in engineering, yet someone trying to change a setting shouldn’t have to learn that internal split first.</p>
+    <p class="lang-zh">我们把 OS Settings 整合进应用的设置导航，重新命名为 Control Plane。现在从同一个齿轮进去，就能找到当前应用的配置和整个控制台的设置。</p>
+    <p class="lang-en" hidden>We moved OS Settings into the app’s settings navigation as Control Plane. One gear now leads to settings for both the current app and the console.</p>
+  </div>
+  <div class="case-pair">
+    <figure>
+      {% include case-image.html entry=figures.old-settings %}
+      <figcaption data-zh="原来，系统设置在顶栏，应用设置在左侧导航。" data-en="Before: system settings in the header, app settings in the sidebar.">原来，系统设置在顶栏，应用设置在左侧导航。</figcaption>
+    </figure>
+    <figure>
+      {% include case-image.html entry=figures.control-plane %}
+      <figcaption data-zh="整合后，从左侧的 Control Plane 就能管理系统和应用更新。" data-en="After: Control Plane in the sidebar brings console and app updates together.">整合后，从左侧的 Control Plane 就能管理系统和应用更新。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="case-chapter">
+  <div class="case-copy">
+    <h2><span class="case-number">02</span><span data-zh="从站点入口到多站点管理平台" data-en="From a portal to a multi-site management platform">从站点入口到多站点管理平台</span></h2>
+    <p class="lang-zh">理顺站点内部的操作后，我们回到管理员登录 UniFi 时看到的第一个页面。原来的 UniFi Portal 适合去一个已知的地方：搜出办公室的名字，打开应用就行。</p>
+    <p class="lang-en" hidden>With navigation inside a site settled, we returned to the first screen after sign-in. The old UniFi Portal worked well when you knew where you were going. Search for the office by name and open an app.</p>
+    <figure>
+      {% include case-image.html entry=figures.portal %}
+      <figcaption data-zh="旧版 Portal 以主机和应用入口为主，判断网络是否正常还得进入站点。" data-en="The old Portal showed consoles and apps. To check network health, you had to go inside.">旧版 Portal 以主机和应用入口为主，判断网络是否正常还得进入站点。</figcaption>
+    </figure>
+    <p class="lang-zh">但如果 Michael 管着一百个站点，早上打开系统时，他很可能还不知道该先看哪一个。</p>
+    <p class="lang-en" hidden>But if Michael looks after a hundred sites, he may not know which one needs his attention when he signs in each morning.</p>
+    <h3 data-zh="在站点卡片上呈现关键状态" data-en="Showing key status on site tiles">在站点卡片上呈现关键状态</h3>
+    <p class="lang-zh">假设某间办公室十分钟前断过网，现在已经恢复。单看一个绿色的在线标记，什么也看不出来。于是我们在卡片上加了一条网络健康时间轴，保留最近的连接记录，管理员还能查看中断的起止时间。</p>
+    <p class="lang-en" hidden>Imagine an office that lost internet ten minutes ago and has since reconnected. A green dot would hide the incident. We added a timeline to each tile so an administrator could spot a recent interruption and check exactly when it started and ended.</p>
+    <p class="lang-zh">主机正在更新和意外离线，都会让人暂时进不去应用。一个只需要等几分钟，另一个却可能要立刻排查。我们把这些差别直接显示在卡片上。</p>
+    <p class="lang-en" hidden>A console update and an unexpected outage can both make apps unavailable. One calls for a few minutes of patience, the other may need immediate attention. We made that distinction visible on the tile.</p>
+  </div>
+  <div class="case-states">
+    <figure>
+      {% include case-image.html entry=figures.outage %}
+      <figcaption data-zh="网络曾中断，可查看起止时间。" data-en="A past outage, with start and end times.">网络曾中断，可查看起止时间。</figcaption>
+    </figure>
+    <figure>
+      {% include case-image.html entry=figures.offline %}
+      <figcaption data-zh="主机已离线，应用暂不可用。" data-en="The console is offline. Apps are unavailable.">主机已离线，应用暂不可用。</figcaption>
+    </figure>
+    <figure>
+      {% include case-image.html entry=figures.updating %}
+      <figcaption data-zh="主机在更新，预计还需 5 分钟。" data-en="An update is underway, with five minutes left.">主机在更新，预计还需 5 分钟。</figcaption>
+    </figure>
+  </div>
+  <div class="case-copy">
+    <h3 data-zh="站点从几个增加到几百个" data-en="From a handful of sites to hundreds">站点从几个增加到几百个</h3>
+    <p class="lang-zh">卡片上还要放运营商、关键告警和应用入口，我们通过可用性测试调整信息密度，保留了扫一眼就能判断状态的布局。但要横向比较十几家办公室各有多少台设备离线时，卡片就不如列表好用，把数字排成一列，差异一眼就能看出来。</p>
+    <p class="lang-en" hidden>Tiles also needed room for the internet provider, critical alerts and app shortcuts. Through usability testing, we tuned the information density so people could still gauge status at a glance. When comparing offline device counts across a dozen offices, though, a list worked better than tiles. Lining the numbers up in a single column made the differences easy to spot.</p>
+  </div>
+  <figure class="case-wide">
+    {% include case-image.html entry=figures.list %}
+    <figcaption data-zh="筛出重点站点，逐行对照离线设备数、网络健康度和更新状态。" data-en="Filter for critical sites and compare offline device counts, internet health and update status side by side.">筛出重点站点，逐行对照离线设备数、网络健康度和更新状态。</figcaption>
+  </figure>
+  <div class="case-copy">
+    <p class="lang-zh">站点数量上来之后，分组和筛选也得跟上。管理员可以按业务或地区给站点分组、按应用快速筛选，同一间办公室即使用了多台控制台，也能合并到一个站点下管理。我们把这套组织方式延伸到了站点切换器和移动端。</p>
+    <p class="lang-en" hidden>As the number of sites grew, grouping and filtering had to keep pace. Admins can group sites by business or region, filter by installed app and combine multiple consoles in one office under a single site. We carried that same structure into the site switcher and the mobile app.</p>
+    <p class="lang-zh">到这一步，我们把 UniFi Portal 更名为 Site Manager，并在左侧留出了全局导航的位置。所有站点既然都已经汇总在这里，下一步要解决的，就是把那些跨站点的工作也放进来完成。</p>
+    <p class="lang-en" hidden>At this point, we renamed UniFi Portal to Site Manager and made room for global navigation on the left. Once every site lived in one place, the next problem was bringing cross-site work into it as well.</p>
+  </div>
+</section>
+
+<section class="case-chapter">
+  <div class="case-copy">
+    <h2><span class="case-number">03</span><span data-zh="有些工作，本来就不属于某一个站点" data-en="Some tasks belong to more than one site">有些工作，本来就不属于某一个站点</span></h2>
+    <p class="lang-zh">最典型的例子是 Site-to-Site VPN。假设一家公司要把办公室和仓库的内部网络连起来，管理员得分别登录两台网关填表。一端的本地地址，到了另一端就变成了远端地址。两张表单独看都没问题，放在一起才能看出有没有配对。</p>
+    <p class="lang-en" hidden>A site-to-site VPN is a good example. To connect an office and a warehouse, an administrator used to fill out a form on each gateway. One site’s local address was the other’s remote address. Each form could look right on its own. Only a side-by-side check revealed whether they matched.</p>
+    <figure>
+      {% include case-image.html entry=figures.before %}
+      <figcaption data-zh="原流程：同一条连接，要从两个站点分别描述。" data-en="Before: describe the same connection twice, once at each site.">原流程：同一条连接，要从两个站点分别描述。</figcaption>
+    </figure>
+    <p class="lang-zh">管理员想做的是把指定的网络连起来，原来的界面却要求他分别站在两台设备的角度描述同一条连接。既然 Site Manager 已经知道各个站点有哪些网络，就可以让用户直接在一张图上决定哪些网络应该互通。</p>
+    <p class="lang-en" hidden>Admins just wanted to link specific networks together, yet the old interface forced them to describe the same connection from each device’s point of view. Because Site Manager already knew which networks belonged to each site, we could let people pick which ones should connect on a single map.</p>
+    <h3 data-zh="Site Magic VPN" data-en="Site Magic VPN">Site Magic VPN</h3>
+    <p class="lang-zh">我们把核对连接范围这件事放到了配置过程中。先选站点，再勾选每个站点允许接入的网络。点击 Connect 之前，管理员就能看出有没有漏选或选错，不必再来回对照两张表。</p>
+    <p class="lang-en" hidden>We built the review into the setup itself. Choose the sites, then select the networks to include at each one. Before clicking Connect, the administrator can spot a missing or unintended network without going back and forth between forms.</p>
+    <figure class="case-pick">
+      {% include case-image.html entry=figures.pick %}
+      <figcaption data-zh="勾选网络时，保留它和所属站点的对应关系。" data-en="Each network stays alongside its parent site during selection.">勾选网络时，保留它和所属站点的对应关系。</figcaption>
+    </figure>
+  </div>
+  <figure class="case-wide">
+    {% include case-image.html entry=figures.vpn %}
+    <figcaption data-zh="连接完成后，沿着同一张图就能查到每个站点接入了哪些网络。" data-en="After connecting, the map shows exactly which networks participate at each site.">连接完成后，沿着同一张图就能查到每个站点接入了哪些网络。</figcaption>
+  </figure>
+  <div class="case-copy">
+    <h3 data-zh="更多适合集中处理的跨站点运维" data-en="More cross-site operations in one place">更多适合集中处理的跨站点运维</h3>
+    <p class="lang-zh">同样的思路也用在了日常运维中。Michael 可以在 ISP Viewer 里比较各地的线路质量，用 Global Admins 给同事分配不同站点的权限，再通过 Update Manager 统一查看和安排设备、应用的更新。</p>
+    <p class="lang-en" hidden>We took the same approach to routine operations. Michael can compare connections in ISP Viewer, assign colleagues access to several sites through Global Admins, and review and schedule device and app updates in Update Manager.</p>
+  </div>
+  <div class="case-pair">
+    <figure>
+      {% include case-image.html entry=figures.isp %}
+      <figcaption data-zh="ISP Viewer：对照不同站点的延迟、丢包率和运营商。" data-en="ISP Viewer: compare latency, packet loss and providers across sites.">ISP Viewer：对照不同站点的延迟、丢包率和运营商。</figcaption>
+    </figure>
+    <figure>
+      {% include case-image.html entry=figures.updates %}
+      <figcaption data-zh="Update Manager：查看哪些应用还没更新，再安排更新时间。" data-en="Update Manager: see which apps are behind and schedule updates.">Update Manager：查看哪些应用还没更新，再安排更新时间。</figcaption>
+    </figure>
+  </div>
+  <div class="case-copy">
+    <p class="lang-zh">以前，Michael 先选一间办公室，再决定要做什么。现在他也可以从一项工作开始，比如更新应用，再选择这次涉及哪些办公室。</p>
+    <p class="lang-en" hidden>Previously, Michael started by picking an office and then a task. Now he can start with a task, such as updating an app, and choose the offices it should apply to.</p>
+  </div>
+</section>
+
+<section class="case-chapter">
+  <div class="case-copy">
+    <h2><span class="case-number">04</span><span data-zh="上线之后" data-en="After launch">上线之后</span></h2>
+    <p class="lang-zh">新版 Site Manager 在 UniFi World Conference 上亮相。</p>
+    <p class="lang-en" hidden>We introduced the new Site Manager at UniFi World Conference.</p>
+  </div>
+  <figure class="case-event">
+    {% include case-image.html entry=figures.conference %}
+    <figcaption data-zh="UniFi World Conference · Site Manager 发布现场" data-en="Site Manager at UniFi World Conference">UniFi World Conference · Site Manager 发布现场</figcaption>
+  </figure>
+  <div class="case-copy">
+    <p class="lang-zh">上线后的用户满意度反馈中，变化最大的是多站点扩展性，从 3.2 分升到 4.5 分。其次是操作效率，从 3.8 分升到 4.8 分。易用性原来的评分就比较高，也有小幅提升。</p>
+    <p class="lang-en" hidden>In the user satisfaction ratings, multi-site scalability saw the largest change, from 3.2 to 4.5. Efficiency followed, rising from 3.8 to 4.8. Ease of use started higher and improved slightly.</p>
+    <table class="case-scores">
+      <caption data-zh="用户满意度 · 满分 5 分" data-en="User satisfaction · out of 5">用户满意度 · 满分 5 分</caption>
+      <thead>
+        <tr>
+          <th scope="col" data-zh="评价维度" data-en="Measure">评价维度</th>
+          <th scope="col" data-zh="改版前" data-en="Before">改版前</th>
+          <th scope="col" data-zh="改版后" data-en="After">改版后</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row" data-zh="易用性" data-en="Ease of use">易用性</th><td>4.1</td><td>4.3</td></tr>
+        <tr><th scope="row" data-zh="多站点扩展性" data-en="Multi-site scalability">多站点扩展性</th><td>3.2</td><td>4.5</td></tr>
+        <tr><th scope="row" data-zh="多站点状态可见性" data-en="Multi-site visibility">多站点状态可见性</th><td>3.5</td><td>4.2</td></tr>
+        <tr><th scope="row" data-zh="操作效率" data-en="Efficiency">操作效率</th><td>3.8</td><td>4.8</td></tr>
+      </tbody>
+    </table>
+    <p class="lang-zh">回头看，David 第一次给家里装设备时，每一步都知道接下来该怎么做，就已经是很好的体验。对 Michael 来说，即使每一步都很清楚，如果还要在一百个站点把它重复一百遍，系统依然不够好用。</p>
+    <p class="lang-en" hidden>Looking back, a clear path through every step might be just what David needs when he sets up his home network. For Michael, even perfectly clear steps make for a poor experience if he has to repeat them at a hundred sites.</p>
+    <p class="lang-zh">从 Simplifying IT 到 Rethinking IT，我对易用性的理解也跟着变了。想清楚每一步怎么做得更简单还不够，还得看这些工作里，有哪些本来就可以交给系统。</p>
+    <p class="lang-en" hidden>Moving from Simplifying IT to Rethinking IT changed how I think about ease of use. Making each step simpler isn’t enough on its own. It also means figuring out which parts of the work the system can take on.</p>
+  </div>
+</section>

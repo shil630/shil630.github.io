@@ -22,6 +22,8 @@ sitemap: false
 {% endfor -%}
 - [自建决策工具目录]({{ '/tools/' | absolute_url }}): 围绕决策方法论开发的纯浏览器本地运行交互工具。
 
+{% include work-index.md %}
+
 ## 交互决策工具 (Interactive Web Tools)
 
 {% for tool_entry in site.data.tools %}{% assign tool = tool_entry[1] %}- [{{ tool.title_zh }}（{{ tool.title_en }}）]({{ tool.url | absolute_url }}): {{ tool.desc_zh }}（分类：{{ tool.application_category }}；特性：{{ tool.feature_list }}；纯浏览器本地运行，不上传任何用户输入）。

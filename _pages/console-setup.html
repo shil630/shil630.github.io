@@ -1,0 +1,290 @@
+---
+layout: work-case
+work_id: console-setup
+next_work: protect-redesign
+permalink: /work/console-setup/
+title: "UniFi OS Console Setup：企业级网关主机安装与监控体验设计"
+title_en: "UniFi OS Console Setup: From First Boot to On-Site Monitoring"
+description: "石亮在 Ubiquiti 的 UniFi Dream Machine Pro 设计案例：通过机身触控屏和手机 App 引导首次装机，帮助没有 IT 背景的用户独立配置网络，也让技术人员能在机柜前排查问题。"
+image:
+  path: /assets/images/work/console-setup/og.jpg
+  alt: "UniFi OS Console Setup 的网关触控屏与手机配置界面"
+product: "UniFi Dream Machine Pro"
+company: Ubiquiti Inc.
+role: 体验设计 · 硬件与移动端
+role_en: UX Design · Hardware & Mobile
+deck: "没有 IT 同事在场，\n第一次装企业网关也能独立完成配置。"
+deck_en: "Helping first-time users set up an enterprise gateway without an IT team."
+figures:
+  cover:
+    image: /assets/images/work/console-setup/cover.webp
+    width: 1800
+    height: 1033
+    title_zh: "UniFi 主机触控界面"
+    title_en: "UniFi touchscreen views"
+    alt: "主机小屏上的设备状态、网络吞吐量、Wi-Fi 质量与客户端概览。"
+  console:
+    image: /assets/images/work/console-setup/console.webp
+    width: 1024
+    height: 1032
+    title_zh: "UniFi Dream Machine Pro"
+    title_en: "UniFi Dream Machine Pro"
+    alt: "UDM Pro 正面的触控屏与管理同一台主机的手机和网页界面。"
+  audience:
+    image: /assets/images/work/console-setup/audience.webp
+    width: 960
+    height: 908
+    title_zh: "谁在安装和管理网络"
+    title_en: "Who sets up and runs the network"
+    alt: "以技术经验和使用需求为轴，标出家庭用户、小企业主、网管、服务商技术人员和企业 IT 管理员。"
+  flow:
+    image: /assets/images/work/console-setup/flow.webp
+    width: 1920
+    height: 781
+    title_zh: "安装引导的第一版线框图"
+    title_en: "First wireframes for setup"
+    alt: "从启动到配置完成的流程中，分别标出未插网线、未获取 IP 地址和无法联网三个分支。"
+  plug:
+    image: /assets/images/work/console-setup/plug.webp
+    width: 600
+    height: 603
+    title_zh: "连接 WAN 口"
+    title_en: "Connecting the WAN cable"
+    alt: "触控屏用箭头指出机身上的 WAN 口，并画出网线插头。"
+  modem:
+    image: /assets/images/work/console-setup/modem.webp
+    width: 600
+    height: 603
+    title_zh: "未获取 IP 地址"
+    title_en: "No IP address found"
+    alt: "屏幕显示调制解调器图示，提示重启后再试。"
+  isp:
+    image: /assets/images/work/console-setup/isp.webp
+    width: 600
+    height: 603
+    title_zh: "无法访问互联网"
+    title_en: "No internet connection"
+    alt: "联系运营商的提示下方列出 WAN、网关和 DNS 信息。"
+  manual:
+    image: /assets/images/work/console-setup/manual.webp
+    width: 880
+    height: 891
+    title_zh: "原来的添加流程"
+    title_en: "Manual discovery"
+    alt: "从主机列表右上角进入 Add Controller，跳到单独的搜索页面。"
+  nearby:
+    image: /assets/images/work/console-setup/nearby.webp
+    width: 880
+    height: 890
+    title_zh: "蓝牙自动发现"
+    title_en: "Bluetooth discovery"
+    alt: "列表上浮出新设备卡片，确认后原地显示连接进度。"
+  handoff:
+    image: /assets/images/work/console-setup/handoff.webp
+    width: 1344
+    height: 465
+    title_zh: "配置时的机身反馈"
+    title_en: "Setup progress on the console"
+    alt: "机身依次显示手机已连接、配置时请保持通电、配置完成。"
+  dashboard:
+    image: /assets/images/work/console-setup/dashboard.webp
+    width: 1700
+    height: 905
+    title_zh: "移动端监控首页改版"
+    title_en: "The mobile dashboard, before and after"
+    alt: "从左侧的笼统状态提示改为右侧的主机名称、网络质量、联网设备和流量排行。"
+  tap:
+    image: /assets/images/work/console-setup/tap.webp
+    width: 910
+    height: 496
+    title_zh: "方案 A：轻点返回"
+    title_en: "Option A: Tap to go back"
+    alt: "轻点进入吞吐量页面，再点位于曲线图中央的返回按钮。"
+  swipe:
+    image: /assets/images/work/console-setup/swipe.webp
+    width: 910
+    height: 496
+    title_zh: "方案 B：上滑返回"
+    title_en: "Option B: Swipe up to go back"
+    alt: "轻点进入吞吐量页面，上滑返回，数据曲线完整保留。"
+  ports:
+    image: /assets/images/work/console-setup/ports.webp
+    width: 2020
+    height: 951
+    title_zh: "从交换机找到单个端口"
+    title_en: "Finding a port on a UniFi switch"
+    alt: "沿以太网端口 1 至 48、1 至 12、1 至 3 逐级缩小范围，查看 2 号端口的收发速率和供电功率。"
+---
+{% assign figures = page.figures %}
+<div class="case-cover">
+  {% include case-image.html entry=figures.cover loading="eager" %}
+</div>
+<p class="case-zoom-note" data-zh="轻点图片放大，左右滑动查看细节" data-en="Tap an image to enlarge it. Swipe across wide views.">轻点图片放大，左右滑动查看细节</p>
+
+<div class="case-chapter case-intro">
+  <div class="case-copy">
+    <p class="lang-zh">电源接上了，网线也插好了。主机亮着白灯，等了一会儿，还是白灯。它还在启动，还是我把线插错了？</p>
+    <p class="lang-en" hidden>The power is on. The network cable is plugged in. The light on the console is white. A minute later, it’s still white. Is it starting up, or did I plug the cable into the wrong port?</p>
+    <p class="lang-zh">我在 Ubiquiti 做 UniFi Dream Machine Pro（UDM Pro）的安装体验设计时，先把自己放在第一次装机的人的位置上。从打开包装到网络跑起来，最容易让人停下来的，恰好是接完线、还没打开手机 App 的这几分钟。</p>
+    <p class="lang-en" hidden>When I worked on setup for the UniFi Dream Machine Pro (UDM Pro) at Ubiquiti, I walked through the process as someone installing it for the first time. The gap that stood out was the few minutes between plugging in the cables and opening the app.</p>
+  </div>
+  <div class="case-detail">
+    {% include case-image.html entry=figures.console %}
+    <div class="case-copy">
+      <h2 data-zh="关于 Ubiquiti 和 UDM Pro" data-en="Ubiquiti and the UDM Pro">关于 Ubiquiti 和 UDM Pro</h2>
+      <p class="lang-zh">Ubiquiti 是一家做网络基础设施的公司。旗下的 UniFi 产品线涵盖网络、安防和门禁，硬件和管理软件都由我们设计。</p>
+      <p class="lang-en" hidden>Ubiquiti builds network infrastructure. We designed both the hardware and the software for UniFi, its family of networking, video security and door access products.</p>
+      <p class="lang-zh">以一间办公室为例，UDM Pro 是把办公室接入互联网的网关，也是一台运行 UniFi OS 的主机。接上交换机和无线接入点，就能用 Network 管理办公室的网络。以后加了摄像头，同一台主机还能运行 Protect，管理录像。</p>
+      <p class="lang-en" hidden>In an office, the UDM Pro connects the network to the internet and runs UniFi OS. Network manages the switches and wireless access points. If the office adds cameras, the same console can run Protect to manage video recordings.</p>
+    </div>
+  </div>
+  <div class="case-detail">
+    {% include case-image.html entry=figures.audience %}
+    <div class="case-copy">
+      <h2 data-zh="面对的两类用户" data-en="Two types of users">面对的两类用户</h2>
+      <p class="lang-zh">家庭用户和小企业主可能只装这一次。我们想让没有 IT 背景的人也能自己装好，买企业级设备不必先找人上门。</p>
+      <p class="lang-en" hidden>Homeowners and small business owners might only do this once. We wanted them to be able to buy enterprise equipment and get it running without booking an installer.</p>
+      <p class="lang-zh">对服务商的技术人员和企业网管来说，装完设备只是开始。面对机柜里一排设备，他们更在意的是多久能查清哪台出了问题、哪根线连着的端口没有流量。</p>
+      <p class="lang-en" hidden>For service technicians and IT admins, installation is only the start. Facing a rack of equipment, what they care about most is how quickly they can tell which unit has an issue and which port isn’t carrying traffic.</p>
+    </div>
+  </div>
+</div>
+
+<section class="case-chapter">
+  <div class="case-copy">
+    <h2><span class="case-number">01</span><span data-zh="白灯和蓝灯之间缺失的状态" data-en="The missing states between white and blue">白灯和蓝灯之间缺失的状态</span></h2>
+    <p class="lang-zh">旧设备用白灯表示还没配置，蓝灯表示已经配好。我把开箱、接线、查说明书、打开 App 和日常维护画在一张旅程图上，才看到这两种颜色之间省掉了多少信息。</p>
+    <p class="lang-en" hidden>On the previous hardware, white meant unconfigured and blue meant configured. I mapped the journey from unboxing and cabling through reading the instructions, opening the app and maintaining the network. A lot was missing between those two colors.</p>
+    <p class="lang-zh">网线有没有插对口、主机有没有拿到 IP 地址、能不能上网，主机其实都能逐一检测，只是人站在旁边只能干等。我们把指示灯换成了一块小屏幕，先把每个检测结果画了出来。</p>
+    <p class="lang-en" hidden>The console could already check whether the cable was in the right port, whether it had an IP address and whether it could reach the internet, yet the person standing beside it could only wait. We replaced the LED with a small display and sketched a screen for each check.</p>
+  </div>
+  <figure class="case-wide">
+    {% include case-image.html entry=figures.flow %}
+    <figcaption data-zh="第一版线框图。沿着上方的路径可以完成配置，下方三个分支是安装可能停住的地方。" data-en="The top path leads to a working setup. The three branches below it show where installation can stall.">第一版线框图。沿着上方的路径可以完成配置，下方三个分支是安装可能停住的地方。</figcaption>
+  </figure>
+  <div class="case-copy">
+    <h3 data-zh="光提示“没拿到 IP 地址”还不够" data-en="“No IP address found” wasn’t enough">光提示“没拿到 IP 地址”还不够</h3>
+    <p class="lang-zh">第一版有个问题：我把设备能检测到的事都写出来了，读完还是不知道该做什么。比如第一次装机的人看到“No IP address found”，大概还得拿起手机搜一下。</p>
+    <p class="lang-en" hidden>My first pass described what the device knew but left the next step to the installer. Someone seeing “No IP address found” for the first time would probably have to look it up.</p>
+    <p class="lang-zh">第二版里，我给每种情况都补了一个具体动作。要插线，就把机身上那个口画出来。要找运营商，就把通话时可能用到的信息留在屏幕上。</p>
+    <p class="lang-en" hidden>In the next version I paired each problem with an action. If a cable was missing, we showed exactly where to plug it in. If someone needed to call their provider, we kept the relevant details on screen.</p>
+  </div>
+  <div class="case-states case-lcd">
+    <figure>
+      {% include case-image.html entry=figures.plug %}
+      <figcaption data-zh="没接上外网线。箭头指向背面的 WAN 口。" data-en="No cable detected. The arrow points to the WAN port on the back.">没接上外网线。箭头指向背面的 WAN 口。</figcaption>
+    </figure>
+    <figure>
+      {% include case-image.html entry=figures.modem %}
+      <figcaption data-zh="主机没拿到 IP 地址。提示先重启调制解调器。" data-en="No IP address. The screen suggests restarting the modem.">主机没拿到 IP 地址。提示先重启调制解调器。</figcaption>
+    </figure>
+    <figure>
+      {% include case-image.html entry=figures.isp %}
+      <figcaption data-zh="无法联网。提示联系运营商，并列出网络参数。" data-en="No internet access. The screen lists network details for a call to the provider.">无法联网。提示联系运营商，并列出网络参数。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="case-chapter">
+  <div class="case-copy">
+    <h2><span class="case-number">02</span><span data-zh="主机就绪后，让手机主动发现设备" data-en="Letting the phone find the console">主机就绪后，让手机主动发现设备</span></h2>
+    <p class="lang-zh">网络通了，机身屏幕会提示下载 UniFi Network。可打开旧版 App，首先看到的是一份主机列表。得先在右上角找到“添加主机”，再去另一个页面等它搜索。人和设备明明就在一起，还得先告诉手机去找。</p>
+    <p class="lang-en" hidden>Once online, the console prompted the user to download UniFi Network. The old app opened to a list of consoles. You had to find Add Controller in the top corner and wait on a separate search screen, even with the new device right in front of you.</p>
+    <p class="lang-zh">我把搜索这一步交给了 App。打开后，它通过蓝牙在附近查找新主机。发现设备，就在列表上弹出一张卡片。确认是眼前这台，点一下就可以开始配置。</p>
+    <p class="lang-en" hidden>I moved discovery into the background. When the app opens, it looks for nearby consoles over Bluetooth. A card appears over the list so you can check that it’s the right device and tap Setup.</p>
+  </div>
+  <div class="case-pair">
+    <figure>
+      {% include case-image.html entry=figures.manual %}
+      <figcaption>
+        <strong data-zh="以前：人找设备" data-en="Before: Start a search">以前：人找设备</strong>
+        <span data-zh="从列表进入搜索页，要等扫描结束才能看到结果。" data-en="Leave the list and wait for a scan before seeing the new device.">从列表进入搜索页，要等扫描结束才能看到结果。</span>
+      </figcaption>
+    </figure>
+    <figure>
+      {% include case-image.html entry=figures.nearby %}
+      <figcaption>
+        <strong data-zh="现在：确认附近的主机" data-en="After: Confirm a nearby device">现在：确认附近的主机</strong>
+        <span data-zh="发现和连接在同一张卡片上完成，原来的列表还在。" data-en="The same card shows discovery and connection progress without hiding the list.">发现和连接在同一张卡片上完成，原来的列表还在。</span>
+      </figcaption>
+    </figure>
+  </div>
+  <div class="case-copy">
+    <h3 data-zh="省掉不必要的配置步骤" data-en="Skipping unnecessary setup steps">省掉不必要的配置步骤</h3>
+    <p class="lang-zh">手机连上之后，机身屏幕会同步显示“手机已连接”，接着在 App 里完成主机命名和网络配置。已经登录的用户会直接跳过账号设置；如果办公室还没装无线接入点，App 也不会问 Wi-Fi 叫什么、密码是什么。</p>
+    <p class="lang-en" hidden>Once the phone connects, the console screen updates to “Phone connected,” and the installer names the console and configures the network in the app. Anyone already signed in skips account setup. If the office doesn’t have a wireless access point yet, the app skips the Wi-Fi name and password too.</p>
+    <p class="lang-zh">核对并提交设置后，手机可以放下了。机身屏幕会提醒用户保持通电，直到配置完成。</p>
+    <p class="lang-en" hidden>Once the installer has reviewed and submitted the settings, they can put the phone away. The console reminds them to keep the power on until setup is complete.</p>
+    <figure>
+      {% include case-image.html entry=figures.handoff %}
+      <figcaption data-zh="手机已连接、正在配置、配置完成。看一眼机身，就知道现在能不能走开。" data-en="Phone connected, setup in progress, setup complete. The console shows when it’s OK to leave.">手机已连接、正在配置、配置完成。看一眼机身，就知道现在能不能走开。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="case-chapter">
+  <div class="case-copy">
+    <h2><span class="case-number">03</span><span data-zh="装好之后，在机柜前直接看状态" data-en="Checking status at the rack after setup">装好之后，在机柜前直接看状态</span></h2>
+    <p class="lang-zh">回到那张旅程图，安装之后还有一个很相似的问题。人站在机柜前，想知道设备跑得怎么样，还是得掏出手机或打开电脑。既然主机有了屏幕，我想试试，能不能让网管直接在现场查到这些信息。</p>
+    <p class="lang-en" hidden>The journey map showed a familiar gap after setup. Standing in front of a rack, you still had to reach for a phone or laptop to check a device. Now that the console had a screen, I wanted to see how much an admin could find out right there.</p>
+    <h3 data-zh="小屏幕上的返回交互取舍" data-en="Back navigation trade-offs on a small screen">小屏幕上的返回交互取舍</h3>
+    <p class="lang-zh">屏幕只有 1.3 英寸，分辨率是 240 × 240 像素。给手指留出大约 120 × 120 像素的点击区域，一个按钮就占了四分之一。拿查看网络吞吐量来说，点进去容易，怎么退回来反倒成了难题。</p>
+    <p class="lang-en" hidden>The 1.3-inch display had just 240 × 240 pixels. A comfortable tap target of roughly 120 × 120 pixels took up a quarter of it. Opening a throughput chart was easy. Getting back out was the tricky part.</p>
+  </div>
+  <div class="case-pair">
+    <figure>
+      {% include case-image.html entry=figures.tap %}
+      <figcaption>
+        <strong data-zh="方案 A · 点按返回" data-en="A · Tap to go back">方案 A · 点按返回</strong>
+        <span data-zh="进和退都点屏幕中央，容易学，但返回按钮挡住了曲线。" data-en="Tap the center to enter and leave. It’s easy to learn, but the button covers the chart.">进和退都点屏幕中央，容易学，但返回按钮挡住了曲线。</span>
+      </figcaption>
+    </figure>
+    <figure>
+      {% include case-image.html entry=figures.swipe %}
+      <figcaption>
+        <strong data-zh="方案 B · 上滑返回" data-en="B · Swipe up to go back">方案 B · 上滑返回</strong>
+        <span data-zh="整块屏幕都能用来读数，代价是第一次用时不容易发现手势。" data-en="The chart gets the entire screen, but the gesture is harder to discover the first time.">整块屏幕都能用来读数，代价是第一次用时不容易发现手势。</span>
+      </figcaption>
+    </figure>
+  </div>
+  <div class="case-copy">
+    <p class="lang-zh">测试里，80% 的参与者认为可读性更重要。看吞吐量时，网管关心的是刚才那几秒有没有突然掉速。把曲线中间挡住，可能正好遮住了他要找的那段。我们最后选了上滑返回。</p>
+    <p class="lang-en" hidden>In testing, 80% of participants put readability first. An admin checking throughput might be looking for a brief drop in the last few seconds. A button in the middle could hide the very thing they came to see. We chose the swipe gesture.</p>
+    <h3 data-zh="在 48 口交换机上点准 2 号口" data-en="Tapping port 2 on a 48-port switch">在 48 口交换机上点准 2 号口</h3>
+    <p class="lang-zh">把这套交互用到交换机上，问题又变了。面前有 48 个以太网口，照着面板排在小屏幕上，手指根本点不准。我们按端口号分组，先选 1 至 12，再选 1 至 3，最后点 2 号口。</p>
+    <p class="lang-en" hidden>A switch posed a different problem. Mirroring all 48 Ethernet ports on a screen that small would make individual ports almost impossible to tap. We grouped them by number. Choose 1–12, then 1–3, then port 2.</p>
+  </div>
+  <figure class="case-wide">
+    {% include case-image.html entry=figures.ports %}
+    <figcaption data-zh="多点几次，换来每次都能点准。最后一屏显示 2 号口的收发速率和 PoE 供电功率。" data-en="Each extra tap gives the next target more room. The final view shows traffic in both directions and power delivered over Ethernet on port 2.">多点几次，换来每次都能点准。最后一屏显示 2 号口的收发速率和 PoE 供电功率。</figcaption>
+  </figure>
+  <div class="case-copy">
+    <h3 data-zh="回到手机首页，先交代哪台主机正常" data-en="Back on mobile, showing which console is healthy">回到手机首页，先交代哪台主机正常</h3>
+    <p class="lang-zh">旧版首页最显眼的一句话是“一切正常”，至于哪台主机正常，得再找一下。我把主机名放回页首，让第一次装机的人能先确认 Wi-Fi 和外网是否正常。网管再往下看，可以找到在线客户端，以及哪些设备和应用用了最多流量。</p>
+    <p class="lang-en" hidden>The old dashboard led with “Everything is great!” but gave little prominence to the device it was describing. I put the console name at the top, followed by Wi-Fi and internet health for a first-time installer. Further down, admins could check connected clients and see which devices and apps were using the most bandwidth.</p>
+  </div>
+  <figure class="case-wide">
+    {% include case-image.html entry=figures.dashboard %}
+    <figcaption data-zh="左边是旧版，右边是改版。把主机名称和网络状态放在前面，再按需要往下查。" data-en="Before on the left, after on the right. The console name and network status come first, with deeper details below as needed.">左边是旧版，右边是改版。把主机名称和网络状态放在前面，再按需要往下查。</figcaption>
+  </figure>
+</section>
+
+<section class="case-chapter">
+  <div class="case-copy">
+    <h2><span class="case-number">04</span><span data-zh="实测与上线数据" data-en="Testing and launch results">实测与上线数据</span></h2>
+    <p class="lang-zh">我们把 15 台全新的 UDM Pro 寄给公司人力资源部的同事，请他们自己试着装起来。参与的 15 个人都没有 IT 背景，其中 13 人独立完成了配置。</p>
+    <p class="lang-en" hidden>We sent 15 new UDM Pros to colleagues in HR and asked them to set up the devices on their own. None of the 15 had an IT background. Thirteen completed setup independently.</p>
+    <table class="case-scores">
+      <caption data-zh="线上配置数据 · 自 2020 年 2 月 Beta 上线至项目复盘" data-en="Setup figures from the February 2020 beta launch to project review">线上配置数据 · 自 2020 年 2 月 Beta 上线至项目复盘</caption>
+      <tbody>
+        <tr><th scope="row" data-zh="成功配置次数" data-en="Successful setups">成功配置次数</th><td>23,100</td></tr>
+        <tr><th scope="row" data-zh="平均配置用时（分:秒）" data-en="Average setup time (m:ss)">平均配置用时（分:秒）</th><td>5:35</td></tr>
+        <tr><th scope="row" data-zh="平均用时较旧版缩短" data-en="Reduction in average setup time">平均用时较旧版缩短</th><td>58%</td></tr>
+      </tbody>
+    </table>
+    <p class="lang-zh">有一条用户反馈我印象很深：对方一开机就遇到主机没拿到 IP 地址，按照屏幕提示重启了调制解调器，后面就一路顺利了。</p>
+    <p class="lang-en" hidden>One piece of feedback stayed with me: right at power-up, a user’s console couldn’t get an IP address, so they followed the on-screen prompt to restart the modem, and the rest went smoothly.</p>
+    <p class="lang-zh">那正是第一版线框图里，我只写了“没拿到 IP 地址”的地方。</p>
+    <p class="lang-en" hidden>That was the exact spot where my first wireframe had stopped at “No IP address found.”</p>
+  </div>
+</section>

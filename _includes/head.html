@@ -28,6 +28,9 @@
   <link rel="stylesheet" href="{{ '/assets/css/editorial-tokens.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   <link rel="stylesheet" href="{{ '/assets/css/edition.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+  {% if page.layout == 'work-case' or page.url == '/work/' %}
+  <link rel="stylesheet" href="{{ '/assets/css/work.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+  {% endif %}
   <link rel="icon" href="{{ '/assets/images/favicon.svg' | relative_url }}?v=5" type="image/svg+xml">
   <link rel="alternate icon" href="{{ '/assets/images/favicon.png' | relative_url }}?v=5" type="image/png">
   <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="{{ '/feed.xml' | relative_url }}">

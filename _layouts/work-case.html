@@ -1,0 +1,48 @@
+---
+layout: default
+---
+{% assign projects = site.data.works.works %}
+{% assign project = projects | where: "slug", page.work_id | first %}
+{% assign next_project = projects | where: "slug", page.next_work | first %}
+<article class="work-case wrap" data-content-slug="{{ project.slug | escape }}">
+  <header class="case-heading">
+    <a href="{{ '/work/' | relative_url }}#{{ project.slug }}" class="case-back">
+      <span aria-hidden="true">←</span>
+      <span data-zh="返回作品" data-en="All projects">返回作品</span>
+    </a>
+    <div class="case-masthead">
+      <div>
+        <h1 lang="en">{{ project.title | escape }}</h1>
+        <p class="case-deck" data-zh="{{ page.deck | escape }}" data-en="{{ page.deck_en | escape }}">{{ page.deck | escape }}</p>
+      </div>
+      <div class="case-byline">
+        <strong>{{ page.company | escape }}</strong>
+        <span data-zh="{{ page.role | escape }}" data-en="{{ page.role_en | escape }}">{{ page.role | escape }}</span>
+      </div>
+    </div>
+  </header>
+
+  {{ content }}
+
+  <footer class="case-end">
+    {% if page.next_work and next_project %}
+      {% assign next_detail = site.pages | where: "work_id", next_project.slug | first %}
+      <a class="case-next" data-work-next="{{ next_project.slug | escape }}" href="{% if next_detail %}{{ next_detail.url | relative_url }}{% else %}{{ '/work/' | relative_url }}#{{ next_project.slug }}{% endif %}">
+        <span>
+          <span class="case-label" data-zh="下一个项目" data-en="Next project">下一个项目</span>
+          <strong lang="en">{{ next_project.title | escape }}</strong>
+        </span>
+        <span aria-hidden="true">→</span>
+      </a>
+    {% else %}
+      <a class="work-case-link case-return" href="{{ '/work/' | relative_url }}#{{ project.slug }}">
+        <span data-zh="返回作品列表" data-en="All projects">返回作品列表</span>
+        <span aria-hidden="true">↑</span>
+      </a>
+    {% endif %}
+    <a class="work-case-link" href="mailto:{{ site.email }}" data-track-cta data-cta-type="contact_email" data-placement="work_contact">
+      <span data-zh="发邮件与我交流" data-en="Email me about this project">发邮件与我交流</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </footer>
+</article>

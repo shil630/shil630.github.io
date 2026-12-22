@@ -23,7 +23,7 @@
             </a>
           </li>
           <li>
-            <a href="{{ '/work/' | relative_url }}"{% if page.url contains 'work' %} class="active" aria-current="page"{% endif %}>
+            <a href="{{ '/work/' | relative_url }}"{% if page.url == '/work/' %} class="active" aria-current="page"{% elsif page.layout == 'work-case' %} class="active" aria-current="location"{% endif %}>
               <span data-en="Work" data-zh="作品">作品</span>
             </a>
           </li>

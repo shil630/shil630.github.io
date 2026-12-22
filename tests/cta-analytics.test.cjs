@@ -43,6 +43,51 @@ test('GTM-only page: one standard Google command per click, no raw URL, referrer
   assert.equal(queue.length, 3);
 });
 
+test('work events distinguish entry and onward click, and count a visible end only once', () => {
+  const listeners = {};
+  const node = (slug, target, key) => ({
+    closest: () => ({ getAttribute: () => slug }),
+    getAttribute: () => target,
+    addEventListener(name, fn) { listeners[key] = fn; }
+  });
+  const footer = node('site-manager');
+  const elements = {
+    '[data-work-open]': [node('work', 'site-manager', 'open')],
+    '[data-work-next]': [node('site-manager', 'console-setup', 'next')],
+    '.work-case .case-end': [footer]
+  };
+  const document = {
+    currentScript: { getAttribute: key => key === 'data-measurement-id' ? id : null },
+    querySelectorAll: selector => elements[selector] || [],
+    addEventListener(key, fn) { listeners[key] = fn; },
+    removeEventListener(key) { delete listeners[key]; }
+  };
+  const window = {
+    location: { origin: 'https://shiliang.me', pathname: '/work/', search: '?private' },
+    IntersectionObserver: class {
+      constructor(fn) { listeners.observe = fn; }
+      observe(target) { assert.equal(target, footer); }
+      disconnect() { delete listeners.observe; }
+    }
+  };
+  vm.runInNewContext(source, { window, document, URL, URLSearchParams });
+  listeners.open();
+  listeners.observe([{ isIntersecting: true, intersectionRatio: 0.2 }]);
+  document.hidden = true;
+  listeners.observe([{ isIntersecting: true, intersectionRatio: 0.8 }]);
+  assert.equal(window.dataLayer.length, 1);
+  document.hidden = false;
+  listeners.visibilitychange();
+  assert.equal(listeners.observe, undefined);
+  assert.equal(listeners.visibilitychange, undefined);
+  listeners.next();
+  assert.deepEqual(Array.from(window.dataLayer, ([, name, p]) => [name, p.content_slug, p.next_slug]), [
+    ['work_case_open', 'site-manager', undefined],
+    ['work_case_complete', 'site-manager', undefined],
+    ['work_next_click', 'site-manager', 'console-setup']
+  ]);
+});
+
 test('tool footer and sidebar clicks use the tool slug without triggering tool actions', () => {
   for (const tool of ['investment-checklist', 'preflop-range', 'wechat-formatter']) {
     const placement = tool === 'wechat-formatter' ? 'tool_sidebar' : 'tool_footer';

@@ -51,7 +51,34 @@
   ]
 }
 </script>
-{% elsif page.layout == 'post' or page.layout == 'topic' %}
+{% elsif page.layout == 'post' or page.layout == 'topic' or page.layout == 'work-case' %}
+{% if page.layout == 'work-case' %}
+{% assign case_project = site.data.works.works | where: "slug", page.work_id | first %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CreativeWork",
+  "@id": "{{ page.url | absolute_url }}#case-study",
+  "mainEntityOfPage": {{ page.url | absolute_url | jsonify }},
+  "url": {{ page.url | absolute_url | jsonify }},
+  "name": {{ page.title | jsonify }},
+  "alternateName": {{ page.title_en | jsonify }},
+  "description": {{ page.description | jsonify }},
+  "inLanguage": ["zh-CN", "en"],
+  "image": {{ page.image.path | absolute_url | jsonify }},
+  "genre": "UX case study",
+  "keywords": {{ case_project.tags | jsonify }},
+  "author": { {% include author-identity.html %} },
+  "creditText": {{ page.role | prepend: "石亮 · " | jsonify }},
+  "about": {
+    "@type": "Product",
+    "name": {{ page.product | jsonify }},
+    "brand": { "@type": "Organization", "name": {{ page.company | jsonify }} }
+  },
+  "isPartOf": { "@type": "CollectionPage", "@id": "{{ '/work/' | absolute_url }}", "name": "UX 作品集" }
+}
+</script>
+{% endif %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -67,8 +94,13 @@
     {
       "@type": "ListItem",
       "position": 2,
+      {% if page.layout == 'work-case' %}
+      "name": "作品",
+      "item": "{{ '/work/' | absolute_url }}"
+      {% else %}
       "name": "文章",
       "item": "{{ '/archive/' | absolute_url }}"
+      {% endif %}
     },
     {
       "@type": "ListItem",

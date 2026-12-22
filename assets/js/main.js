@@ -281,7 +281,7 @@
     return true;
   }
 
-  /* ---------- Work enquiries until individual case studies are available ---------- */
+  /* ---------- Work enquiries ---------- */
   var workDialog = document.getElementById("work-dialog");
   var workTitle = document.getElementById("work-dialog-title");
   var workMail = workDialog && workDialog.querySelector("a.work-contact-btn");
@@ -308,7 +308,7 @@
     });
   }
 
-  /* ---------- Native <dialog> Lightbox (article diagrams) ---------- */
+  /* ---------- Native <dialog> Lightbox (case studies + article diagrams) ---------- */
   var lightbox = document.getElementById("image-lightbox");
   if (wireTopLayerDialog(lightbox, document.getElementById("lightbox-close"))) {
     var lightboxImg = document.getElementById("lightbox-img");
@@ -328,7 +328,33 @@
         lightboxSub.hidden = !opts.subtitle;
       }
       lightbox.showModal();
+      if (opts.caseStudy && lightboxImg && lightboxImg.parentElement) {
+        // A wide case-study image may have been panned in the previous preview.
+        lightboxImg.parentElement.scrollLeft = 0;
+      }
     }
+
+    document.querySelectorAll(".work-case .media-zoom-btn[data-lightbox-src]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var title = btn.getAttribute("data-lightbox-title-" + uiLang) || "";
+        var subtitle = btn.getAttribute("data-lightbox-sub-" + uiLang) || "";
+        // Native dialog close restores the opener; Safari does not focus buttons on mouse click.
+        btn.focus({ preventScroll: true });
+        openLightbox({
+          src: btn.getAttribute("data-lightbox-src"),
+          alt: btn.getAttribute("data-lightbox-alt") || title,
+          title: title,
+          subtitle: subtitle,
+          caseStudy: true
+        });
+        if (lightbox.open && window.siteAnalytics) {
+          window.siteAnalytics.track("work_image_zoom", {
+            content_slug: window.siteAnalytics.contentSlug(btn),
+            image_id: btn.getAttribute("data-work-image")
+          });
+        }
+      });
+    });
 
     document.querySelectorAll(".prose img").forEach(function (img) {
       if (img.classList.contains("about-avatar") || img.classList.contains("decision-figure") || img.closest("a")) return;

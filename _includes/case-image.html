@@ -1,0 +1,12 @@
+{% assign preview = include.entry %}
+{% assign title_zh = preview.title_zh | default: preview.title %}
+{% assign title_en = preview.title_en | default: preview.title %}
+<button type="button" class="media-zoom-btn" aria-haspopup="dialog"
+        data-work-image="{{ preview.image | split: '/' | last | split: '.' | first | escape }}"
+        data-lightbox-src="{{ preview.image | relative_url }}" data-lightbox-alt="{{ preview.alt | escape }}"
+        data-lightbox-title-zh="{{ title_zh | escape }}" data-lightbox-title-en="{{ title_en | escape }}"
+        data-lightbox-sub-zh="{{ preview.subtitle_zh | default: preview.eyebrow_zh | escape }}" data-lightbox-sub-en="{{ preview.subtitle_en | default: preview.eyebrow_en | escape }}"
+        aria-label="放大检视：{{ title_zh | escape }}" data-aria-label-zh="放大检视：{{ title_zh | escape }}" data-aria-label-en="Enlarge: {{ title_en | escape }}">
+  <img src="{{ preview.image | relative_url }}" alt="{{ preview.alt | escape }}"{% if preview.width and preview.height %} width="{{ preview.width }}" height="{{ preview.height }}"{% endif %} loading="{{ include.loading | default: 'lazy' }}" decoding="async">
+  <span class="media-zoom-hint" aria-hidden="true" data-en="Enlarge" data-zh="放大检视">放大检视</span>
+</button>

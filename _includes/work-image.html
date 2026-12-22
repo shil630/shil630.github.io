@@ -1,10 +1,14 @@
 {% assign preview = include.entry %}
+{% unless include.detail %}
 {% assign title_zh = preview.title_zh | default: preview.title %}
 {% assign title_en = preview.title_en | default: preview.title %}
 <button type="button" hidden class="work-request" aria-haspopup="dialog" aria-controls="work-dialog"
         data-title-zh="{{ title_zh | escape }}" data-title-en="{{ title_en | escape }}"
         aria-label="索取详情：{{ title_zh | escape }}" data-aria-label-zh="索取详情：{{ title_zh | escape }}" data-aria-label-en="Request Details: {{ title_en | escape }}"></button>
+{% endunless %}
 <div class="{{ include.media }}">
   <img src="{{ preview.image | relative_url }}" alt="{{ preview.alt | escape }}" loading="{{ include.loading | default: 'lazy' }}" decoding="async">
+  {% unless include.detail %}
   <span class="work-request-hint" aria-hidden="true" data-en="Request Details" data-zh="索取详情">索取详情</span>
+  {% endunless %}
 </div>

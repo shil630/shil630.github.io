@@ -124,6 +124,11 @@ require "date"
 
 build_dir = ARGV.fetch(0)
 
+case_routes = {
+  "site-manager" => "/work/console-setup/",
+  "console-setup" => "/work/protect-redesign/",
+  "protect-redesign" => nil
+}
 required_pages = {
   "首页" => "index.html",
   "作品页" => "work/index.html",
@@ -137,6 +142,7 @@ required_pages = {
   "llms" => "llms.txt",
   "llms_full" => "llms-full.txt"
 }
+case_routes.each_key { |slug| required_pages["作品详情 #{slug}"] = "work/#{slug}/index.html" }
 
 missing = required_pages.filter_map do |label, relative_path|
   label unless File.file?(File.join(build_dir, relative_path))
@@ -161,7 +167,7 @@ redirects = {
 sitemap = Nokogiri::XML(File.read(File.join(build_dir, "sitemap.xml"))) { |cfg| cfg.strict.nonet }
 urls = sitemap.remove_namespaces!.xpath("/urlset/url/loc").map(&:text)
 assert!(urls.uniq == urls, "sitemap 存在重复 URL")
-%w[/ /about/ /archive/ /work/ /tools/].each do |path|
+(%w[/ /about/ /archive/ /work/ /tools/] + case_routes.keys.map { |slug| "/work/#{slug}/" }).each do |path|
   assert!(urls.include?(origin + path), "sitemap 缺少 #{path}")
 end
 config = YAML.safe_load(File.read("_config.yml"), aliases: true)
@@ -278,12 +284,85 @@ entries = portfolio.fetch("works") + portfolio.fetch("capabilities")
 cards = work_doc.css(".work-item, .capability-item")
 assert!(cards.size == entries.size && !cards.empty?, "作品卡片数量与数据不符")
 cards.zip(entries).each do |card, entry|
+  slug = entry["slug"]
+  case_links = card.css("a.work-case-link")
+  expected_links = case_routes.key?(slug) ? ["/work/#{slug}/"] : []
+  assert!(case_links.map { |link| link["href"] } == expected_links, "作品卡案例入口不匹配：#{entry['title'] || entry['title_zh']}")
+  assert!(card.css(".media-zoom-btn, [data-lightbox-src]").empty?, "作品卡内不得使用灯箱")
+  if case_routes.key?(slug)
+    assert!(case_links.first["data-work-open"] == slug, "#{slug} 作品入口埋点不匹配")
+    assert!(card.css('.work-request, .work-request-hint, [aria-controls="work-dialog"]').empty?, "#{slug} 有案例详情，不应显示索取详情弹窗入口或提示")
+    next
+  end
   buttons = card.css('button.work-request[hidden][aria-controls="work-dialog"][aria-haspopup="dialog"]')
-  assert!(buttons.size == 1 && card.css(".media-zoom-btn, [data-lightbox-src]").empty?, "作品卡必须只有一个详情入口")
+  assert!(buttons.size == 1 && card.css(".work-request-hint").size == 1, "无案例页的作品卡必须保留唯一索取详情入口和提示")
   %w[zh en].each do |lang|
     expected = entry["title_#{lang}"] || entry["title"]
     assert!(expected && buttons.first["data-title-#{lang}"] == expected, "作品弹窗标题不匹配：#{expected}")
   end
+end
+assert!(work_doc.css('dialog#work-dialog').size == 1, "作品页缺少唯一索取详情弹窗")
+case_routes.each do |slug, next_path|
+  path = "/work/#{slug}/"
+  entry = portfolio.fetch("works").find { |work| work["slug"] == slug }
+  assert!(entry, "#{path} 缺少作品数据")
+  doc = Nokogiri::HTML(File.read(File.join(build_dir, path, "index.html"), encoding: "UTF-8"))
+  article = doc.at_css("article.work-case")
+  share = "/assets/images/work/#{slug}/og.jpg"
+  check_share!(doc, share, origin, build_dir, path)
+  assert!(doc.at_css('meta[property="og:image:alt"]')&.[]("content").to_s.start_with?(entry["title"]) &&
+          doc.at_css('meta[name="twitter:card"], meta[property="twitter:card"]')&.[]("content") == "summary_large_image", "#{path} 分享图描述或大图卡片错误")
+  schemas = doc.css('script[type="application/ld+json"]').map { |n| JSON.parse(n.text) }
+  cases = schemas.select { |item| item["@type"] == "CreativeWork" }
+  work = cases.first
+  assert!(cases.one? && work["mainEntityOfPage"] == origin + path && work["image"] == origin + share &&
+          work["name"].start_with?(entry["title"]) && work["description"] == doc.at_css('meta[name="description"]')["content"] &&
+          work["keywords"] == entry["tags"] && work.dig("isPartOf", "@id") == origin + "/work/", "#{path} 案例结构化数据与页面不符")
+  check_author!(work["author"], path)
+  trail = schemas.find { |item| item["@type"] == "BreadcrumbList" }
+  assert!(trail && trail["itemListElement"].map { |crumb| crumb["item"] } == [origin + "/", origin + "/work/", origin + path],
+          "#{path} 作品面包屑不完整")
+  assert!(article && article["data-content-slug"] == slug && article.at_css(".case-end") &&
+          article.css(".media-zoom-btn").all? { |btn| btn["data-work-image"].to_s.match?(/\A[a-z0-9-]+\z/) },
+          "#{path} 案例埋点缺少标识")
+  assert!(article && doc.css("h1").size == 1 && article.at_css("h1")&.text.to_s.strip == entry["title"],
+          "#{path} 缺少完整案例及唯一 H1 标题")
+  assert!(article.css("a.case-back").map { |link| link["href"] } == ["/work/##{slug}"] &&
+          work_doc.at_css(%(article.work-item[id="#{slug}"])), "#{path} 缺少返回作品的有效入口")
+  next_links = Array(next_path)
+  assert!(article.css("[data-work-next]").map { |link| link["data-work-next"] } == next_links.map { |url| url.split("/").last },
+          "#{path} 下一个项目埋点不匹配")
+  assert!(article.css(".case-next").size == next_links.size &&
+          article.css("a.case-next").map { |link| link["href"] } == next_links, "#{path} 下一个项目入口错误")
+  unless next_path
+    assert!(article.css("footer.case-end a.case-return").map { |link| link["href"] } == ["/work/##{slug}"],
+            "#{path} 缺少末篇返回作品列表入口")
+  end
+  contact_links = article.css('footer.case-end a.work-case-link[data-track-cta][data-cta-type="contact_email"][data-placement="work_contact"]')
+  assert!(contact_links.map { |link| link["href"] } == ["mailto:#{config.fetch('email')}"], "#{path} 缺少底部邮件交流入口")
+  chapters = article.css("section.case-chapter").select { |section| section.at_css("h2 .case-number") }
+  assert!(chapters.size == 4, "#{path} 应保留四个案例主章节")
+  chapters.each do |section|
+    heading = section.at_css("h2 [data-zh][data-en]")
+    assert!(heading && %w[data-zh data-en].all? { |key| !heading[key].to_s.strip.empty? },
+            "#{path} 案例主章节缺少双语标题")
+    zh, en = section.css(".lang-zh"), section.css(".lang-en")
+    assert!(!zh.empty? && zh.size == en.size && (zh.to_a + en.to_a).all? { |node| !node.text.strip.empty? },
+            "#{path} 案例主章节正文双语缺失或不完整：#{heading.text}")
+  end
+  images = article.css("img")
+  assert!(!images.empty?, "#{path} 缺少案例图")
+  images.each do |img|
+    src = img["src"].to_s.split(/[?#]/).first.to_s
+    assert!(!img["alt"].to_s.strip.empty?, "#{path} 案例图缺少 alt：#{src}")
+    asset = File.join(build_dir, src)
+    assert!(src.start_with?("/assets/images/") && !src.split("/").include?("..") && File.file?(asset),
+            "#{path} 案例图缺少本地资源：#{src}")
+    size = dimensions(asset)
+    assert!(size.size == 2 && size.all?(&:positive?) && [img["width"], img["height"]] == size.map(&:to_s),
+            "#{path} 案例图尺寸缺失或与实际尺寸不符：#{src}")
+  end
+  puts "✓ #{path} 双语案例章节、详情路由与 #{images.size} 张本地案例图及尺寸正常"
 end
 mime = { ".jpg" => "image/jpeg", ".jpeg" => "image/jpeg", ".png" => "image/png" }.fetch(File.extname(default_image).downcase)
 assert!(home_doc.at_css('meta[property="og:image:type"]')&.[]("content") == mime, "默认分享图 MIME 不匹配")
@@ -518,6 +597,10 @@ assert!(llms.scan(%r{https://shiliang\.me/posts/\d{4}/\d{2}/\d{2}/}).size >= 5, 
 assert!(!llms.include?("{%") && !llms.include?("{{"), "llms.txt 存在未渲染 Liquid")
 
 llms_full = File.read(File.join(build_dir, "llms-full.txt"), encoding: "UTF-8")
+case_routes.each_key do |slug|
+  url = "#{origin}/work/#{slug}/"
+  assert!([llms, llms_full].all? { |index| index.include?(url) }, "#{url} 未进入两个 AI 索引")
+end
 assert!(llms_full.valid_encoding? && llms_full.start_with?("# 石亮正EV — 完整语料索引"), "llms-full.txt 生产文件应为无 BOM 的 UTF-8，首行须为主标题")
 assert!(llms_full.include?("https://shiliang.me/tools/investment-checklist/"), "llms-full.txt 缺少工具条目")
 assert!(llms_full.scan(%r{https://shiliang\.me/posts/\d{4}/\d{2}/\d{2}/}).size >= 5, "llms-full.txt 文章全文索引少于预期")

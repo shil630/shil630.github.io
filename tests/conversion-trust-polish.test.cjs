@@ -166,7 +166,7 @@ function bootCopyRuntime({
     context.CommandEvent = mockWindow.CommandEvent;
   }
 
-  if (setup) setup({ byId, doc: mockDocument, copyBtn, emailTarget });
+  if (setup) setup({ byId, doc: mockDocument, copyBtn, emailTarget, win: mockWindow });
   vm.runInNewContext(mainJs, context);
 
   return {
@@ -258,6 +258,28 @@ function bootWork({ missing, ...options } = {}) {
   const copy = () => dispatch('command', { command: '--copy', source: runtime.copyBtn, target: runtime.emailTarget });
   return { ...runtime, cards, dialog, title, mail, palette, image, lightbox, dispatch, copy };
 }
+
+test('only an opened case lightbox reports a zoom, with stable IDs instead of the image URL', () => {
+  const dialog = createMockElement('dialog');
+  const button = createMockElement('button', { attrs: {
+    'data-lightbox-src': '/screen.webp?private', 'data-work-image': 'screen'
+  } });
+  const events = [];
+  dialog.showModal = () => {};
+  bootCopyRuntime({ setup({ byId, doc, win }) {
+    byId['image-lightbox'] = dialog;
+    doc.querySelectorAll = selector => selector.startsWith('.work-case ') ? [button] : [];
+    win.siteAnalytics = {
+      contentSlug: () => 'site-manager',
+      track: (name, params) => events.push([name, { ...params }])
+    };
+  } });
+  button.emit('click');
+  assert.equal(events.length, 0);
+  dialog.showModal = () => { dialog.open = true; };
+  button.emit('click');
+  assert.deepEqual(events, [['work_image_zoom', { content_slug: 'site-manager', image_id: 'screen' }]]);
+});
 
 test('work requests localize the title and replace rather than append the encoded subject', () => {
   for (const lang of ['zh', 'en']) {

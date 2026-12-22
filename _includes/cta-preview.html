@@ -22,12 +22,12 @@
     };
     panel.append(label, close);
     document.body.appendChild(panel);
-    label.textContent = last.text || "本地验收 · 请点击专题或工具卡片";
+    label.textContent = last.text || "本地验收 · 请点击作品、专题或工具卡片";
     var original = window.siteAnalytics.track;
     window.siteAnalytics.track = function (name, params) {
-      if (name !== "cta_click") return original(name, params);
+      if (name !== "cta_click" && !name.startsWith("work_")) return original(name, params);
       last.text = "本地 #" + (++last.count) + " " + name + " · " +
-        [params.cta_type, params.placement, params.content_slug].join(" / ");
+        [params.cta_type, params.placement, params.content_slug, params.image_id, params.next_slug].filter(Boolean).join(" / ");
       label.textContent = last.text;
       try { sessionStorage.setItem(key, JSON.stringify(last)); } catch (_) {}
     };

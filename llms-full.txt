@@ -26,6 +26,8 @@ sitemap: false
 {% endfor -%}
 - 工具目录：{{ '/tools/' | absolute_url }}
 
+{% include work-index.md full=true %}
+
 ---
 
 ## 二、交互决策工具 (Interactive Web Tools)
