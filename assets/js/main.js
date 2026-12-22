@@ -283,17 +283,26 @@
 
   /* ---------- Work enquiries until individual case studies are available ---------- */
   var workDialog = document.getElementById("work-dialog");
-  if (wireTopLayerDialog(workDialog, document.getElementById("work-dialog-close"))) {
-    var workTitle = document.getElementById("work-dialog-title");
-    var workMail = workDialog.querySelector("a");
-    var mailto = workMail.getAttribute("href");
+  var workTitle = document.getElementById("work-dialog-title");
+  var workMail = workDialog && workDialog.querySelector("a.work-contact-btn");
+  var mailto = workMail && workMail.getAttribute("href");
+  if (workTitle && mailto && wireTopLayerDialog(workDialog, document.getElementById("work-dialog-close"))) {
+    var workCopy = workDialog.querySelector(".copy-email-btn");
+    workDialog.addEventListener("close", function () {
+      if (!workDialog.open) resetCopyState(workCopy);
+    });
     document.querySelectorAll(".work-request").forEach(function (btn) {
+      if (!btn.getAttribute("data-title-zh") && !btn.getAttribute("data-title-en")) return;
       btn.hidden = false;
       btn.addEventListener("click", function () {
-        var title = btn.getAttribute("data-title-" + uiLang);
+        var title = btn.getAttribute("data-title-" + uiLang) || btn.getAttribute("data-title-zh") || btn.getAttribute("data-title-en");
         var subject = (uiLang === "en" ? "Project Details: " : "想了解作品详情：") + title;
+        resetCopyState(workCopy);
         workTitle.textContent = title;
+        workTitle.lang = uiLang;
         workMail.href = mailto + "?subject=" + encodeURIComponent(subject);
+        // Only reserve a gutter if locking scroll would remove an existing one.
+        workDialog.toggleAttribute("data-gutter", window.innerWidth > document.documentElement.clientWidth);
         workDialog.showModal();
       });
     });
@@ -943,20 +952,23 @@
   }
 
   /* ---------- Copy buttons (Invoker Commands + progressive fallback) ---------- */
-  var copyTimers = typeof WeakMap === "function" ? new WeakMap() : null;
+  var copyRequests = new WeakMap();
   var lastCopyMessage = "";
 
-  function legacyCopy(text) {
+  function legacyCopy(text, button) {
     if (!document.body || typeof document.execCommand !== "function") return false;
     var previousFocus = document.activeElement;
     var field = document.createElement("textarea");
     field.value = text;
     field.setAttribute("readonly", "");
     field.style.cssText = "position:fixed;inset-block-start:0;opacity:0";
-    var modal = previousFocus && previousFocus.closest && previousFocus.closest("dialog[open]");
+    // Pointer activation may leave focus on body, which is inert outside a modal.
+    var modal = button.closest("dialog[open]");
+    if (modal && !modal.contains(previousFocus)) previousFocus = button;
     (modal || document.body).appendChild(field);
-    field.select();
     try {
+      field.select();
+      if (field.setSelectionRange) field.setSelectionRange(0, text.length);
       return document.execCommand("copy");
     } catch (e) {
       return false;
@@ -972,15 +984,18 @@
     }
   }
 
-  function reportCopyState(button, ok) {
+  function resetCopyState(button) {
     if (!button) return;
-    var tip = button.nextElementSibling;
-    if (copyTimers) {
-      clearTimeout(copyTimers.get(button));
-    }
+    var request = copyRequests.get(button);
+    if (request) clearTimeout(request.timer);
+    copyRequests.delete(button);
     button.removeAttribute("data-copied");
     button.removeAttribute("data-failed");
+    if (button.nextElementSibling) button.nextElementSibling.textContent = "";
+  }
 
+  function reportCopyState(button, request, ok) {
+    var tip = button.nextElementSibling;
     var lang = uiLang;
     var message = ok
       ? (lang === "en" ? "Copied" : "已复制")
@@ -990,26 +1005,22 @@
     }
     lastCopyMessage = message;
 
-    if (tip) tip.textContent = "";
     void button.offsetWidth;
     button.setAttribute(ok ? "data-copied" : "data-failed", "");
 
     if (tip) {
       if (typeof window.requestAnimationFrame === "function") {
         window.requestAnimationFrame(function () {
-          tip.textContent = message;
+          if (copyRequests.get(button) === request) tip.textContent = message;
         });
       } else {
         tip.textContent = message;
       }
     }
 
-    var timer = setTimeout(function () {
-      button.removeAttribute("data-copied");
-      button.removeAttribute("data-failed");
-      if (tip) tip.textContent = "";
+    request.timer = setTimeout(function () {
+      resetCopyState(button);
     }, 2200);
-    if (copyTimers) copyTimers.set(button, timer);
   }
 
   function copyFromTarget(button, target) {
@@ -1020,19 +1031,25 @@
     var text = (raw || "").trim();
     if (!text) return;
 
+    resetCopyState(button);
+    var request = {};
+    copyRequests.set(button, request);
+    var dialog = button.closest("dialog");
+    function finish(copied) {
+      // A late clipboard response must not change a reopened dialog or steal focus.
+      if (copyRequests.get(button) !== request || (dialog && !dialog.open)) return;
+      reportCopyState(button, request, copied || legacyCopy(text, button));
+    }
     if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
       try {
         Promise.resolve(navigator.clipboard.writeText(text)).then(
-          function () { reportCopyState(button, true); },
-          function () { reportCopyState(button, legacyCopy(text)); }
+          function () { finish(true); },
+          function () { finish(false); }
         );
         return;
-      } catch (e) {
-        reportCopyState(button, legacyCopy(text));
-        return;
-      }
+      } catch (e) { /* Synchronous denial: fall through to legacy copy. */ }
     }
-    reportCopyState(button, legacyCopy(text));
+    finish(false);
   }
 
   if ("CommandEvent" in window) {

@@ -55,9 +55,9 @@ image: "/assets/images/work/og.jpg"
     <p id="work-dialog-note" data-en="Email me to learn more about this project and the design decisions behind it." data-zh="想了解这个项目的设计过程和细节，欢迎给我发邮件。">想了解这个项目的设计过程和细节，欢迎给我发邮件。</p>
     <span id="work-dialog-email">{{ site.email | escape }}</span>
     <div class="work-dialog-actions">
-      <a class="work-contact-btn" href="mailto:{{ site.email | escape }}" data-en="Send Email" data-zh="发邮件">发邮件</a>
+      <a class="work-contact-btn" href="mailto:{{ site.email | escape }}" data-track-cta data-cta-type="contact_email" data-placement="work_dialog" data-en="Send Email" data-zh="发邮件">发邮件</a>
       <span class="copy-action">
-        <button type="button" class="copy-email-btn copy-email-btn--pill" command="--copy" commandfor="work-dialog-email">
+        <button type="button" class="copy-email-btn copy-email-btn--pill" command="--copy" commandfor="work-dialog-email" data-track-cta data-cta-type="copy_email" data-placement="work_dialog">
           <span class="copy-btn-text" data-en="Copy Email" data-zh="复制邮箱">复制邮箱</span>
         </button>
         <span class="copy-status" role="status"></span>

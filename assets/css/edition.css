@@ -367,6 +367,7 @@
   border-radius: inherit;
 }
 html:has(.work-dialog[open]) { overflow: hidden; }
+html:has(.work-dialog[open][data-gutter]) { scrollbar-gutter: stable; }
 .work-dialog {
   width: min(430px, 100% - 32px);
   max-width: none;
@@ -380,7 +381,13 @@ html:has(.work-dialog[open]) { overflow: hidden; }
   background: var(--bg);
   color: var(--fg);
 }
-.work-dialog::backdrop { background: rgb(20 18 16 / 46%); }
+.work-dialog::backdrop { background: rgb(20 18 16 / 46%); overscroll-behavior: contain; }
+.work-dialog .lightbox-close { position: relative; }
+.work-dialog .lightbox-close::after {
+  content: "";
+  position: absolute;
+  inset: -7px; /* 30px padding box + 14px, keep the visible circle at 32px. */
+}
 .work-dialog-header {
   display: flex;
   justify-content: space-between;
@@ -404,6 +411,19 @@ html:has(.work-dialog[open]) { overflow: hidden; }
   width: 100%;
   min-height: 44px;
   padding-inline: 8px;
+}
+/* Keep live feedback inside the copy button even when the actions stack. */
+.work-dialog .copy-email-btn:is([data-copied], [data-failed]) .copy-btn-text { opacity: 0; }
+.work-dialog .copy-status {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+  color: var(--fg);
+  transform: none;
+  transition: none;
+  white-space: normal;
 }
 .about-focus-eyebrow { color: var(--fg-soft); font: 600 12px/1.55 var(--font-sans); letter-spacing: .08em; }
 .work-contact-btn { background: var(--fg); color: var(--bg); }
