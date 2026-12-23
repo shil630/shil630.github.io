@@ -74,7 +74,7 @@ assets/js/main.js    语言切换 + 文章筛选
 
 默认使用 Mac mini 静态快照，避免启动第二个服务：
 
-1. 核对 `git status --short`、`mini-site snapshot` 和 `mini-site status`。检查所有待同步的内容与资源（包括未跟踪文件），只传允许传输的站点源码、样板资源和公开文章。若含私稿或未经允许的素材，停止同步。
+1. 同步前先在本机运行 `./check --preflight` 校验中英文公开目录，失败时禁止同步。核对 `git status --short`、`mini-site snapshot` 和 `mini-site status`。检查所有待同步的内容与资源（包括未跟踪文件），只传允许传输的站点源码、样板资源和公开文章。若含私稿或未经允许的素材，停止同步。
 2. 本地 source 摘要与远端一致且服务有效时用 `mini-site open`；变化或到期才用 `mini-site update`，无热更新。访问 `http://127.0.0.1:14126/` 及目标页，核对实际内容和响应头 `X-Preview-Revision`，交付机器、摘要和到期时间。
 3. mini 不同步 `_drafts/`，但会同步符合条件的 `assets/` 文件。不得将私稿或私图改名、移入公开目录或去掉标记来预览。mini 不可达时先重试并报告，不自动回退本机。
 4. 需要私稿渲染时，先取得明确的本机 Jekyll 授权。核对其他草稿和资源的隔离范围，运行 `./check --draft`；通过后仅在回环地址运行 `./preview --draft --host 127.0.0.1`（默认 4000，端口占用时用 `--port` 另选空闲端口）。未授权时只检查源文件，标注未渲染。
@@ -99,7 +99,11 @@ assets/js/main.js    语言切换 + 文章筛选
 | 移动 375px | 同上 | 无横向溢出、文字不截断、导航可达、卡片和表单正常 |
 | 键盘 + 浅/深色 | 同上，另加 `/tools/` 和 `/about/` | Tab 顺序连续，每个可操作元素都有清晰焦点环，次要文字可读 |
 
-当前保留全局中英界面切换。现有内容仍以中文为主；未来新增英文内容时，应补充独立 URL/collection 与 canonical、hreflang 策略，避免混淆搜索引擎的内容语言判断。
+中文文章可以单独发布。没有译文时，英文界面的文章列表和搜索保留中文标题、原文链接及「中文」提示，不生成英文 hreflang。
+
+确认可公开的英文版放在 `_pages/en/posts/<slug>.md`，设置 `layout: post`、`lang: en`、与原文一致的 `slug` 和 `permalink: /en/posts/YYYY/MM/DD/<slug>/`（中文原文路径前加 `/en`）。填写 `title` 和 `subtitle` 或 `description`；`date` 和可选的 `last_modified_at` 须为带时区、不加引号的完整时间戳（如 `2026-07-24 01:38:38 +0800`），路径日期按 `America/New_York` 计算（本例为 `2026/07/23`）。
+
+各版本可用 `image` 或 `image.path` 指定专属分享图。英文专图用 `/assets/images/posts/<slug>/og-en.jpg`（也支持 `.jpeg`、`.png`），与 `og.*` 一样要求 1200×630、≤250 KB，不能用作正文图。省略时，`_config.yml` 为英文文章指定 `/assets/images/en/og.jpg`，中文文章使用站点默认图。草稿和私稿只放在 `_drafts/`，标记 `draft: true`，不要放入任一公开目录。英文草稿可使用 `lang: en`；默认预览路径为 `/drafts/<文件名>/`，不要与正式路径冲突。`./check --draft` 先检查无草稿的生产版本，再独立检查草稿预览。
 
 ## 专题和月度 SEO/GEO 检查
 

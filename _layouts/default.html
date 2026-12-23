@@ -20,7 +20,7 @@
         </div>
         <button type="button" class="lightbox-close" id="lightbox-close" autofocus>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          <span class="sr-only" data-en="Close Preview" data-zh="关闭大图预览">关闭大图预览</span>
+          <span class="sr-only" data-en="Close Preview" data-zh="关闭大图预览">{% if page.lang == 'en' %}Close Preview{% else %}关闭大图预览{% endif %}</span>
         </button>
       </div>
       <figure class="lightbox-figure">
@@ -29,7 +29,7 @@
     </div>
   </dialog>
 
-  <dialog id="cmd-palette" class="cmd-dialog" closedby="any" aria-label="快捷导航与搜索" data-aria-label-zh="快捷导航与搜索" data-aria-label-en="Search and Commands">
+  <dialog id="cmd-palette" class="cmd-dialog" closedby="any" aria-label="{% if page.lang == 'en' %}Search and Commands{% else %}快捷导航与搜索{% endif %}" data-aria-label-zh="快捷导航与搜索" data-aria-label-en="Search and Commands">
     <div class="cmd-shell">
       <div class="cmd-search-bar">
         <svg class="cmd-search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -40,26 +40,26 @@
           autocomplete="off"
           spellcheck="false"
           role="combobox"
-          aria-label="搜索" data-aria-label-zh="搜索" data-aria-label-en="Search"
+          aria-label="{% if page.lang == 'en' %}Search{% else %}搜索{% endif %}" data-aria-label-zh="搜索" data-aria-label-en="Search"
           aria-expanded="true"
           aria-controls="cmd-results"
           aria-autocomplete="list"
           aria-activedescendant=""
-          placeholder="搜索文章、工具、页面，或输入指令…"
+          placeholder="{% if page.lang == 'en' %}Search or run a command…{% else %}搜索文章、工具、页面，或输入指令…{% endif %}"
           data-placeholder-zh="搜索文章、工具、页面，或输入指令…"
           data-placeholder-en="Search or run a command…"
           autofocus
         >
-        <button type="button" class="cmd-esc-btn" id="cmd-close" aria-label="关闭快捷导航" data-aria-label-zh="关闭快捷导航" data-aria-label-en="Close Search">
+        <button type="button" class="cmd-esc-btn" id="cmd-close" aria-label="{% if page.lang == 'en' %}Close Search{% else %}关闭快捷导航{% endif %}" data-aria-label-zh="关闭快捷导航" data-aria-label-en="Close Search">
           <kbd>Esc</kbd>
         </button>
       </div>
-      <div id="cmd-results" class="cmd-results" role="listbox" aria-label="快捷导航结果" data-aria-label-zh="快捷导航结果" data-aria-label-en="Search Results"></div>
-      <p id="cmd-empty" class="cmd-empty" hidden data-en="No results found." data-zh="没有找到匹配的文章、工具或指令。">没有找到匹配的文章、工具或指令。</p>
+      <div id="cmd-results" class="cmd-results" role="listbox" aria-label="{% if page.lang == 'en' %}Search Results{% else %}快捷导航结果{% endif %}" data-aria-label-zh="快捷导航结果" data-aria-label-en="Search Results"></div>
+      <p id="cmd-empty" class="cmd-empty" hidden data-en="No results found." data-zh="没有找到匹配的文章、工具或指令。">{% if page.lang == 'en' %}No results found.{% else %}没有找到匹配的文章、工具或指令。{% endif %}</p>
       <div class="cmd-footer" aria-hidden="true">
-        <span><kbd>↑</kbd><kbd>↓</kbd> <em data-en="Navigate" data-zh="选择">选择</em></span>
-        <span><kbd>↵</kbd> <em data-en="Open" data-zh="打开">打开</em></span>
-        <span><kbd>Esc</kbd> <em data-en="Close" data-zh="关闭">关闭</em></span>
+        <span><kbd>↑</kbd><kbd>↓</kbd> <em data-en="Navigate" data-zh="选择">{% if page.lang == 'en' %}Navigate{% else %}选择{% endif %}</em></span>
+        <span><kbd>↵</kbd> <em data-en="Open" data-zh="打开">{% if page.lang == 'en' %}Open{% else %}打开{% endif %}</em></span>
+        <span><kbd>Esc</kbd> <em data-en="Close" data-zh="关闭">{% if page.lang == 'en' %}Close{% else %}关闭{% endif %}</em></span>
       </div>
     </div>
   </dialog>
@@ -81,7 +81,7 @@
       {% for pair in site.data.tools %}{% assign t = pair[1] %}{"title_zh": {{ t.title_zh | jsonify | replace: '</', '<\/' }}, "title_en": {{ t.title_en | jsonify | replace: '</', '<\/' }}, "sub_zh": {{ t.desc_zh | jsonify | replace: '</', '<\/' }}, "sub_en": {{ t.desc_en | jsonify | replace: '</', '<\/' }}, "eyebrow_zh": {{ t.eyebrow_zh | jsonify | replace: '</', '<\/' }}, "eyebrow_en": {{ t.eyebrow_en | jsonify | replace: '</', '<\/' }}, "url": {{ t.url | relative_url | jsonify | replace: '</', '<\/' }}}{% unless forloop.last %},{% endunless %}{% endfor %}
     ],
     "posts": [
-      {% assign cmd_posts = site.posts | where_exp: "p", "p.draft != true" %}{% for p in cmd_posts %}{% assign cmd_topic = cmd_topics | where: "topic_series", p.series | first %}{"title": {{ p.title | jsonify | replace: '</', '<\/' }}, "sub": {{ p.subtitle | default: p.description | default: "" | jsonify | replace: '</', '<\/' }}, "series": {{ p.series | default: "" | jsonify | replace: '</', '<\/' }}, "lang": {{ p.lang | default: site.lang | jsonify | replace: '</', '<\/' }}, "series_en": {{ cmd_topic.title_en | default: "" | jsonify | replace: '</', '<\/' }}, "date": {{ p.date | date: "%Y-%m-%d" | jsonify | replace: '</', '<\/' }}, "tags": {{ p.tags | jsonify | replace: '</', '<\/' }}, "url": {{ p.url | relative_url | jsonify | replace: '</', '<\/' }}}{% unless forloop.last %},{% endunless %}{% endfor %}
+      {% assign cmd_en_posts = site.pages | where: "layout", "post" | where: "lang", "en" %}{% assign cmd_posts = site.posts | where_exp: "p", "p.draft != true" %}{% for p in cmd_posts %}{% assign cmd_topic = cmd_topics | where: "topic_series", p.series | first %}{% assign cmd_en = cmd_en_posts | where: "slug", p.slug | first %}{"title": {{ p.title | jsonify | replace: '</', '<\/' }}, "sub": {{ p.subtitle | default: p.description | default: "" | jsonify | replace: '</', '<\/' }}, "title_en": {{ cmd_en.title | default: "" | jsonify | replace: '</', '<\/' }}, "sub_en": {{ cmd_en.subtitle | default: cmd_en.description | default: "" | jsonify | replace: '</', '<\/' }}, "url_en": {% if cmd_en %}{{ cmd_en.url | relative_url | jsonify | replace: '</', '<\/' }}{% else %}""{% endif %}, "tags_en": {% if cmd_en and cmd_en.tags %}{{ cmd_en.tags | jsonify | replace: '</', '<\/' }}{% else %}[]{% endif %}, "series": {{ p.series | default: "" | jsonify | replace: '</', '<\/' }}, "lang": {{ p.lang | default: site.lang | jsonify | replace: '</', '<\/' }}, "series_en": {{ cmd_topic.title_en | default: "" | jsonify | replace: '</', '<\/' }}, "date": {{ p.date | date: "%Y-%m-%d" | jsonify | replace: '</', '<\/' }}, "tags": {{ p.tags | jsonify | replace: '</', '<\/' }}, "url": {{ p.url | relative_url | jsonify | replace: '</', '<\/' }}}{% unless forloop.last %},{% endunless %}{% endfor %}
     ]
   }
   </script>

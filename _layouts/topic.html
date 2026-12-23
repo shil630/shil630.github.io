@@ -2,6 +2,7 @@
 layout: default
 ---
 {% assign published = site.posts | where_exp: "post", "post.draft != true" %}
+{% assign en_posts = site.pages | where: "layout", "post" | where: "lang", "en" %}
 {% assign picks = "" | split: "" %}
 {% for slug in page.picks %}
   {% assign pick = published | where: "slug", slug | first %}
@@ -45,13 +46,16 @@ layout: default
       <h2 data-zh="{{ heading }}" data-en="{{ heading_en }}">{{ heading }}</h2>
       <ul class="archive-list">
         {% for post in items %}
+        {% assign en_post = en_posts | where: "slug", post.slug | first %}
         {% assign ordered_posts = ordered_posts | push: post %}
         <li>
-          <a class="archive-card" href="{{ post.url | relative_url }}" data-track-cta data-cta-type="topic_article" data-placement="topic_{{ group }}">
+          <a class="archive-card" href="{{ post.url | relative_url }}"{% if en_post %} data-href-zh="{{ post.url | relative_url }}" data-href-en="{{ en_post.url | relative_url }}"{% endif %} data-track-cta data-cta-type="topic_article" data-placement="topic_{{ group }}">
             <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
             <span class="archive-card-main">
-              <strong class="archive-title">{% include list-title.html title=post.title %}</strong>
-              {% if post.subtitle %}<span class="archive-subtitle">{{ post.subtitle | escape }}</span>{% endif %}
+              <strong class="archive-title">
+                {% include article-card-title.html title=post.title translation=en_post %}
+              </strong>
+              {% if post.subtitle %}<span class="archive-subtitle"{% if en_post %} data-zh="{{ post.subtitle | escape }}" data-en="{{ en_post.subtitle | default: en_post.description | escape }}"{% endif %}>{{ post.subtitle | escape }}</span>{% endif %}
             </span>
           </a>
         </li>

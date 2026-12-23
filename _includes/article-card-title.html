@@ -1,0 +1,12 @@
+<span lang="zh"{% if include.translation %} class="lang-zh"{% endif %}>
+  {%- if include.featured -%}
+    {% include editorial-title.html title=include.title %}
+  {%- else -%}
+    {% include list-title.html title=include.title %}
+  {%- endif -%}
+</span>
+{% if include.translation %}
+<span class="lang-en" hidden>{{ include.translation.title | escape }}</span>
+{% else %}
+<span class="lang-en post-lang-badge" hidden><span lang="zh">中文</span></span>
+{% endif %}

@@ -1,23 +1,33 @@
 ---
 layout: default
 ---
-<article class="post wrap" lang="{{ page.lang | default: site.lang }}">
-  <nav class="post-breadcrumb" aria-label="面包屑导航" data-aria-label-zh="面包屑导航" data-aria-label-en="Breadcrumbs">
-    <a href="{{ '/' | relative_url }}" data-en="Home" data-zh="首页">首页</a>
+{% assign is_en = false %}
+{% if page.lang == 'en' %}{% assign is_en = true %}{% endif %}
+{% assign en_posts_all = site.pages | where: "layout", "post" | where: "lang", "en" %}
+{% if is_en %}
+  {% assign alt_post = site.posts | where: "slug", page.slug | where_exp: "p", "p.draft != true" | first %}
+  {% assign alt_lang = "zh" %}
+{% else %}
+  {% assign alt_post = en_posts_all | where: "slug", page.slug | first %}
+  {% assign alt_lang = "en" %}
+{% endif %}
+<article class="post wrap" lang="{{ page.lang | default: site.lang }}"{% if alt_post and page.draft != true %} data-alt-url-{{ alt_lang }}="{{ alt_post.url | relative_url }}"{% endif %}>
+  <nav class="post-breadcrumb" aria-label="{% if is_en %}Breadcrumbs{% else %}面包屑导航{% endif %}" data-aria-label-zh="面包屑导航" data-aria-label-en="Breadcrumbs">
+    <a href="{{ '/' | relative_url }}" data-en="Home" data-zh="首页">{% if is_en %}Home{% else %}首页{% endif %}</a>
     <span aria-hidden="true">/</span>
-    <a href="{{ '/archive/' | relative_url }}" data-en="Articles" data-zh="文章">文章</a>
+    <a href="{{ '/archive/' | relative_url }}" data-en="Articles" data-zh="文章">{% if is_en %}Articles{% else %}文章{% endif %}</a>
     <span aria-hidden="true">/</span>
     <span class="post-breadcrumb-current">{{ page.title }}</span>
   </nav>
   <header class="post-header">
     <div class="post-meta">
-      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y-%m-%d" }}</time>
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date_to_xmlschema | slice: 0, 10 }}</time>
       {% if page.last_modified_at %}
-      <span class="post-updated">· <span data-en="Updated" data-zh="更新于">更新于</span> <time datetime="{{ page.last_modified_at | date_to_xmlschema }}">{{ page.last_modified_at | date: "%Y-%m-%d" }}</time></span>
+      <span class="post-updated">· <span data-en="Updated" data-zh="更新于">{% if is_en %}Updated{% else %}更新于{% endif %}</span> <time datetime="{{ page.last_modified_at | date_to_xmlschema }}">{{ page.last_modified_at | date_to_xmlschema | slice: 0, 10 }}</time></span>
       {% endif %}
       {% if page.series %}
       {% assign topic = site.pages | where: "layout", "topic" | where: "topic_series", page.series | first %}
-      <a class="post-series-badge" href="{% if topic %}{{ topic.url | relative_url }}{% else %}{{ '/archive/' | relative_url }}?series={{ page.series | url_encode }}{% endif %}" data-track-cta data-cta-type="article_series" data-placement="post_header" data-zh="{{ page.series | escape }}" data-en="{{ topic.title_en | default: page.series | escape }}">{{ page.series | escape }}</a>
+      <a class="post-series-badge" href="{% if topic %}{{ topic.url | relative_url }}{% else %}{{ '/archive/' | relative_url }}?series={{ page.series | url_encode }}{% endif %}" data-track-cta data-cta-type="article_series" data-placement="post_header" data-zh="{{ page.series | escape }}" data-en="{{ topic.title_en | default: page.series | escape }}">{% if is_en %}{{ topic.title_en | default: page.series | escape }}{% else %}{{ page.series | escape }}{% endif %}</a>
       {% endif %}
       {% assign has_zh = false %}{% assign has_en = false %}
       {% for post in site.posts %}{% if post.draft != true %}{% if post.lang == 'zh' %}{% assign has_zh = true %}{% elsif post.lang == 'en' %}{% assign has_en = true %}{% endif %}{% endif %}{% endfor %}
@@ -25,8 +35,12 @@ layout: default
       <span class="post-lang-badge">{% if page.lang == 'en' %}EN{% else %}中文{% endif %}</span>
       {% endif %}
     </div>
+    {% if is_en %}
+    <h1 class="post-title">{{ page.title | escape }}</h1>
+    {% else %}
     {% assign focus = site.data.edition_focus[page.slug] %}
     <h1 class="post-title">{% include editorial-title.html title=page.title focus=focus %}</h1>
+    {% endif %}
     {% if page.subtitle %}<p class="post-subtitle">{{ page.subtitle }}</p>{% endif %}
     {% if page.tags.size > 0 %}
     <div class="post-tags">
@@ -37,7 +51,7 @@ layout: default
 
   {% if page.key_points.size > 0 %}
   <aside class="post-key-points" aria-labelledby="key-points-title">
-    <p class="post-key-points-title" id="key-points-title" data-en="Key Takeaways" data-zh="核心结论">核心结论</p>
+    <p class="post-key-points-title" id="key-points-title" data-en="Key Takeaways" data-zh="核心结论">{% if is_en %}Key Takeaways{% else %}核心结论{% endif %}</p>
     <ul>
       {% for point in page.key_points %}
       <li>{{ point | escape }}</li>
@@ -46,7 +60,7 @@ layout: default
   </aside>
   {% endif %}
 
-  <nav class="post-minimap" id="post-minimap" aria-label="章节导航" data-aria-label-zh="章节导航" data-aria-label-en="Article Sections" hidden></nav>
+  <nav class="post-minimap" id="post-minimap" aria-label="{% if is_en %}Article Sections{% else %}章节导航{% endif %}" data-aria-label-zh="章节导航" data-aria-label-en="Article Sections" hidden></nav>
 
   <div class="prose">
     {%- assign fragments = content | split: '<img src="' -%}
@@ -63,7 +77,7 @@ layout: default
 
   {% if page.sources.size > 0 %}
   <section class="post-sources" id="sources" aria-labelledby="sources-title">
-    <h2 id="sources-title" data-zh="参考来源" data-en="Sources">参考来源</h2>
+    <h2 id="sources-title" data-zh="参考来源" data-en="Sources">{% if is_en %}Sources{% else %}参考来源{% endif %}</h2>
     <ol>
       {% for source in page.sources %}
       {% assign scheme = source.url | slice: 0, 8 %}
@@ -85,40 +99,62 @@ layout: default
 
   {% if page.related_tool and site.data.tools[page.related_tool] %}
   {% assign tool = site.data.tools[page.related_tool] %}
-  <aside class="post-related-tool" aria-label="相关自建工具" data-aria-label-zh="相关自建工具" data-aria-label-en="Related Tool">
+  <aside class="post-related-tool" aria-label="{% if is_en %}Related Tool{% else %}相关自建工具{% endif %}" data-aria-label-zh="相关自建工具" data-aria-label-en="Related Tool">
     <div class="tool-callout-inner">
       <div class="tool-callout-meta">
-        <span class="tool-callout-kicker" data-en="{{ tool.eyebrow_en }}" data-zh="{{ tool.eyebrow_zh }}">{{ tool.eyebrow_zh }}</span>
-        <h3 class="tool-callout-title" data-en="{{ tool.title_en }}" data-zh="{{ tool.title_zh }}">{{ tool.title_zh }}</h3>
-        <p class="tool-callout-desc" data-en="{{ tool.desc_en | escape }}" data-zh="{{ tool.desc_zh | escape }}">{{ tool.desc_zh }}</p>
+        <span class="tool-callout-kicker" data-en="{{ tool.eyebrow_en }}" data-zh="{{ tool.eyebrow_zh }}">{% if is_en %}{{ tool.eyebrow_en }}{% else %}{{ tool.eyebrow_zh }}{% endif %}</span>
+        <h3 class="tool-callout-title" data-en="{{ tool.title_en }}" data-zh="{{ tool.title_zh }}">{% if is_en %}{{ tool.title_en }}{% else %}{{ tool.title_zh }}{% endif %}</h3>
+        <p class="tool-callout-desc" data-en="{{ tool.desc_en | escape }}" data-zh="{{ tool.desc_zh | escape }}">{% if is_en %}{{ tool.desc_en | escape }}{% else %}{{ tool.desc_zh | escape }}{% endif %}</p>
       </div>
       <a class="tool-callout-btn" href="{{ tool.url | relative_url }}" data-track-cta data-cta-type="article_related_tool" data-placement="post_bottom">
-        <span data-en="{{ tool.cta_en }}" data-zh="{{ tool.cta_zh }}">{{ tool.cta_zh }}</span>
+        <span data-en="{{ tool.cta_en }}" data-zh="{{ tool.cta_zh }}">{% if is_en %}{{ tool.cta_en }}{% else %}{{ tool.cta_zh }}{% endif %}</span>
       </a>
     </div>
   </aside>
   {% endif %}
 
-  <aside class="post-author-card" id="post-author" aria-label="作者与出处信息" data-aria-label-zh="作者与出处信息" data-aria-label-en="About the Author">
+  <aside class="post-author-card" id="post-author" aria-label="{% if is_en %}About the Author{% else %}作者与出处信息{% endif %}" data-aria-label-zh="作者与出处信息" data-aria-label-en="About the Author">
     <img class="post-author-avatar" src="{{ '/assets/images/avatar-blog-512.png' | relative_url }}" alt="石亮 / Liang Shi" width="52" height="52" loading="lazy" decoding="async">
     <div class="post-author-body">
       <div class="post-author-head">
-        <strong class="post-author-name" data-en="Liang Shi" data-zh="石亮">石亮</strong>
-        <span class="post-author-role" data-en="Experience Design Director · Parsons MFA" data-zh="体验设计总监 · Parsons 硕士">体验设计总监 · Parsons 硕士</span>
+        <strong class="post-author-name" data-en="Liang Shi" data-zh="石亮">{% if is_en %}Liang Shi{% else %}石亮{% endif %}</strong>
+        <span class="post-author-role" data-en="Experience Design Director · Parsons MFA" data-zh="体验设计总监 · Parsons 硕士">{% if is_en %}Experience Design Director · Parsons MFA{% else %}体验设计总监 · Parsons 硕士{% endif %}</span>
       </div>
-      <p class="post-author-bio" data-en="I’ve spent over a decade designing products in the U.S. and China. I write about expected value in design, investing, and poker." data-zh="10+ 年中美科技大厂产品与设计经验，持续在设计、美股投资与德州扑克中记录正EV决策实验。">10+ 年中美科技大厂产品与设计经验，持续在设计、美股投资与德州扑克中记录正EV决策实验。</p>
+      <p class="post-author-bio" data-en="I’ve spent over a decade designing products in the U.S. and China. I write about expected value in design, investing, and poker." data-zh="10+ 年中美科技大厂产品与设计经验，持续在设计、美股投资与德州扑克中记录正EV决策实验。">{% if is_en %}I’ve spent over a decade designing products in the U.S. and China. I write about expected value in design, investing, and poker.{% else %}10+ 年中美科技大厂产品与设计经验，持续在设计、美股投资与德州扑克中记录正EV决策实验。{% endif %}</p>
       <p class="post-author-links">
-        <a href="{{ '/about/' | relative_url }}" data-en="About" data-zh="关于作者与决策框架">关于作者与决策框架</a>
-        <a href="{{ '/work/' | relative_url }}" data-en="UX Work" data-zh="查看 UX 作品集">查看 UX 作品集</a>
+        <a href="{{ '/about/' | relative_url }}" data-en="About" data-zh="关于作者与决策框架">{% if is_en %}About{% else %}关于作者与决策框架{% endif %}</a>
+        <a href="{{ '/work/' | relative_url }}" data-en="UX Work" data-zh="查看 UX 作品集">{% if is_en %}UX Work{% else %}查看 UX 作品集{% endif %}</a>
       </p>
     </div>
   </aside>
 
   {% include subscribe.html %}
 
-  {% assign prev_url = page.previous.url | default: "" %}
-  {% assign next_url = page.next.url | default: "" %}
-  {% assign published_posts = site.posts | where_exp: "post", "post.draft != true" %}
+  {% if is_en %}
+    {% assign published_posts = en_posts_all | sort: "date" | reverse %}
+    {% assign nav_prev = nil %}
+    {% assign nav_next = nil %}
+    {% for item in published_posts %}
+      {% if item.url == page.url %}
+        {% assign cur_idx = forloop.index0 %}
+        {% if cur_idx > 0 %}
+          {% assign next_idx = cur_idx | minus: 1 %}
+          {% assign nav_next = published_posts[next_idx] %}
+        {% endif %}
+        {% assign prev_idx = cur_idx | plus: 1 %}
+        {% if prev_idx < published_posts.size %}
+          {% assign nav_prev = published_posts[prev_idx] %}
+        {% endif %}
+        {% break %}
+      {% endif %}
+    {% endfor %}
+  {% else %}
+    {% assign published_posts = site.posts | where_exp: "post", "post.draft != true" %}
+    {% unless page.previous.draft %}{% assign nav_prev = page.previous %}{% endunless %}
+    {% unless page.next.draft %}{% assign nav_next = page.next %}{% endunless %}
+  {% endif %}
+  {% assign prev_url = nav_prev.url | default: "" %}
+  {% assign next_url = nav_next.url | default: "" %}
   {% assign related_posts = "" | split: "" %}
   {% for candidate in published_posts %}
     {% if candidate.url != page.url and candidate.url != prev_url and candidate.url != next_url and page.series and candidate.series == page.series %}
@@ -154,14 +190,14 @@ layout: default
   {% if related_posts.size > 0 %}
   <section class="post-related-posts" aria-labelledby="related-articles-title">
     <div class="post-related-header">
-      <span class="post-related-kicker" data-en="Further Reading" data-zh="延伸阅读">延伸阅读</span>
-      <h2 class="post-related-heading" id="related-articles-title" data-en="Related Articles" data-zh="同主题文章">同主题文章</h2>
+      <span class="post-related-kicker" data-en="Further Reading" data-zh="延伸阅读">{% if is_en %}Further Reading{% else %}延伸阅读{% endif %}</span>
+      <h2 class="post-related-heading" id="related-articles-title" data-en="Related Articles" data-zh="同主题文章">{% if is_en %}Related Articles{% else %}同主题文章{% endif %}</h2>
     </div>
     <ul class="post-related-list">
       {% for item in related_posts %}
       <li>
         <a class="post-related-card" href="{{ item.url | relative_url }}" data-track-cta data-cta-type="related_topic_article" data-placement="post_related_reading">
-          <time datetime="{{ item.date | date_to_xmlschema }}">{{ item.date | date: "%Y-%m-%d" }}</time>
+          <time datetime="{{ item.date | date_to_xmlschema }}">{{ item.date | date_to_xmlschema | slice: 0, 10 }}</time>
           <span class="post-related-title">{{ item.title }}</span>
         </a>
       </li>
@@ -172,20 +208,20 @@ layout: default
 
   {% assign show_previous = false %}
   {% assign show_next = false %}
-  {% if page.previous and page.previous.home != false %}{% assign show_previous = true %}{% endif %}
-  {% if page.next and page.next.home != false %}{% assign show_next = true %}{% endif %}
+  {% if nav_prev and nav_prev.home != false %}{% assign show_previous = true %}{% endif %}
+  {% if nav_next and nav_next.home != false %}{% assign show_next = true %}{% endif %}
   {% if show_previous or show_next %}
-  <nav class="post-nav" aria-label="上下篇导航" data-aria-label-zh="上下篇导航" data-aria-label-en="Article Navigation">
+  <nav class="post-nav" aria-label="{% if is_en %}Article Navigation{% else %}上下篇导航{% endif %}" data-aria-label-zh="上下篇导航" data-aria-label-en="Article Navigation">
     {% if show_previous %}
-    <a class="prev" href="{{ page.previous.url | relative_url }}" data-track-cta data-cta-type="related_article" data-placement="post_navigation">
-      <span class="dir"><span data-en="Previous" data-zh="上一篇">上一篇</span></span>
-      <span class="ttl">{{ page.previous.title }}</span>
+    <a class="prev" href="{{ nav_prev.url | relative_url }}" data-track-cta data-cta-type="related_article" data-placement="post_navigation">
+      <span class="dir"><span data-en="Previous" data-zh="上一篇">{% if is_en %}Previous{% else %}上一篇{% endif %}</span></span>
+      <span class="ttl">{{ nav_prev.title }}</span>
     </a>
     {% endif %}
     {% if show_next %}
-    <a class="next" href="{{ page.next.url | relative_url }}" data-track-cta data-cta-type="related_article" data-placement="post_navigation">
-      <span class="dir"><span data-en="Next" data-zh="下一篇">下一篇</span></span>
-      <span class="ttl">{{ page.next.title }}</span>
+    <a class="next" href="{{ nav_next.url | relative_url }}" data-track-cta data-cta-type="related_article" data-placement="post_navigation">
+      <span class="dir"><span data-en="Next" data-zh="下一篇">{% if is_en %}Next{% else %}下一篇{% endif %}</span></span>
+      <span class="ttl">{{ nav_next.title }}</span>
     </a>
     {% endif %}
   </nav>

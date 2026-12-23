@@ -5,6 +5,7 @@ description: "我是石亮，美国 Parsons 研究生毕业，有 10+ 年中美�
 image: "/assets/images/blog-home-og-editorial-v3.jpg"
 ---
 {% assign topics = site.pages | where: "layout", "topic" %}
+{% assign en_posts = site.pages | where: "layout", "post" | where: "lang", "en" %}
 {% assign has_zh = false %}{% assign has_en = false %}
 {% for post in site.posts %}{% if post.draft != true %}{% if post.lang == 'zh' %}{% assign has_zh = true %}{% elsif post.lang == 'en' %}{% assign has_en = true %}{% endif %}{% endif %}{% endfor %}
 
@@ -52,7 +53,8 @@ image: "/assets/images/blog-home-og-editorial-v3.jpg"
       </div>
       <div class="featured-grid">
         {% for post in featured_posts limit: 2 %}
-        <a class="featured-card" href="{{ post.url | relative_url }}" data-lang="{{ post.lang | default: site.lang }}" data-track-cta data-cta-type="featured_article" data-placement="home_featured">
+        {% assign en_post = en_posts | where: "slug", post.slug | first %}
+        <a class="featured-card" href="{{ post.url | relative_url }}"{% if en_post %} data-href-zh="{{ post.url | relative_url }}" data-href-en="{{ en_post.url | relative_url }}"{% endif %} data-lang="{{ post.lang | default: site.lang }}" data-track-cta data-cta-type="featured_article" data-placement="home_featured">
           {% case post.slug %}
           {% when 'investment-system-information-layering' %}<img class="edition-vignette" src="{{ '/assets/images/edition-megaphone.webp' | relative_url }}" alt="" width="440" height="400">
           {% when 'poker-market-decision-system' %}<img class="edition-vignette" src="{{ '/assets/images/edition-holdem.webp' | relative_url }}" alt="" width="440" height="400">
@@ -69,11 +71,13 @@ image: "/assets/images/blog-home-og-editorial-v3.jpg"
               <span class="post-lang-badge">{% if post.lang == 'en' %}EN{% else %}中文{% endif %}</span>
               {% endif %}
             </div>
-            <h3 class="featured-card-title">{% include editorial-title.html title=post.title %}</h3>
-            {% if post.subtitle %}
-            <p class="featured-card-desc">{{ post.subtitle }}</p>
-            {% elsif post.description %}
-            <p class="featured-card-desc">{{ post.description }}</p>
+            <h3 class="featured-card-title">
+              {% include article-card-title.html title=post.title translation=en_post featured=true %}
+            </h3>
+            {% assign zh_desc = post.subtitle | default: post.description %}
+            {% assign en_desc = en_post.subtitle | default: en_post.description %}
+            {% if zh_desc %}
+            <p class="featured-card-desc"{% if en_desc %} data-zh="{{ zh_desc | escape }}" data-en="{{ en_desc | escape }}"{% endif %}>{{ zh_desc | escape }}</p>
             {% endif %}
             <span class="featured-card-cta text-cta"><span data-en="Read" data-zh="阅读全文">阅读全文</span></span>
           </div>
@@ -111,8 +115,10 @@ image: "/assets/images/blog-home-og-editorial-v3.jpg"
 
     <ul class="post-list">
       {% for post in paginator.posts %}
+      {% if post.draft %}{% continue %}{% endif %}
+      {% assign en_post = en_posts | where: "slug", post.slug | first %}
       <li class="post-item" data-lang="{{ post.lang | default: site.lang }}">
-        <a class="post-card" href="{{ post.url | relative_url }}">
+        <a class="post-card" href="{{ post.url | relative_url }}"{% if en_post %} data-href-zh="{{ post.url | relative_url }}" data-href-en="{{ en_post.url | relative_url }}"{% endif %}>
           <div class="post-card-body">
             <div class="post-card-meta">
               <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
@@ -124,8 +130,12 @@ image: "/assets/images/blog-home-og-editorial-v3.jpg"
               <span class="post-lang-badge">{% if post.lang == 'en' %}EN{% else %}中文{% endif %}</span>
               {% endif %}
             </div>
-            <h3 class="post-card-title">{% include list-title.html title=post.title %}</h3>
-            {% if post.subtitle %}<p class="post-card-subtitle">{{ post.subtitle }}</p>{% elsif post.description %}<p class="post-card-subtitle">{{ post.description }}</p>{% endif %}
+            <h3 class="post-card-title">
+              {% include article-card-title.html title=post.title translation=en_post %}
+            </h3>
+            {% assign zh_sub = post.subtitle | default: post.description %}
+            {% assign en_sub = en_post.subtitle | default: en_post.description %}
+            {% if zh_sub %}<p class="post-card-subtitle"{% if en_sub %} data-zh="{{ zh_sub | escape }}" data-en="{{ en_sub | escape }}"{% endif %}>{{ zh_sub | escape }}</p>{% endif %}
           </div>
         </a>
       </li>
