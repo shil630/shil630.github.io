@@ -17,8 +17,14 @@
     try { localStorage.setItem(key, value); } catch (e) {}
   }
 
-  /* ---------- Interface language (nav labels, about page) ---------- */
-  var uiLang = readPreference(LANG_KEY, "zh") === "en" ? "en" : "zh";
+  /* ---------- Interface language (nav labels, about page, bilingual articles) ---------- */
+  var postArticle = document.querySelector("article.post[data-alt-url-zh], article.post[data-alt-url-en]");
+  var postPageLang = postArticle ? (postArticle.getAttribute("lang") === "en" ? "en" : "zh") : null;
+  var storedLang = readPreference(LANG_KEY, "");
+  var uiLang = postPageLang || (storedLang === "en" ? "en" : "zh");
+  if (postPageLang === "en" && !storedLang) {
+    savePreference(LANG_KEY, "en");
+  }
 
   function applyLang(lang) {
     // Text nodes with data-zh / data-en
@@ -35,7 +41,12 @@
       var aria = el.getAttribute(lang === "en" ? "data-aria-label-en" : "data-aria-label-zh");
       if (aria !== null) el.setAttribute("aria-label", aria);
       // A translated navigation label can still wrap original article titles.
-      if (el.matches("button, input, dialog, .site-nav")) el.lang = lang;
+      if (el.matches && el.matches("button, input, dialog, .site-nav")) el.lang = lang;
+    });
+    // Paired bilingual links (article cards on Home, Archive, and Topics)
+    document.querySelectorAll("a[data-href-zh][data-href-en]").forEach(function (el) {
+      var href = el.getAttribute(lang === "en" ? "data-href-en" : "data-href-zh");
+      if (href) el.setAttribute("href", href);
     });
     // Whole blocks: .lang-zh / .lang-en
     document.querySelectorAll(".lang-zh").forEach(function (el) {
@@ -50,8 +61,16 @@
   }
 
   function toggleLang() {
-    uiLang = uiLang === "zh" ? "en" : "zh";
-    savePreference(LANG_KEY, uiLang);
+    var nextLang = uiLang === "zh" ? "en" : "zh";
+    savePreference(LANG_KEY, nextLang);
+    if (postArticle) {
+      var altUrl = postArticle.getAttribute("data-alt-url-" + nextLang);
+      if (altUrl && altUrl !== window.location.pathname) {
+        window.location.href = altUrl;
+        return;
+      }
+    }
+    uiLang = nextLang;
     applyLang(uiLang);
     onLangChangeHooks.forEach(function (fn) { fn(uiLang); });
   }
@@ -729,13 +748,19 @@
           id: "posts",
           label: lang === "en" ? "Articles" : "文章",
           items: (cmdData.posts || []).map(function (p) {
+            var useEn = lang === "en" && p.url_en && p.title_en;
             return {
-              title: p.title || "",
-              lang: p.lang,
-              sub: p.sub || "",
+              title: useEn ? p.title_en : (p.title || ""),
+              lang: useEn ? "en" : p.lang,
+              sub: useEn ? (p.sub_en || "") : (p.sub || ""),
               meta: p.date || "",
-              url: p.url,
-              keywords: [p.title, p.sub, p.series, p.series_en, p.date, Array.isArray(p.tags) ? p.tags.join(" ") : ""].join(" ")
+              url: useEn ? p.url_en : p.url,
+              keywords: [
+                p.title, p.sub, p.title_en, p.sub_en,
+                p.series, p.series_en, p.date,
+                Array.isArray(p.tags) ? p.tags.join(" ") : "",
+                Array.isArray(p.tags_en) ? p.tags_en.join(" ") : ""
+              ].join(" ")
             };
           })
         },

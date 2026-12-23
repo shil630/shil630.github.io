@@ -91,7 +91,7 @@ def validate_post(data, file)
   end
 end
 
-dirs = ["_posts"]
+dirs = ["_posts", "_pages/en/posts"]
 dirs << "_drafts" if ARGV.include?("--drafts")
 dirs.each do |dir|
   Dir.glob("#{dir}/**/*.{md,markdown}").each do |file|
@@ -354,9 +354,57 @@ assert!(stale_images.empty?, "正文图片尺寸不匹配，请运行 ./check --
 puts "✓ 首页与 #{article_paths.size} 篇文章的 OG / Twitter 分享图与源文件一致"
 puts "✓ 文章标题层级、参考来源及 #{image_sizes.size} 张本地正文图片尺寸正常"
 puts "✓ #{article_paths.size} 篇文章均关联统一作者"
+
+en_article_paths = Dir.glob(File.join(build_dir, "en", "posts", "**", "index.html")).sort
+zh_slugs = article_paths.map { |f| File.basename(File.dirname(f)) }.sort
+en_slugs = en_article_paths.map { |f| File.basename(File.dirname(f)) }.sort
+assert!(en_slugs == zh_slugs, "英文文章与中文文章 slug 不一致：缺少 #{(zh_slugs - en_slugs).inspect}，多出 #{(en_slugs - zh_slugs).inspect}")
+en_article_paths.each do |file|
+  path = file.delete_prefix(build_dir).delete_suffix("index.html")
+  zh_path = path.delete_prefix("/en")
+  raw = File.read(file, encoding: "UTF-8")
+  doc = Nokogiri::HTML(raw)
+  assert!(raw.include?('<html lang="en">'), "#{path} html[lang] 应为 en")
+  assert!(doc.at_css(%Q(article.post[lang="en"][data-alt-url-zh="#{zh_path}"])), "#{path} 缺少英文文章配对属性")
+  assert!(doc.at_css(%Q(link[rel="alternate"][hreflang="en"][href="#{origin + path}"])), "#{path} 缺少 hreflang=en")
+  assert!(doc.at_css(%Q(link[rel="alternate"][hreflang="zh-Hans"][href="#{origin + zh_path}"])), "#{path} 缺少 hreflang=zh-Hans")
+  assert!(doc.at_css(%Q(link[rel="alternate"][hreflang="x-default"][href="#{origin + zh_path}"])), "#{path} 缺少 hreflang=x-default")
+  assert!(!doc.at_css('.post-lang-switch'), "#{path} 文章元信息栏不应重复显示语言切换链接")
+  assert!(urls.include?(origin + path), "sitemap 缺少英文文章：#{path}")
+  posts = doc.css('script[type="application/ld+json"]').map { |n| JSON.parse(n.text) }
+             .select { |node| node["@type"] == "BlogPosting" }
+  assert!(posts.size == 1 && posts.first["url"] == origin + path && posts.first["inLanguage"] == "en",
+          "#{path} 英文 BlogPosting 缺失、重复或语言错误")
+  check_author!(posts.first["author"], path)
+  check_share!(doc, default_image, origin, build_dir, path)
+  prose = doc.at_css("article.post .prose")
+  assert!(prose && doc.css("h1").size == 1, "#{path} 英文文章应有且仅有一个 H1")
+  level = 1
+  prose.css("h1,h2,h3,h4,h5,h6").each do |heading|
+    next_level = heading.name[1].to_i
+    assert!((2..level + 1).cover?(next_level), "#{path} 标题层级 H#{level} → H#{next_level}：#{heading.text}")
+    level = next_level
+  end
+  assert!(!raw.include?("{%") && !raw.include?("{{"), "#{path} 存在未渲染 Liquid")
+  related_links = doc.css('.post-related-posts a[href]').map { |a| a["href"] }
+  assert!(!related_links.empty? && related_links.all? { |h| h.start_with?("/en/posts/") }, "#{path} 英文延伸阅读应全部指向英文文章")
+  nav_links = doc.css('.post-nav a[href]').map { |a| a["href"] }
+  assert!(!nav_links.empty? && nav_links.all? { |h| h.start_with?("/en/posts/") }, "#{path} 英文上下篇导航应全部指向英文文章")
+
+  zh_doc = Nokogiri::HTML(File.read(File.join(build_dir, zh_path, "index.html"), encoding: "UTF-8"))
+  assert!(zh_doc.at_css(%Q(article.post[data-alt-url-en="#{path}"])), "#{zh_path} 缺少英文配对属性")
+  assert!(zh_doc.at_css(%Q(link[rel="alternate"][hreflang="en"][href="#{origin + path}"])), "#{zh_path} 缺少英文 hreflang")
+  assert!(!zh_doc.at_css('.post-lang-switch'), "#{zh_path} 文章元信息栏不应重复显示语言切换链接")
+end
+assert!(home_doc.css('a.featured-card[data-href-en^="/en/posts/"]').size == 2, "首页精选卡片缺少英文切换链接")
+assert!(home_doc.css('a.post-card[data-href-en^="/en/posts/"]').size == 5, "首页最新文章卡片缺少英文切换链接")
+cmd_posts_data = JSON.parse(home_doc.at_css("#cmd-index").text).fetch("posts")
+assert!(cmd_posts_data.size == en_article_paths.size && cmd_posts_data.all? { |row| row["url_en"].to_s.start_with?("/en/posts/") && !row["title_en"].to_s.empty? },
+        "快捷搜索索引缺少英文文章数据")
+puts "✓ #{en_article_paths.size} 篇英文文章与中文文章双向配对、hreflang、BlogPosting 及双语切换正常"
 article = File.read(article_paths.max, encoding: "UTF-8")
 assert!(article.include?('<html lang="zh">'), "文章页 html[lang] 不是 zh")
-assert!(article.include?('<article class="post wrap" lang="zh">'), "文章正文 lang 不是 zh")
+assert!(Nokogiri::HTML(article).at_css('article.post.wrap[lang="zh"]'), "文章正文 lang 不是 zh")
 assert!(!article.include?('class="post-lang-badge"'), "全中文文章页不应显示冗余的 post-lang-badge 徽章")
 
 %w[work archive tools about].each do |slug|

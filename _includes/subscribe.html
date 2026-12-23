@@ -1,14 +1,15 @@
 {% if site.newsletter_url %}
+{% assign is_en = false %}{% if page.lang == 'en' %}{% assign is_en = true %}{% endif %}
 <section class="subscribe wrap" id="subscribe">
   <div class="subscribe-box">
     <div class="subscribe-copy">
-      <span class="subscribe-kicker" data-en="Newsletter" data-zh="邮件订阅">邮件订阅</span>
-      <h3 class="subscribe-title" data-en="Positive EV Lab" data-zh="订阅正EV实验">订阅正EV实验</h3>
-      <p class="subscribe-desc" data-en="Occasional articles on design, investing, poker, and decision-making. No stock tips. No noise." data-zh="不定期更新关于设计、投资、德州与决策的文章。无喊单，无噪音。">不定期更新关于设计、投资、德州与决策的文章。无喊单，无噪音。</p>
+      <span class="subscribe-kicker" data-en="Newsletter" data-zh="邮件订阅">{% if is_en %}Newsletter{% else %}邮件订阅{% endif %}</span>
+      <h3 class="subscribe-title" data-en="Positive EV Lab" data-zh="订阅正EV实验">{% if is_en %}Positive EV Lab{% else %}订阅正EV实验{% endif %}</h3>
+      <p class="subscribe-desc" data-en="Occasional articles on design, investing, poker, and decision-making. No stock tips. No noise." data-zh="不定期更新关于设计、投资、德州与决策的文章。无喊单，无噪音。">{% if is_en %}Occasional articles on design, investing, poker, and decision-making. No stock tips. No noise.{% else %}不定期更新关于设计、投资、德州与决策的文章。无喊单，无噪音。{% endif %}</p>
     </div>
     <a class="newsletter-cta" href="{{ site.newsletter_url | escape }}" target="_blank" rel="noopener"
        data-track-cta data-cta-type="newsletter" data-placement="{% if page.layout == 'post' %}article_footer{% elsif page.url == '/' %}home_footer{% else %}page_footer{% endif %}"
-       data-en="Subscribe on Substack" data-zh="在 Substack 订阅">在 Substack 订阅</a>
+       data-en="Subscribe on Substack" data-zh="在 Substack 订阅">{% if is_en %}Subscribe on Substack{% else %}在 Substack 订阅{% endif %}</a>
   </div>
 </section>
 {% endif %}

@@ -12,6 +12,7 @@ permalink: /archive/
   </header>
 
   {% assign topics = site.pages | where: "layout", "topic" | sort: "url" %}
+  {% assign en_posts = site.pages | where: "layout", "post" | where: "lang", "en" %}
   <nav class="topic-links" aria-label="主题导读" data-aria-label-zh="主题导读" data-aria-label-en="Topics">
     {% for topic in topics %}
     <a href="{{ topic.url | relative_url }}" data-track-cta data-cta-type="topic_hub" data-placement="archive_{{ topic.tool_id }}">
@@ -53,8 +54,9 @@ permalink: /archive/
     </div>
     <ul class="archive-list">
       {% for post in year.items %}
+      {% assign en_post = en_posts | where: "slug", post.slug | first %}
       <li class="archive-item" data-lang="{{ post.lang | default: site.lang }}" data-series="{{ post.series | default: '' }}">
-        <a class="archive-card" href="{{ post.url | relative_url }}">
+        <a class="archive-card" href="{{ post.url | relative_url }}"{% if en_post %} data-href-zh="{{ post.url | relative_url }}" data-href-en="{{ en_post.url | relative_url }}"{% endif %}>
           <div class="archive-card-meta">
             <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%m-%d" }}</time>
             {% if post.series %}
@@ -66,9 +68,12 @@ permalink: /archive/
             {% endif %}
           </div>
           <div class="archive-card-main">
-            <strong class="archive-title">{% include list-title.html title=post.title %}</strong>
+            <strong class="archive-title">
+              <span class="lang-zh">{% include list-title.html title=post.title %}</span>
+              {% if en_post %}<span class="lang-en" hidden>{{ en_post.title | escape }}</span>{% endif %}
+            </strong>
             {% if post.subtitle %}
-            <span class="archive-subtitle">{{ post.subtitle }}</span>
+            <span class="archive-subtitle"{% if en_post and en_post.subtitle %} data-zh="{{ post.subtitle | escape }}" data-en="{{ en_post.subtitle | escape }}"{% endif %}>{{ post.subtitle | escape }}</span>
             {% endif %}
           </div>
           {% if post.featured %}
