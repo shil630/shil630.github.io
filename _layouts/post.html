@@ -5,13 +5,13 @@ layout: default
 {% if page.lang == 'en' %}{% assign is_en = true %}{% endif %}
 {% assign en_posts_all = site.pages | where: "layout", "post" | where: "lang", "en" %}
 {% if is_en %}
-  {% assign alt_post = site.posts | where: "slug", page.slug | first %}
+  {% assign alt_post = site.posts | where: "slug", page.slug | where_exp: "p", "p.draft != true" | first %}
   {% assign alt_lang = "zh" %}
 {% else %}
   {% assign alt_post = en_posts_all | where: "slug", page.slug | first %}
   {% assign alt_lang = "en" %}
 {% endif %}
-<article class="post wrap" lang="{{ page.lang | default: site.lang }}"{% if alt_post %} data-alt-url-{{ alt_lang }}="{{ alt_post.url | relative_url }}"{% endif %}>
+<article class="post wrap" lang="{{ page.lang | default: site.lang }}"{% if alt_post and page.draft != true %} data-alt-url-{{ alt_lang }}="{{ alt_post.url | relative_url }}"{% endif %}>
   <nav class="post-breadcrumb" aria-label="{% if is_en %}Breadcrumbs{% else %}面包屑导航{% endif %}" data-aria-label-zh="面包屑导航" data-aria-label-en="Breadcrumbs">
     <a href="{{ '/' | relative_url }}" data-en="Home" data-zh="首页">{% if is_en %}Home{% else %}首页{% endif %}</a>
     <span aria-hidden="true">/</span>
@@ -21,9 +21,9 @@ layout: default
   </nav>
   <header class="post-header">
     <div class="post-meta">
-      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y-%m-%d" }}</time>
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date_to_xmlschema | slice: 0, 10 }}</time>
       {% if page.last_modified_at %}
-      <span class="post-updated">· <span data-en="Updated" data-zh="更新于">{% if is_en %}Updated{% else %}更新于{% endif %}</span> <time datetime="{{ page.last_modified_at | date_to_xmlschema }}">{{ page.last_modified_at | date: "%Y-%m-%d" }}</time></span>
+      <span class="post-updated">· <span data-en="Updated" data-zh="更新于">{% if is_en %}Updated{% else %}更新于{% endif %}</span> <time datetime="{{ page.last_modified_at | date_to_xmlschema }}">{{ page.last_modified_at | date_to_xmlschema | slice: 0, 10 }}</time></span>
       {% endif %}
       {% if page.series %}
       {% assign topic = site.pages | where: "layout", "topic" | where: "topic_series", page.series | first %}
@@ -150,8 +150,8 @@ layout: default
     {% endfor %}
   {% else %}
     {% assign published_posts = site.posts | where_exp: "post", "post.draft != true" %}
-    {% assign nav_prev = page.previous %}
-    {% assign nav_next = page.next %}
+    {% unless page.previous.draft %}{% assign nav_prev = page.previous %}{% endunless %}
+    {% unless page.next.draft %}{% assign nav_next = page.next %}{% endunless %}
   {% endif %}
   {% assign prev_url = nav_prev.url | default: "" %}
   {% assign next_url = nav_next.url | default: "" %}
@@ -197,7 +197,7 @@ layout: default
       {% for item in related_posts %}
       <li>
         <a class="post-related-card" href="{{ item.url | relative_url }}" data-track-cta data-cta-type="related_topic_article" data-placement="post_related_reading">
-          <time datetime="{{ item.date | date_to_xmlschema }}">{{ item.date | date: "%Y-%m-%d" }}</time>
+          <time datetime="{{ item.date | date_to_xmlschema }}">{{ item.date | date_to_xmlschema | slice: 0, 10 }}</time>
           <span class="post-related-title">{{ item.title }}</span>
         </a>
       </li>

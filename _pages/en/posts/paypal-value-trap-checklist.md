@@ -7,7 +7,7 @@ title: "A Pre-Trade Checklist Written Before You Buy"
 subtitle: "Getting clear on reasons, position size, and exit conditions before putting capital to work"
 description: "From stepping into a value trap with PayPal to sizing a small Lumentum position and trimming into strength on plan, how I write down EV, SIZE, and EXIT before clicking buy."
 date: 2026-07-15 18:00:00 +0800
-last_modified_at: 2026-12-23
+last_modified_at: 2026-12-23 20:25:49 +0800
 series: "投资"
 categories: ["投资", "德州扑克"]
 tags: ["Decision Systems", "Position Sizing", "Pre-Trade Checklist", "Expected Value"]
@@ -39,7 +39,7 @@ A stock that has fallen hard and carries a low multiple can sometimes be a real 
 
 The trouble starts the moment real capital is on the line. Once you own shares, it becomes hard to read the business like an outsider. When the stock rises, you credit your judgment. When it drops, you assume the market has not caught on yet. The heavier the position, the higher the emotional cost of admitting a mistake, and ongoing research quietly turns into looking for ways to defend an old trade.
 
-In Texas Hold'em, strong players do not wait until they are dealt cards at the table to invent a plan from scratch. They study preflop ranges away from the table and adjust once live information arrives. I eventually built a pre-trade decision checklist for myself. It does not pick stocks or spit out a buy score. All it does is put the questions I am most tempted to skip right in front of me before price swings and emotion take over.
+In Texas Hold'em, strong players do not wait until they are dealt cards at the table to invent a plan from scratch. They study preflop ranges away from the table and adjust once live information arrives. I eventually built a [pre-trade decision checklist](/tools/investment-checklist/) for myself. It does not pick stocks or spit out a buy score. All it does is put the questions I am most tempted to skip right in front of me before price swings and emotion take over.
 
 In my [poker-and-markets framework](/en/posts/2026/07/09/poker-market-decision-system/), every trade comes down to three pieces, namely EV, SIZE, and EXIT. Inside a checklist, that simply means answering three things before clicking buy, whether the bet is worth taking, how much capital belongs on it, and what new evidence will make me change course.
 

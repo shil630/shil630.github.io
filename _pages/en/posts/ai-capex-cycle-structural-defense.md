@@ -7,7 +7,7 @@ title: "NVIDIA Revenue Doubled While Big Tech Free Cash Flow Turned Negative: Wh
 subtitle: "Amazon's single-quarter gap exceeded all four hyperscalers combined, and why headline totals do not prove spending has peaked"
 description: "In the September 2026 quarter, combined free cash flow across Microsoft, Meta, Alphabet, and Amazon reached roughly negative $26.04 billion under their individual definitions. Amazon alone posted negative $33.456 billion, larger than all four combined."
 date: 2026-12-12 21:50:00 +0800
-last_modified_at: 2026-12-23
+last_modified_at: 2026-12-23 20:25:49 +0800
 series: "投资"
 categories: ["投资", "决策系统"]
 tags: ["AI CapEx", "US Equities", "Free Cash Flow", "SEC Filings", "Portfolio Risk"]

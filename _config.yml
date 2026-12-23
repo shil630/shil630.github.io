@@ -76,6 +76,11 @@ defaults:
         path: "/assets/images/en/og.jpg"
         alt: "Liang Shi · Positive EV — Make Better Decisions with Expected Value"
   - scope:
+      path: "_drafts"
+    values:
+      sitemap: false
+      permalink: /drafts/:title/
+  - scope:
       path: "google104eaf0e822d4aad.html"
     values:
       sitemap: false

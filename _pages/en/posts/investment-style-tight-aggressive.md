@@ -7,7 +7,7 @@ title: "Are You a Tight-Aggressive or Loose-Passive Investor?"
 subtitle: "Auditing your investing style with tighter entry filters, position caps, and clear exit rules"
 description: "Borrowing poker's tight-aggressive and loose-passive grid to audit investing habits, and using a Micron trim into strength to separate cutting single-stock concentration from turning bearish on the business."
 date: 2026-07-10 19:00:00 +0800
-last_modified_at: 2026-12-23
+last_modified_at: 2026-12-23 20:25:49 +0800
 series: "投资"
 categories: ["投资", "德州扑克"]
 tags: ["Investing Style", "Position Sizing", "Decision Systems", "Portfolio Management"]

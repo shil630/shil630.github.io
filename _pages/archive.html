@@ -72,7 +72,7 @@ permalink: /archive/
               {% include article-card-title.html title=post.title translation=en_post %}
             </strong>
             {% if post.subtitle %}
-            <span class="archive-subtitle"{% if en_post and en_post.subtitle %} data-zh="{{ post.subtitle | escape }}" data-en="{{ en_post.subtitle | escape }}"{% endif %}>{{ post.subtitle | escape }}</span>
+            <span class="archive-subtitle"{% if en_post %} data-zh="{{ post.subtitle | escape }}" data-en="{{ en_post.subtitle | default: en_post.description | escape }}"{% endif %}>{{ post.subtitle | escape }}</span>
             {% endif %}
           </div>
           {% if post.featured %}

@@ -229,6 +229,7 @@ function bootWork({ missing, ...options } = {}) {
   const dialog = createMockElement('dialog');
   const palette = createMockElement('dialog');
   const lightbox = createMockElement('dialog');
+  const lightboxTitle = createMockElement('h2');
   for (const modal of [dialog, palette, lightbox]) {
     modal.showModal = () => { modal.open = true; };
     modal.close = () => { modal.open = false; modal.emit('close'); };
@@ -244,6 +245,7 @@ function bootWork({ missing, ...options } = {}) {
       Object.assign(byId, {
         'work-dialog': dialog, 'work-dialog-title': missing === 'title' ? null : title,
         'image-lightbox': lightbox, 'lightbox-img': createMockElement('img'),
+        'lightbox-title': lightboxTitle,
         'cmd-palette': palette, 'cmd-input': createMockElement('input'), 'cmd-results': createMockElement('div')
       });
       dialog.querySelector = selector => selector === '.copy-email-btn' ? copyBtn : missing === 'mail' ? null : mail;
@@ -256,7 +258,7 @@ function bootWork({ missing, ...options } = {}) {
   });
   const dispatch = (type, event) => runtime.docListeners.filter(l => l.type === type).forEach(l => l.fn(event));
   const copy = () => dispatch('command', { command: '--copy', source: runtime.copyBtn, target: runtime.emailTarget });
-  return { ...runtime, cards, dialog, title, mail, palette, image, lightbox, dispatch, copy };
+  return { ...runtime, cards, dialog, title, mail, palette, image, lightbox, lightboxTitle, dispatch, copy };
 }
 
 test('work requests localize the title and replace rather than append the encoded subject', () => {
@@ -294,11 +296,16 @@ test('missing work elements leave requests hidden and do not break article image
   for (const missing of ['mail', 'title']) {
     const ctx = bootWork({ missing });
     assert.ok(ctx.cards.every(card => card.hidden));
+    ctx.image.title = 'Chart title';
+    ctx.image.alt = 'Chart description';
     ctx.image.emit('click');
     assert.equal(ctx.lightbox.open, true);
+    assert.equal(ctx.lightboxTitle.textContent, ctx.image.title);
     ctx.lightbox.close();
+    ctx.image.title = '';
     ctx.image.emit('keydown', { key: 'Enter', preventDefault() {} });
     assert.equal(ctx.lightbox.open, true);
+    assert.equal(ctx.lightboxTitle.textContent, ctx.image.alt);
   }
 });
 

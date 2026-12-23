@@ -18,7 +18,7 @@
   }
 
   /* ---------- Interface language (nav labels, about page, bilingual articles) ---------- */
-  var postArticle = document.querySelector("article.post[data-alt-url-zh], article.post[data-alt-url-en]");
+  var postArticle = document.querySelector("article.post[lang='en'], article.post[data-alt-url-en]");
   var postPageLang = postArticle ? (postArticle.getAttribute("lang") === "en" ? "en" : "zh") : null;
   var storedLang = readPreference(LANG_KEY, "");
   var uiLang = postPageLang || (storedLang === "en" ? "en" : "zh");

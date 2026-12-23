@@ -7,7 +7,7 @@ title: "Every Headline Wants You to Trade, Because Your Process Has No Layers"
 subtitle: "Separating intraday rumors, primary filings, and trading decisions"
 description: "A UX design look at why breaking alerts trigger impulsive trades, and how a four-layer filter and a three-column note keep unverified rumors away from your brokerage screen."
 date: 2026-10-16 20:30:00 +0800
-last_modified_at: 2026-12-23
+last_modified_at: 2026-12-23 20:25:49 +0800
 featured: true
 series: "投资"
 categories: ["投资", "决策系统"]

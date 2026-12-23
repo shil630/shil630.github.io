@@ -7,7 +7,7 @@ title: "I Understood S&P Global, So Why Did I Keep My Position Small?"
 subtitle: "How I handled a starter position when my view on the business and the price did not line up"
 description: "Notes from studying S&P Global and opening only a small starter position, covering how seat-based financial data could shift toward API and AI agent usage, how I viewed the valuation, and what evidence would make me revisit."
 date: 2026-09-04 18:20:00 +0800
-last_modified_at: 2026-12-23
+last_modified_at: 2026-12-23 20:25:49 +0800
 series: "投资"
 categories: ["投资", "决策系统"]
 tags: ["Company Research", "Valuation", "Investing Decisions", "Position Sizing"]

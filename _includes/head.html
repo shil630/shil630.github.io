@@ -13,7 +13,9 @@
     } catch (e) {}
   </script>
   <meta name="google-site-verification" content="PX4bjMTRFBc0zm95r-fJ8vpsYHfZ0DRsc8EiJbuxc1Q" />
-  {% if page.robots %}
+  {% if page.draft %}
+  <meta name="robots" content="noindex, nofollow">
+  {% elsif page.robots %}
   <meta name="robots" content="{{ page.robots }}">
   {% elsif paginator and paginator.page > 1 %}
   <meta name="robots" content="noindex, follow">
@@ -29,9 +31,9 @@
   {% endif %}
   <title{% if page.title_en %} data-zh="{{ browser_title | escape }}" data-en="{{ browser_title_en | escape }}"{% endif %}>{{ browser_title | escape }}</title>
 
-  {% if page.layout == 'post' %}
+  {% if page.layout == 'post' and page.draft != true %}
     {% if page.lang == 'en' %}
-      {% assign zh_peer = site.posts | where: "slug", page.slug | first %}
+      {% assign zh_peer = site.posts | where: "slug", page.slug | where_exp: "p", "p.draft != true" | first %}
   <link rel="alternate" hreflang="en" href="{{ page.url | absolute_url }}">
       {% if zh_peer %}
   <link rel="alternate" hreflang="zh-Hans" href="{{ zh_peer.url | absolute_url }}">
@@ -62,7 +64,7 @@
   {% capture seo_tags %}{% seo title=false %}{% endcapture %}
   {% capture default_author %}"author":{"@type":"Person","name":{{ site.author | jsonify }}}{% endcapture %}
   {% capture linked_author %}"author":{ {% include author-identity.html %} }{% endcapture %}
-  {% assign seo_out = seo_tags | replace_first: default_author, linked_author %}
+  {% assign seo_out = seo_tags | replace_first: default_author, linked_author | replace: '"@type":"imageObject"', '"@type":"ImageObject"' %}
   {% if page.layout == 'post' and page.lang == 'en' %}
     {% assign seo_out = seo_out | replace_first: '"@type":"BlogPosting",', '"@type":"BlogPosting","inLanguage":"en",' %}
   {% endif %}

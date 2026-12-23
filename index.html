@@ -115,6 +115,7 @@ image: "/assets/images/blog-home-og-editorial-v3.jpg"
 
     <ul class="post-list">
       {% for post in paginator.posts %}
+      {% if post.draft %}{% continue %}{% endif %}
       {% assign en_post = en_posts | where: "slug", post.slug | first %}
       <li class="post-item" data-lang="{{ post.lang | default: site.lang }}">
         <a class="post-card" href="{{ post.url | relative_url }}"{% if en_post %} data-href-zh="{{ post.url | relative_url }}" data-href-en="{{ en_post.url | relative_url }}"{% endif %}>

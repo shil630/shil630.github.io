@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
+const os = require('node:os');
+const { spawnSync } = require('node:child_process');
 
 const rootDir = path.join(__dirname, '..');
 const mainJs = fs.readFileSync(path.join(rootDir, 'assets/js/main.js'), 'utf8');
@@ -91,7 +93,8 @@ function runMain({ pathname = '/', initialLang = null, postArticle = null, bilin
       return null;
     },
     querySelector(selector) {
-      if (selector === 'article.post[data-alt-url-zh], article.post[data-alt-url-en]') return postArticle;
+      if (selector === "article.post[lang='en'], article.post[data-alt-url-en]" &&
+          (postArticle?.lang === 'en' || postArticle?.hasAttribute('data-alt-url-en'))) return postArticle;
       return null;
     },
     querySelectorAll(selector) {
@@ -122,6 +125,68 @@ function runMain({ pathname = '/', initialLang = null, postArticle = null, bilin
 
   return { htmlRoot, langToggleBtn, storage, location, cmdTrigger, cmdInput, cmdResults };
 }
+
+function preflight(files, tz = 'UTC') {
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'bilingual-test-'));
+  try {
+    for (const file of ['check', '_config.yml']) fs.copyFileSync(path.join(rootDir, file), path.join(cwd, file));
+    for (const [file, fields] of Object.entries(files)) {
+      const dest = path.join(cwd, file);
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.writeFileSync(dest, '---\n' + fields + '\n---\nFixture\n');
+    }
+    return spawnSync('bash', ['check', '--preflight'], { cwd, encoding: 'utf8', env: { ...process.env, TZ: tz } });
+  } finally {
+    fs.rmSync(cwd, { recursive: true, force: true });
+  }
+}
+
+test('preflight rejects unpublished pages before sync, including nested HTML and Markdown', () => {
+  for (const [file, field] of Object.entries({
+    '_pages/en/other/index.html': 'private: true',
+    '_pages/landing.markdown': 'published: false',
+    '_posts/2020-07-23-example.html': 'draft: true',
+    '_pages/en/posts/hidden.md': 'draft: "true"'
+  })) {
+    const result = preflight({ [file]: field });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /公开目录/);
+  }
+});
+
+test('preflight checks English pair and typed timestamps across midnight and host time zones', () => {
+  const zh = { '_posts/2020-07-23-example.md': 'layout: post\nlang: zh' };
+  const file = '_pages/en/posts/example.md';
+  const valid = ['layout: post', 'lang: en', 'slug: example', 'title: Example', 'description: Summary',
+    'permalink: /en/posts/2020/07/23/example/', 'date: 2020-07-24 01:38:38 +0800',
+    'last_modified_at: 2020-07-24 01:45:00 +0800'].join('\n');
+  for (const zone of ['Asia/Shanghai', 'America/Los_Angeles']) {
+    const result = preflight({ ...zh, [file]: valid }, zone);
+    assert.equal(result.status, 0, result.stderr);
+  }
+  for (const [from, to, reason] of [
+    ['slug: example', 'slug: wrong', /slug/],
+    ['07/23', '07/24', /permalink/],
+    [' 01:38:38 +0800', '', /date 需/],
+    [' 01:45:00 +0800', '', /last_modified_at 需/],
+    ['01:45', '01:00', /早于发布/]
+  ]) {
+    const result = preflight({ ...zh, [file]: valid.replace(from, to) });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, reason);
+  }
+  assert.match(preflight({ [file]: valid }).stderr, /中文原文/);
+});
+
+test('standalone English article starts in English despite a saved zh preference and never navigates to a missing peer', () => {
+  const postArticle = createMockElement('article', { attrs: { lang: 'en' } });
+  const ctx = runMain({ postArticle, initialLang: 'zh', pathname: '/drafts/example/' });
+  assert.equal(ctx.htmlRoot.getAttribute('data-ui-lang'), 'en');
+  assert.equal(ctx.storage['site-lang'], 'zh');
+  ctx.langToggleBtn.dispatchEvent('click');
+  assert.equal(ctx.htmlRoot.getAttribute('data-ui-lang'), 'zh');
+  assert.equal(ctx.location.href, '/drafts/example/');
+});
 
 test('list pages swap article hrefs and bilingual blocks when toggling 中 / EN', () => {
   const card = createMockElement('a', {

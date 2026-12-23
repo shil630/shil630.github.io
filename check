@@ -50,12 +50,6 @@ rescue ArgumentError
 end
 
 def validate_post(data, file)
-  unless file.start_with?("_drafts/")
-    if %w[draft private].any? { |key| data.key?(key) && data[key] != false } ||
-       (data.key?("published") && data["published"] != true)
-      abort "#{file}: 公开目录不得包含草稿、私稿或未发布文章，请留在 _drafts/"
-    end
-  end
   if data.key?("image")
     path = data["image"].is_a?(Hash) ? data["image"]["path"] : data["image"]
     abort "#{file}: image 请填写本地图片路径或 image.path；使用默认图请省略 image 字段" unless nonempty?(path)
@@ -89,14 +83,59 @@ def validate_post(data, file)
   end
 end
 
-dirs = ["_posts", "_pages/en/posts"]
+def check_translation(data, file, header, originals)
+  slug = data["slug"]
+  unless data["lang"] == "en" && data["layout"] == "post" && nonempty?(data["title"]) &&
+         (nonempty?(data["subtitle"]) || nonempty?(data["description"])) && slug == File.basename(file, ".*")
+    abort "#{file}: 英文稿需 lang: en、layout: post、title、subtitle 或 description 和与文件名一致的 slug"
+  end
+  %w[date last_modified_at].each do |key|
+    next if key == "last_modified_at" && !data.key?(key)
+    # Liquid sorts page dates directly. A quoted string or Date cannot mix with Time.
+    raw = header[/^#{key}:[ \t]*([^#\n]+)/, 1]&.strip
+    unless data[key].is_a?(Time) && raw&.match?(/(?:Z|[+-]\d\d:?\d\d)\z/) && timestamp(raw)
+      abort "#{file}: #{key} 需不带引号、含时区的完整时间戳"
+    end
+  end
+  abort "#{file}: 英文稿 date 不能晚于当前时间" if data["date"] > Time.now
+  expected = originals[slug]
+  unless expected && data["permalink"] == "/en#{expected}" &&
+         expected == data["date"].getlocal.strftime("/posts/%Y/%m/%d/#{slug}/")
+    abort "#{file}: permalink 与中文原文或站点时区下的发布日期不匹配"
+  end
+end
+
+ENV["TZ"] = YAML.safe_load(File.read("_config.yml"), aliases: true).fetch("timezone")
+originals = {}
+translations = {}
+dirs = ["_posts", "_pages"]
 dirs << "_drafts" if ARGV.include?("--drafts")
 dirs.each do |dir|
-  Dir.glob("#{dir}/**/*.{md,markdown}").each do |file|
+  Dir.glob("#{dir}/**/*.{md,markdown,html}").each do |file|
     header = File.read(file)[/\A---\s*\n(.*?)^---\s*$/m, 1]
     abort "#{file}: 缺少 front matter" unless header
     data = YAML.safe_load(header, permitted_classes: [Date, Time])
     abort "#{file}: front matter 必须为键值对" unless data.is_a?(Hash)
+    if dir == "_drafts"
+      abort "#{file}: 草稿须标记 draft: true" unless data["draft"] == true
+    elsif %w[draft private].any? { |key| data.key?(key) && data[key] != false } ||
+          (data.key?("published") && data["published"] != true)
+      abort "#{file}: 公开目录不得包含草稿、私稿或未发布页面，请留在 _drafts/"
+    end
+    if dir == "_posts"
+      date, name = File.basename(file, ".*").match(/\A(\d{4}-\d{2}-\d{2})-(.+)\z/)&.captures
+      slug = data["slug"] || name
+      abort "#{file}: 中文原文文件名或语言不正确" unless date && data.fetch("lang", "zh") == "zh"
+      abort "#{file}: 中文原文 slug 重复" if originals.key?(slug)
+      originals[slug] = data["permalink"] || "/posts/#{date.tr('-', '/')}/#{slug}/"
+    elsif file.start_with?("_pages/en/posts/")
+      check_translation(data, file, header, originals)
+      abort "#{file}: 英文文章 permalink 重复" if translations.key?(data["permalink"])
+      translations[data["permalink"]] = file
+    elsif dir == "_pages"
+      abort "#{file}: 英文文章应放在 _pages/en/posts/" if data["layout"] == "post" && data["lang"] == "en"
+      next
+    end
     validate_post(data, file)
   end
 end
@@ -117,9 +156,7 @@ if command -v node >/dev/null 2>&1; then
 fi
 
 echo "→ 生产构建"
-JEKYLL_ENV=production bundle exec jekyll build \
-  --destination "$CHECK_BUILD_DIR" \
-  ${DRAFT_FLAG[@]+"${DRAFT_FLAG[@]}"}
+JEKYLL_ENV=production bundle exec jekyll build --destination "$CHECK_BUILD_DIR"
 
 echo "→ 关键产物检查"
 bundle exec ruby - "$CHECK_BUILD_DIR" "${1:-}" <<'RUBY'
@@ -269,13 +306,12 @@ def check_share!(doc, expected, origin, build_dir, page)
     assert!(tags.size == 1 && URI::DEFAULT_PARSER.unescape(tags.first["content"].to_s) == origin + expected,
             "#{page} #{selector} 应唯一且指向 #{expected}")
   end
-  if page == "/" || File.basename(expected).match?(/\Aog\.(png|jpe?g)\z/i)
+  if page == "/" || File.basename(expected).match?(/\Aog(?:-en)?\.(png|jpe?g)\z/i)
     check_card!(File.join(build_dir, expected))
-    if expected.end_with?(".jpg")
-      { "type" => "image/jpeg", "width" => "1200", "height" => "630" }.each do |key, value|
-        tags = doc.css(%(meta[property="og:image:#{key}"]))
-        assert!(tags.map { |tag| tag["content"] } == [value], "#{page} 分享图 #{key} 错误")
-      end
+    mime = expected.downcase.end_with?(".png") ? "image/png" : "image/jpeg"
+    { "type" => mime, "width" => "1200", "height" => "630" }.each do |key, value|
+      tags = doc.css(%(meta[property="og:image:#{key}"]))
+      assert!(tags.map { |tag| tag["content"] } == [value], "#{page} 分享图 #{key} 错误")
     end
   end
 end
@@ -298,11 +334,11 @@ end
 mime = { ".jpg" => "image/jpeg", ".jpeg" => "image/jpeg", ".png" => "image/png" }.fetch(File.extname(default_image).downcase)
 assert!(home_doc.at_css('meta[property="og:image:type"]')&.[]("content") == mime, "默认分享图 MIME 不匹配")
 dirs = ["_posts", "_pages/en/posts"]
-dirs << "_drafts" if %w[--draft -d].include?(ARGV[1])
 share_by_slug = {}
 en_share_by_path = {}
+en_metadata = {}
 dirs.each do |dir|
-  Dir.glob("#{dir}/**/*.{md,markdown}").each do |source|
+  Dir.glob("#{dir}/**/*.{md,markdown,html}").each do |source|
     header = File.read(source)[/\A---\s*\n(.*?)^---\s*$/m, 1]
     data = YAML.safe_load(header, permitted_classes: [Date, Time])
     slug = data["slug"] || File.basename(source, ".*").sub(/\A\d{4}-\d{2}-\d{2}-/, "")
@@ -314,6 +350,7 @@ dirs.each do |dir|
               "#{source}: 英文文章的 lang、layout 或 slug 与 permalink 不匹配")
       assert!(!en_share_by_path.key?(path), "英文文章 permalink 重复：#{path}")
       en_share_by_path[path] = image
+      en_metadata[path] = data
     else
       assert!(!share_by_slug.key?(slug), "文章 slug 重复，无法确认分享图：#{slug}")
       share_by_slug[slug] = image
@@ -327,7 +364,7 @@ check_body_images = lambda do |prose, path|
   prose.css("img").each do |img|
     src = img["src"].to_s.split(/[?#]/).first
     assert!(!img["alt"].to_s.strip.empty?, "#{path} 正文图片缺少说明：#{src}")
-    assert!(src != default_image && !src.to_s.match?(%r{/og\.(png|jpe?g)$}i), "#{path} 请将分享图与正文图分开")
+    assert!(src != default_image && !src.to_s.match?(%r{/og(?:-en)?\.(png|jpe?g)$}i), "#{path} 请将分享图与正文图分开")
     next unless src&.start_with?("/assets/images/")
     asset = File.join(build_dir, src)
     assert!(!src.split("/").include?("..") && File.file?(asset), "#{path} 正文图片不存在：#{src}")
@@ -389,22 +426,62 @@ en_article_paths.each do |file|
   assert!(doc.at_css(%Q(link[rel="alternate"][hreflang="x-default"][href="#{origin + zh_path}"])), "#{path} 缺少 hreflang=x-default")
   assert!(!doc.at_css('.post-lang-switch'), "#{path} 文章元信息栏不应重复显示语言切换链接")
   assert!(urls.include?(origin + path), "sitemap 缺少英文文章：#{path}")
-  posts = doc.css('script[type="application/ld+json"]').map { |n| JSON.parse(n.text) }
-             .select { |node| node["@type"] == "BlogPosting" }
+  schemas = doc.css('script[type="application/ld+json"]').map { |n| JSON.parse(n.text) }
+  posts = schemas.select { |node| node["@type"] == "BlogPosting" }
   assert!(posts.size == 1 && posts.first["url"] == origin + path && posts.first["inLanguage"] == "en",
           "#{path} 英文 BlogPosting 缺失、重复或语言错误")
   check_author!(posts.first["author"], path)
   expected_image = en_share_by_path.fetch(path)
   check_share!(doc, expected_image, origin, build_dir, path)
   schema_image = posts.first["image"]
-  schema_image = schema_image["url"] if schema_image.is_a?(Hash)
+  if schema_image.is_a?(Hash)
+    assert!(schema_image["@type"] == "ImageObject", "#{path} 分享图 Schema 类型应为 ImageObject")
+    schema_image = schema_image["url"]
+  end
   assert!(schema_image == origin + expected_image, "#{path} BlogPosting 图片与分享图不一致")
+  data = en_metadata.fetch(path)
+  image = data.fetch("image", en_scope["values"]["image"])
+  if image.is_a?(Hash) && image["alt"]
+    %w[og twitter].each do |platform|
+      tags = doc.css(%(meta[property="#{platform}:image:alt"],meta[name="#{platform}:image:alt"]))
+      assert!(tags.map { |tag| tag["content"] } == [image["alt"]], "#{path} #{platform} 图片说明错误")
+    end
+  end
+  crumbs = schemas.find { |node| node["@type"] == "BreadcrumbList" }&.fetch("itemListElement", [])
+  assert!(crumbs&.map { |item| item["name"] } == ["Home", "Articles", data["title"]] &&
+          crumbs.last["item"] == origin + path, "#{path} 英文面包屑错误")
+  { "datePublished" => ".post-meta > time", "dateModified" => ".post-updated time" }.each do |key, selector|
+    next if key == "dateModified" && !data.key?("last_modified_at")
+    time = doc.at_css(selector)
+    assert!(time && time["datetime"] == posts.first[key] && time.text == time["datetime"][0, 10],
+            "#{path} #{key} 与可见日期或 datetime 不一致")
+  end
+  %w[cmd-trigger cmd-palette cmd-input cmd-close cmd-results].each do |id|
+    node = doc.at_css("##{id}")
+    assert!(node && node["aria-label"] == node["data-aria-label-en"] && node["aria-label"].to_s.match?(/Search/),
+            "#{path} ##{id} 缺少英文无障碍标签")
+  end
+  input = doc.at_css("#cmd-input")
+  assert!(input["placeholder"] == input["data-placeholder-en"], "#{path} 搜索框提示应为英文")
   prose = doc.at_css("article.post .prose")
   assert!(prose && doc.css("h1").size == 1, "#{path} 英文文章应有且仅有一个 H1")
   check_body_images.call(prose, path)
-  prose.css('a[href^="/en/posts/"], a[href^="/posts/"]').each do |link|
-    href = link["href"].split(/[?#]/).first
-    assert!(en_paths.include?(href), "#{path} 英文正文应链接到有效译文：#{href}")
+  internal = prose.css("a[href]").filter_map do |link|
+    uri = URI.join(origin + path, link["href"])
+    next unless uri.host&.downcase == URI(origin).host
+    href = URI::DEFAULT_PARSER.unescape(uri.path)
+    assert!(!href.split("/").include?(".."), "#{path} 站内路径不安全：#{href}")
+    if href.match?(%r{\A/(?:en/)?posts/})
+      assert!(en_paths.include?(href), "#{path} 英文正文应链接到有效译文：#{href}")
+    else
+      target = File.join(build_dir, href)
+      target = File.join(target, "index.html") if File.directory?(target)
+      assert!(File.file?(target), "#{path} 站内链接失效：#{href}")
+    end
+    href
+  end
+  if %w[ai-investment-three-gates paypal-value-trap-checklist poker-market-decision-system].include?(data["slug"])
+    assert!(internal.include?("/tools/investment-checklist/"), "#{path} 缺少正文检查清单入口")
   end
   level = 1
   prose.css("h1,h2,h3,h4,h5,h6").each do |heading|
@@ -440,6 +517,8 @@ def check_article_cards!(doc, en_paths)
     if en_paths.include?("/en" + path)
       assert!(card["data-href-zh"] == path && card["data-href-en"] == "/en" + path &&
               !title.at_css(".lang-en[hidden]")&.text.to_s.strip.empty?, "#{path} 缺少双语链接或英文标题")
+      sub = card.at_css(".archive-subtitle, .post-card-subtitle")
+      assert!(!sub["data-en"].to_s.strip.empty?, "#{path} 缺少英文副标题或描述") if sub
     else
       zh = title.element_children.first
       assert!(!card["data-href-en"] && zh["lang"] == "zh" && !zh["hidden"] && !zh.classes.include?("lang-zh") &&
@@ -717,6 +796,7 @@ paginated = Dir.glob("page/*/index.html", base: build_dir)
   fpath = File.join(build_dir, rel)
   next unless File.file?(fpath)
   rdoc = Nokogiri::HTML(File.read(fpath, encoding: "UTF-8"))
+  check_article_cards!(rdoc, en_paths) if paginated.include?(rel)
   robots = rdoc.at_css('meta[name="robots"]')&.[]("content").to_s
   assert!(robots.include?("noindex"), "#{rel} 必须输出 meta robots noindex")
 end
@@ -728,6 +808,32 @@ puts "✓ 首页内容顺序：精选 → 最新文章 → UX 作品集 → 订�
 puts "✓ 首页内容基线：#{featured_count} 篇精选，#{latest_count} 篇最新文章"
 puts "✓ 双语界面、中文内容语义、canonical、Open Graph 与关键页面产物正常"
 RUBY
+
+if [[ ${#DRAFT_FLAG[@]} -gt 0 ]]; then
+  echo "→ 独立草稿构建（不参与公开文章配对）"
+  JEKYLL_ENV=development bundle exec jekyll build --drafts --destination "$CHECK_BUILD_DIR/draft-preview"
+  bundle exec ruby - "$CHECK_BUILD_DIR/draft-preview" <<'RUBY'
+require "nokogiri"
+require "uri"
+root = ARGV.fetch(0)
+read = ->(path) { Nokogiri::HTML(File.read(File.join(root, path, "index.html"), encoding: "UTF-8")) }
+cards = read.call("/drafts/").css(".drafts a.post-card")
+sources = Dir.glob("_drafts/**/*.{md,markdown,html}")
+paths = cards.map { |a| a["href"] }
+abort "草稿数量或路径冲突" unless paths.uniq.size == sources.size && paths.size == sources.size
+public_paths = read.call("/archive/").css("a.archive-card").flat_map { |a| [a["href"], a["data-href-en"]] }
+cards.each do |card|
+  path = card["href"]
+  abort "草稿与公开路径冲突" if public_paths.include?(path)
+  doc = read.call(URI::DEFAULT_PARSER.unescape(path))
+  lang = card.parent["data-lang"]
+  abort "草稿语言或索引状态异常" unless %w[zh en].include?(lang) &&
+    doc.at_css("article.post")&.[]("lang") == lang && doc.at_css('meta[name="robots"][content*="noindex"]') &&
+    !doc.at_css("link[hreflang], article[data-alt-url-zh], article[data-alt-url-en]")
+end
+puts "✓ #{cards.size} 篇草稿已独立渲染"
+RUBY
+fi
 
 if [[ "${1:-}" != "--update-images" ]]; then
   echo "✓ 发布前检查通过"

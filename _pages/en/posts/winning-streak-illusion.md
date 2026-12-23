@@ -7,7 +7,7 @@ title: "How Much of Your Bull-Market Return Was Actually Skill?"
 subtitle: "Good outcomes can reward a fragile process, so check what you loosened right after a win"
 description: "Every winning trade mixes skill, market tailwinds, and luck. Using a poker upswing and averaging up in Tesla near the highs, how performance attribution separates repeatable process from confidence borrowed from open gains."
 date: 2026-07-24 01:38:38 +0800
-last_modified_at: 2026-12-23
+last_modified_at: 2026-12-23 20:25:49 +0800
 series: "投资"
 categories: ["投资", "决策系统"]
 tags: ["Decision Systems", "Cognitive Bias", "Probabilistic Thinking", "Post-Mortem"]

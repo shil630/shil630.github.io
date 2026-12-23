@@ -7,7 +7,7 @@ title: "Averaging Down in US Stocks While Chasing a Limit-Up Breakout in China: 
 subtitle: "Buying weakness trades waiting time for a discount, while buying confirmation trades a higher price for market feedback"
 description: "Comparing scaling into SpaceX weakness against waiting for a heavy-volume breakout in Luxshare Precision, breaking down the four real entry costs of price, information, waiting time, and exit risk."
 date: 2026-08-15 21:00:00 +0800
-last_modified_at: 2026-12-23
+last_modified_at: 2026-12-23 20:25:49 +0800
 series: "投资"
 categories: ["投资", "决策系统"]
 tags: ["Averaging Down", "Breakout Entries", "Position Sizing", "Decision Framework"]

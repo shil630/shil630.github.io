@@ -7,7 +7,7 @@ title: "Your Portfolio Looks Diversified, Yet Your Risk May Still Rest on One Be
 subtitle: "Checking the shared premise behind your holdings matters more than counting ticker symbols"
 description: "Lessons from buying chips, optics, and power equipment that all hinged on the same cloud capex cycle, separating deep research coverage from total account size, and screening shared assumptions with a simple portfolio table."
 date: 2026-09-10 12:00:00 +0800
-last_modified_at: 2026-12-23
+last_modified_at: 2026-12-23 20:25:49 +0800
 series: "投资"
 categories: ["投资", "决策系统"]
 tags: ["Portfolio Construction", "Diversification", "Risk Management", "Position Sizing"]

@@ -7,7 +7,7 @@ title: "Nearly 40x Guided Sales and 132x Assumed Cash Flow: Why Is CrowdStrike P
 subtitle: "Checking quarterly free cash flow against stock-based compensation as a shareholder"
 description: "CrowdStrike reported $474.4 million in Q3 FY27 free cash flow alongside $350.095 million in quarterly stock-based compensation. Looking at both numbers side by side makes valuation much harder to judge with a single lens."
 date: 2026-12-16 15:30:00 +0800
-last_modified_at: 2026-12-23
+last_modified_at: 2026-12-23 20:25:49 +0800
 series: "投资"
 categories: ["投资", "美股研究"]
 tags: ["CrowdStrike", "Cybersecurity", "US Equities", "Stock-Based Compensation", "Free Cash Flow"]

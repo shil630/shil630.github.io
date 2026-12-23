@@ -101,7 +101,9 @@ assets/js/main.js    语言切换 + 文章筛选
 
 中文文章可以单独发布。没有译文时，英文界面的文章列表和搜索保留中文标题、原文链接及「中文」提示，不生成英文 hreflang。
 
-确认可公开的英文版放在 `_pages/en/posts/<slug>.md`，设置 `layout: post`、`lang: en`、与原文一致的 `slug` 和 `permalink: /en/posts/YYYY/MM/DD/<slug>/`（中文原文路径前加 `/en`）。各版本可用 `image` 或 `image.path` 指定专属分享图。省略时，`_config.yml` 为英文文章指定 `/assets/images/en/og.jpg`，中文文章使用站点默认图。草稿和私稿只放在 `_drafts/`，不要放入任一公开目录。
+确认可公开的英文版放在 `_pages/en/posts/<slug>.md`，设置 `layout: post`、`lang: en`、与原文一致的 `slug` 和 `permalink: /en/posts/YYYY/MM/DD/<slug>/`（中文原文路径前加 `/en`）。填写 `title` 和 `subtitle` 或 `description`；`date` 和可选的 `last_modified_at` 须为带时区、不加引号的完整时间戳（如 `2026-07-24 01:38:38 +0800`），路径日期按 `America/New_York` 计算（本例为 `2026/07/23`）。
+
+各版本可用 `image` 或 `image.path` 指定专属分享图。英文专图用 `/assets/images/posts/<slug>/og-en.jpg`（也支持 `.jpeg`、`.png`），与 `og.*` 一样要求 1200×630、≤250 KB，不能用作正文图。省略时，`_config.yml` 为英文文章指定 `/assets/images/en/og.jpg`，中文文章使用站点默认图。草稿和私稿只放在 `_drafts/`，标记 `draft: true`，不要放入任一公开目录。英文草稿可使用 `lang: en`；默认预览路径为 `/drafts/<文件名>/`，不要与正式路径冲突。`./check --draft` 先检查无草稿的生产版本，再独立检查草稿预览。
 
 ## 专题和月度 SEO/GEO 检查
 

@@ -7,7 +7,7 @@ title: "Why Preflop Ranges Matter: Building a Tool to Write Decisions Before Emo
 subtitle: "Anchoring position, prior action, and stack depth before sitting at the felt"
 description: "Starting from folding AQo in the small blind, how preflop ranges turn position, action chains, and stack depth into written personal rules. Includes a public RFI range tool strictly covering 8-handed, 200BB+ unopened pots."
 date: 2026-08-01 14:22:00 +0800
-last_modified_at: 2026-12-23
+last_modified_at: 2026-12-23 20:25:49 +0800
 series: "德州"
 categories: ["德州", "决策系统"]
 tags: ["Texas Holdem", "Preflop Ranges", "Expected Value", "Decision Discipline"]

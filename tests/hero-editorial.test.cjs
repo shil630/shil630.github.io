@@ -180,10 +180,20 @@ test('cover accounts for desktop navigation and archive supports ungrouped title
   assert.match(css, /\.archive-card:is\(:hover,:focus-visible\) \.archive-title:not\(:has\(\.list-title-groups\)\)/);
 });
 
+test('English fallback badges are isolated from both title underline rules', () => {
+  assert.match(css, /> \.lang-en:not\(\.post-lang-badge\)/);
+  for (const title of ['.archive-title', '.post-card-title']) {
+    assert.ok(css.includes(title + ':not(:has(.list-title-groups)):not(:has(.post-lang-badge))'));
+  }
+  assert.match(css, /\.post-lang-badge:not\(\[hidden\]\)\s*\{[^}]*vertical-align: middle;[^}]*white-space: nowrap;[^}]*var\(--font-sans\)/);
+});
+
 test('dedicated OG card basenames match the case-insensitive build check', () => {
   const meta = read('_includes/share-image-meta.html');
   assert.match(meta, /assign share_file = .*last \| downcase/);
-  for (const ext of ['jpg', 'jpeg', 'png']) assert.ok(meta.includes("share_file == 'og." + ext + "'"));
+  for (const name of ['og', 'og-en']) {
+    for (const ext of ['jpg', 'jpeg', 'png']) assert.ok(meta.includes("share_file == '" + name + "." + ext + "'"));
+  }
 });
 
 test('the byline uses the color cutout at desktop and mobile sizes', () => {

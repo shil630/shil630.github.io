@@ -7,7 +7,7 @@ title: "Playing It Safe and Chasing Growth Do Not Have to Fight, They Just Need 
 subtitle: "Ring-fencing capital by mandate for cleaner execution, then aggregating total risk on one sheet"
 description: "When stability and fear of missing out clash in one account, you do not have to open new brokerages right away. Use single-account sleeves or multi-account ring-fencing to separate rules, then combine every holding on one master risk sheet."
 date: 2026-07-19 20:16:00 +0800
-last_modified_at: 2026-12-23
+last_modified_at: 2026-12-23 20:25:49 +0800
 series: "投资"
 categories: ["投资", "决策系统"]
 tags: ["Decision Systems", "Account Separation", "Position Sizing", "Risk Management"]

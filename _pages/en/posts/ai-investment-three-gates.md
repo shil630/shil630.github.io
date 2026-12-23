@@ -7,7 +7,7 @@ title: "Is It Too Late to Invest in AI? Run Every Idea Through EV, SIZE, and EXI
 subtitle: "Turning long-term belief in AI into checkable company underwriting, position caps, and review cadences"
 description: "When you believe in AI long term yet worry about pulled-forward multiples and cyclical drawdowns, how EV, SIZE, and EXIT break a broad theme into company-level underwriting, allocation caps, and scheduled reviews."
 date: 2026-08-08 21:45:00 +0800
-last_modified_at: 2026-12-23
+last_modified_at: 2026-12-23 20:25:49 +0800
 series: "投资"
 categories: ["投资", "决策系统"]
 tags: ["AI Investing", "Expected Value", "Position Sizing", "Investing Discipline"]
@@ -79,7 +79,7 @@ Reviewing on a quarterly rhythm does not mean sitting idle in between. Material 
 
 ## Putting All Three Gates Into One Pre-Trade Sheet
 
-Before adding a new AI ticker, copying a simple table like this into your notes keeps all three gates visible on one screen.
+Before adding a new AI ticker, you can use the [investment decision checklist](/tools/investment-checklist/) or copy a simple table like this into your notes to keep all three gates visible on one screen.
 
 | Gate | Key Questions | Written Underwriting and Falsification Triggers |
 | :--- | :--- | :--- |

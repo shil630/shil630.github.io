@@ -7,7 +7,7 @@ title: "The Most Expensive Mistake in Investing Is Not Being Wrong, It Is Going 
 subtitle: "When emotion starts bending your rules, use a four-line reset card before clicking trade"
 description: "When your hand is already on the order button, skip memorizing psychology labels. Use a four-question tilt reset card to spot whether emotion is changing scope, sizing, timing, or exit rules, alongside a post-hoc walkthrough of adding on a winning streak."
 date: 2026-09-02 00:00:00 +0800
-last_modified_at: 2026-12-23
+last_modified_at: 2026-12-23 20:25:49 +0800
 series: "投资"
 categories: ["投资", "决策系统"]
 tags: ["Emotional Discipline", "Tilt", "Decision Rules", "Position Sizing"]

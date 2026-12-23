@@ -7,7 +7,7 @@ title: "What the Poker Table Taught Me Is Exactly What Markets Make You Forget"
 subtitle: "How expected value, bet sizing, and folding discipline helped me separate luck from judgment"
 description: "From taking a painful loss in Alibaba to rebuilding my investing workflow, how expected value, bet sizing, and folding discipline separate single outcomes, risk capacity, and long-term decision quality."
 date: 2026-07-09 18:00:00 +0800
-last_modified_at: 2026-12-23
+last_modified_at: 2026-12-23 20:25:49 +0800
 featured: true
 series: "投资"
 categories: ["投资", "德州扑克"]
@@ -87,6 +87,8 @@ The third case is when new evidence disproves the thesis. Earlier I mentioned ho
 | Post-entry | Define and follow exit conditions | Trim on risk limits or exit when new facts break the thesis |
 
 Expected value governs whether to play, bet sizing governs how much to commit, and folding discipline governs when to skip or exit. Earlier on, I looked only at the first step, and did even that loosely, much like playing Hold'em by staring solely at my two hole cards while ignoring position, stack depth, and opponent ranges.
+
+You can use the [investment decision checklist](/tools/investment-checklist/) to write down all three before your next trade.
 
 This piece is not a stock-picking manual. It serves as the map behind the rest of my writing, covering [preflop ranges](/en/posts/2026/08/01/preflop-range-ev/), [investment styles](/en/posts/2026/07/10/investment-style-tight-aggressive/), [pre-trade checklists](/en/posts/2026/07/15/paypal-value-trap-checklist/), and [handling tilt when emotions flare up](/en/posts/2026/09/01/investment-tilt-reset/).
 
