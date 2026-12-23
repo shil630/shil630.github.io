@@ -27,7 +27,11 @@ I ran straight into this trap while building AI-related positions. The logic sou
 
 The pullbacks that followed taught me a blunt lesson. Every time investors questioned whether big tech could monetize its AI spending, stocks across all those sectors sold off together.
 
-Tracing the value chain upward showed why. Orders and profits across almost every one of them flowed from the same source, namely capital spending by Microsoft, Meta, Amazon, and Alphabet. When hyperscalers accelerated capex, the whole chain celebrated together. Whenever hyperscalers looked likely to slow spending, estimates across multiple industries faced downward pressure in the exact same quarter.
+Tracing the value chain upward showed why. Orders and profits across almost every one of them flowed from the same source, namely [capital spending by Microsoft, Meta, Amazon, and Alphabet](/en/posts/2026/12/12/ai-capex-cycle-structural-defense/). When hyperscalers accelerated capex, the whole chain celebrated together. Whenever hyperscalers looked likely to slow spending, estimates across multiple industries faced downward pressure in the exact same quarter.
+
+![Compute chips, networking, memory and power equipment can depend on the same cloud spending plans. Quarterly hardware orders and multiyear projects may react at different times.](/assets/images/posts/portfolio-diversification-common-factor/shared-exposure-en-v3.png "Shared exposure")
+
+*The lines distinguish order cycles. Their length does not measure contract value or duration.*
 
 That was not real diversification. It was magnifying exposure to one single-factor bet through more ticker symbols.
 
@@ -51,7 +55,7 @@ Compute chips, optical modules, and servers lean heavily on hyperscaler capex gr
 
 When several stocks rely on the exact same driver and share similar business cycles, owning the industry leader alongside the second and third runners-up splits attention without lowering risk. In my own account, whenever bandwidth runs tight, I consider trimming the heaviest overlap and keeping the names with clearer competitive advantages that I can follow consistently. That is not a universal rule. If two companies differ meaningfully in business model, contract structure, or valuation margin of safety, there is no reason to cut blindly by ticker count.
 
-It is also hard to hedge macro or theme-wide swings purely by adding more stocks inside the same theme. My own habit is keeping a portion of cash or short-duration liquid assets to absorb volatility. Holding cash is not the only way to manage risk, yet when drawdowns hit, it lowers the odds of forced selling and leaves dry powder if quality businesses reprice to an attractive margin of safety.
+It is also hard to hedge macro or theme-wide swings purely by adding more stocks inside the same theme. My own habit is [keeping a portion of cash or short-duration liquid assets](/en/posts/2026/07/19/account-separation/) to absorb volatility. Holding cash is not the only way to manage risk, yet when drawdowns hit, it lowers the odds of forced selling and leaves dry powder if quality businesses reprice to an attractive margin of safety.
 
 ## Screening Shared Premises With a Simple Check Card
 
@@ -67,7 +71,7 @@ Checking shared premises still requires judgment rather than blunt cuts. Suppose
 
 Mapping shared premises exists to show where risk concentrates and how individual companies differ underneath, not to judge a portfolio by counting tickers.
 
-Understanding a good business and deciding to buy its stock are two separate decisions. At the portfolio level, liking a stock on its own and deciding to add it to what you already hold are two separate decisions too. Even a strong company adds pure extra risk if all it does is stack another bet onto a single-factor exposure your portfolio already carries too heavily.
+[Understanding a good business and deciding to buy its stock](/en/posts/2026/09/04/spgi-company-stock-position/) are two separate decisions. At the portfolio level, liking a stock on its own and deciding to add it to what you already hold are two separate decisions too. Even a strong company adds pure extra risk if all it does is stack another bet onto a single-factor exposure your portfolio already carries too heavily.
 
 ---
 

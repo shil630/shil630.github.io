@@ -358,7 +358,7 @@
         openLightbox({
           src: img.currentSrc || img.src,
           alt: img.alt || "",
-          title: img.alt || (uiLang === "en" ? "Image Preview" : "大图预览"),
+          title: img.title || img.alt || (uiLang === "en" ? "Image Preview" : "大图预览"),
           subtitle: ""
         });
       };
@@ -753,7 +753,7 @@
               title: useEn ? p.title_en : (p.title || ""),
               lang: useEn ? "en" : p.lang,
               sub: useEn ? (p.sub_en || "") : (p.sub || ""),
-              meta: p.date || "",
+              meta: lang === "en" && !useEn ? ["中文", p.date].filter(Boolean).join(" · ") : (p.date || ""),
               url: useEn ? p.url_en : p.url,
               keywords: [
                 p.title, p.sub, p.title_en, p.sub_en,

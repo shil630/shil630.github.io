@@ -35,7 +35,7 @@ Many portfolios hold dozens of positions with individually sensible rationales. 
 
 Trouble hits when all five objectives funnel into the exact same daily buy, sell, add, and trim habits. Whoever shouts loudest on a given afternoon ends up rewriting the rules. Asking one pool of capital to play defense, chase upside, stay liquid, and soothe anxiety guarantees that daily tape action keeps reshuffling your priorities.
 
-Turning an account into a cluttered supermarket rarely comes down to holding too many stocks. It happens when individual positions have no defined mandate. Assigning clear roles fixes the same root problem by telling every dollar both what it is responsible for and what it is off-limits from doing.
+Turning an account into [a cluttered supermarket](/en/posts/2026/07/10/investment-style-tight-aggressive/) rarely comes down to holding too many stocks. It happens when individual positions have no defined mandate. Assigning clear roles fixes the same root problem by telling every dollar both what it is responsible for and what it is off-limits from doing.
 
 ## Single-Account Sleeves and Multi-Broker Ring-Fencing Are Two Ways to Do It
 
@@ -70,7 +70,7 @@ Holding modest defense inside an offensive account, or owning a quality compound
 
 Keeping some defensive cushion inside a growth account reduces blowup risk, yet if defensive names steadily take over the book, the mandate has quietly drifted. Owning growth inside a patient account works fine too, yet adding a new hot ticker every month breaks the five-stock ceiling completely.
 
-The deadlier trap is using "this is my growth account" as a hall pass for reckless chasing. A growth mandate still has to answer EV, SIZE, and EXIT before taking capital. It leaves room for calculated starter bets, not for auto-promoting lucky trades into oversized core holdings or buying solely out of FOMO.
+The deadlier trap is using "this is my growth account" as a hall pass for reckless chasing. A growth mandate still has to answer [EV, SIZE, and EXIT](/en/posts/2026/07/09/poker-market-decision-system/) before taking capital. It leaves room for calculated starter bets, not for auto-promoting lucky trades into oversized core holdings or buying solely out of FOMO.
 
 If macro conditions and equity markets slide into a clear bear phase, the first move in a growth account is pausing new risk and re-checking how much of the existing thesis still holds. A steady long-term account still requires scheduled reviews rather than neglect. And a liquidity buffer has to stay boring instead of slowly getting swapped into higher-beta assets just because Treasury yields feel dull.
 
@@ -80,7 +80,11 @@ Once capital sits across separate sleeves or brokerages, a dangerous illusion cr
 
 It does not. Ring-fencing improves behavioral boundaries, yet never lowers consolidated exposure. Each account can look balanced on its own with a bit of offense, defense, and cash, until you combine everything onto one master sheet and discover that holdings across every login all depend on the exact same sector trends and market sentiment.
 
-To counter that blind spot, I maintain a consolidated exposure view across every account, aggregating holdings to check single-stock weight, thematic crowding, geographic exposure, liquidity, and personal research bandwidth on one page.
+To counter that blind spot, I maintain [a consolidated exposure view](/en/posts/2026/09/10/portfolio-diversification-common-factor/) across every account, aggregating holdings to check single-stock weight, thematic crowding, geographic exposure, liquidity, and personal research bandwidth on one page.
+
+![My MooMoo, Schwab and A-share accounts feed one review of single stocks, themes, geography, liquidity and research capacity.](/assets/images/posts/account-separation/combined-risk-en-v3.png "One risk review")
+
+*The lines show what I review together, not transfers between accounts.*
 
 [FINRA's guidance on concentration risk](https://www.finra.org/investors/insights/concentration-risk) makes the same point plainly. Holdings sharing similar sectors, geographies, or asset characteristics tend to react alike to the same shocks, so evaluating concentration requires looking across your entire portfolio rather than one account in isolation. Running sleeves separately for discipline and consolidating them for risk reviews are two halves of the same system.
 

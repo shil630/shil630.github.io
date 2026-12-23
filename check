@@ -9,11 +9,6 @@ fi
 export LANG="${LANG:-en_US.UTF-8}"
 export LC_ALL="${LC_ALL:-en_US.UTF-8}"
 
-if ! bundle exec jekyll --version >/dev/null 2>&1; then
-  echo "依赖不可用，先运行 ./setup"
-  exit 1
-fi
-
 DRAFT_FLAG=()
 if [[ "${1:-}" == "--draft" ]] || [[ "${1:-}" == "-d" ]]; then
   DRAFT_FLAG=(--drafts)
@@ -31,7 +26,7 @@ cleanup() {
 trap cleanup EXIT
 
 echo "→ 文章字段检查"
-bundle exec ruby - ${DRAFT_FLAG[@]+"${DRAFT_FLAG[@]}"} <<'RUBY'
+ruby - ${DRAFT_FLAG[@]+"${DRAFT_FLAG[@]}"} <<'RUBY'
 require "yaml"
 require "date"
 require "time"
@@ -55,8 +50,11 @@ rescue ArgumentError
 end
 
 def validate_post(data, file)
-  if file.start_with?("_posts/") && (data["draft"] == true || data["private"] == true)
-    abort "#{file}: 草稿或私稿不得放入 _posts"
+  unless file.start_with?("_drafts/")
+    if %w[draft private].any? { |key| data.key?(key) && data[key] != false } ||
+       (data.key?("published") && data["published"] != true)
+      abort "#{file}: 公开目录不得包含草稿、私稿或未发布文章，请留在 _drafts/"
+    end
   end
   if data.key?("image")
     path = data["image"].is_a?(Hash) ? data["image"]["path"] : data["image"]
@@ -103,6 +101,15 @@ dirs.each do |dir|
   end
 end
 RUBY
+
+if [[ "${1:-}" == "--preflight" ]]; then
+  exit 0
+fi
+
+if ! bundle exec jekyll --version >/dev/null 2>&1; then
+  echo "依赖不可用，先运行 ./setup"
+  exit 1
+fi
 
 if command -v node >/dev/null 2>&1; then
   echo "→ 前端单元测试"
@@ -237,6 +244,9 @@ end
 
 # Read the source independently: a body illustration must not silently become a share card.
 default_image = config.fetch("og_image")
+en_scope = config.fetch("defaults").find { |rule| rule.dig("scope", "path") == "_pages/en/posts" && rule.dig("scope", "type") == "pages" }
+en_default_image = en_scope&.dig("values", "image", "path")
+assert!(en_default_image == "/assets/images/en/og.jpg", "英文文章应有独立默认分享图")
 %w[posts pages].each do |kind|
   entry = config.fetch("defaults").find { |rule| rule.dig("scope", "type") == kind && rule.dig("scope", "path") == "" }
   assert!(entry&.dig("values", "image") == default_image, "#{kind} 默认分享图与 og_image 不一致")
@@ -287,41 +297,33 @@ cards.zip(entries).each do |card, entry|
 end
 mime = { ".jpg" => "image/jpeg", ".jpeg" => "image/jpeg", ".png" => "image/png" }.fetch(File.extname(default_image).downcase)
 assert!(home_doc.at_css('meta[property="og:image:type"]')&.[]("content") == mime, "默认分享图 MIME 不匹配")
-dirs = ["_posts"]
+dirs = ["_posts", "_pages/en/posts"]
 dirs << "_drafts" if %w[--draft -d].include?(ARGV[1])
 share_by_slug = {}
+en_share_by_path = {}
 dirs.each do |dir|
   Dir.glob("#{dir}/**/*.{md,markdown}").each do |source|
     header = File.read(source)[/\A---\s*\n(.*?)^---\s*$/m, 1]
     data = YAML.safe_load(header, permitted_classes: [Date, Time])
     slug = data["slug"] || File.basename(source, ".*").sub(/\A\d{4}-\d{2}-\d{2}-/, "")
-    assert!(!share_by_slug.key?(slug), "文章 slug 重复，无法确认分享图：#{slug}")
-    image = data.fetch("image", default_image)
-    share_by_slug[slug] = image.is_a?(Hash) ? image.fetch("path") : image
+    image = data.fetch("image", dir == "_pages/en/posts" ? en_default_image : default_image)
+    image = image.fetch("path") if image.is_a?(Hash)
+    if dir == "_pages/en/posts"
+      path = data.fetch("permalink")
+      assert!(data["lang"] == "en" && data["layout"] == "post" && data["slug"] == File.basename(path),
+              "#{source}: 英文文章的 lang、layout 或 slug 与 permalink 不匹配")
+      assert!(!en_share_by_path.key?(path), "英文文章 permalink 重复：#{path}")
+      en_share_by_path[path] = image
+    else
+      assert!(!share_by_slug.key?(slug), "文章 slug 重复，无法确认分享图：#{slug}")
+      share_by_slug[slug] = image
+    end
   end
 end
 
 image_sizes = {}
 stale_images = []
-corpus = File.read(File.join(build_dir, "llms-full.txt"))
-article_paths.each do |file|
-  path = file.delete_prefix(build_dir).delete_suffix("index.html")
-  doc = Nokogiri::HTML(File.read(file, encoding: "UTF-8"))
-  posts = doc.css('script[type="application/ld+json"]').map { |n| JSON.parse(n.text) }
-             .select { |node| node["@type"] == "BlogPosting" }
-  assert!(posts.size == 1 && posts.first["url"] == origin + path, "#{path} BlogPosting 缺失、重复或 URL 错误")
-  assert!(urls.include?(origin + path), "sitemap 缺少文章：#{path}") unless doc.at_css('meta[name="robots"][content*="noindex"]')
-  check_author!(posts.first["author"], path)
-  slug = URI::DEFAULT_PARSER.unescape(File.basename(path))
-  check_share!(doc, share_by_slug.fetch(slug), origin, build_dir, path)
-  prose = doc.at_css("article.post .prose")
-  assert!(prose && doc.css("h1").size == 1, "#{path} 文章应有且仅有一个页面标题 H1")
-  level = 1
-  prose.css("h1,h2,h3,h4,h5,h6").each do |heading|
-    next_level = heading.name[1].to_i
-    assert!((2..level + 1).cover?(next_level), "#{path} 标题层级 H#{level} → H#{next_level}：#{heading.text}")
-    level = next_level
-  end
+check_body_images = lambda do |prose, path|
   prose.css("img").each do |img|
     src = img["src"].to_s.split(/[?#]/).first
     assert!(!img["alt"].to_s.strip.empty?, "#{path} 正文图片缺少说明：#{src}")
@@ -334,6 +336,30 @@ article_paths.each do |file|
     stale_images << src unless [img["width"], img["height"]] == size.map(&:to_s)
     assert!(img["loading"] == "lazy" && img["decoding"] == "async", "#{path} 缺少图片加载属性：#{src}")
   end
+end
+corpus = File.read(File.join(build_dir, "llms-full.txt"))
+article_paths.each do |file|
+  path = file.delete_prefix(build_dir).delete_suffix("index.html")
+  doc = Nokogiri::HTML(File.read(file, encoding: "UTF-8"))
+  posts = doc.css('script[type="application/ld+json"]').map { |n| JSON.parse(n.text) }
+             .select { |node| node["@type"] == "BlogPosting" }
+  assert!(posts.size == 1 && posts.first["url"] == origin + path, "#{path} BlogPosting 缺失、重复或 URL 错误")
+  assert!(urls.include?(origin + path), "sitemap 缺少文章：#{path}") unless doc.at_css('meta[name="robots"][content*="noindex"]')
+  check_author!(posts.first["author"], path)
+  slug = URI::DEFAULT_PARSER.unescape(File.basename(path))
+  check_share!(doc, share_by_slug.fetch(slug), origin, build_dir, path)
+  unless en_share_by_path.key?("/en" + path)
+    assert!(!doc.at_css('article[data-alt-url-en], link[hreflang="en"]'), "#{path} 不应指向不存在的译文")
+  end
+  prose = doc.at_css("article.post .prose")
+  assert!(prose && doc.css("h1").size == 1, "#{path} 文章应有且仅有一个页面标题 H1")
+  level = 1
+  prose.css("h1,h2,h3,h4,h5,h6").each do |heading|
+    next_level = heading.name[1].to_i
+    assert!((2..level + 1).cover?(next_level), "#{path} 标题层级 H#{level} → H#{next_level}：#{heading.text}")
+    level = next_level
+  end
+  check_body_images.call(prose, path)
   section = corpus.partition("- URL: #{origin + path}\n").last.partition(/^={20,}$/).first
   if (sources = doc.at_css(".post-sources"))
     links = sources.css("li a[href]")
@@ -344,24 +370,16 @@ article_paths.each do |file|
   end
   assert!(doc.css(".post-key-points li").all? { |item| section.include?(item.text) }, "#{path} 核心结论未进入 llms-full.txt")
 end
-if ARGV[1] == "--update-images"
-  rows = image_sizes.sort.map { |src, size| "#{src.to_json}: #{size.to_json}" }
-  File.write("_data/post_images.yml", (["# Generated by ./check --update-images"] + rows).join("\n") + "\n")
-  puts "已刷新正文图片尺寸表，请再运行 ./check 验证最终产物"
-  exit
-end
-assert!(stale_images.empty?, "正文图片尺寸不匹配，请运行 ./check --update-images 后重新检查：#{stale_images.uniq.join(', ')}")
-puts "✓ 首页与 #{article_paths.size} 篇文章的 OG / Twitter 分享图与源文件一致"
-puts "✓ 文章标题层级、参考来源及 #{image_sizes.size} 张本地正文图片尺寸正常"
 puts "✓ #{article_paths.size} 篇文章均关联统一作者"
 
 en_article_paths = Dir.glob(File.join(build_dir, "en", "posts", "**", "index.html")).sort
-zh_slugs = article_paths.map { |f| File.basename(File.dirname(f)) }.sort
-en_slugs = en_article_paths.map { |f| File.basename(File.dirname(f)) }.sort
-assert!(en_slugs == zh_slugs, "英文文章与中文文章 slug 不一致：缺少 #{(zh_slugs - en_slugs).inspect}，多出 #{(en_slugs - zh_slugs).inspect}")
+zh_paths = article_paths.map { |f| f.delete_prefix(build_dir).delete_suffix("index.html") }
+en_paths = en_article_paths.map { |f| f.delete_prefix(build_dir).delete_suffix("index.html") }
+assert!(en_paths == en_share_by_path.keys.sort, "英文文章源文件与生成路径不一致：#{(en_share_by_path.keys - en_paths).inspect}")
 en_article_paths.each do |file|
   path = file.delete_prefix(build_dir).delete_suffix("index.html")
   zh_path = path.delete_prefix("/en")
+  assert!(zh_paths.include?(zh_path), "#{path} 找不到同日期、同 slug 的中文原文")
   raw = File.read(file, encoding: "UTF-8")
   doc = Nokogiri::HTML(raw)
   assert!(raw.include?('<html lang="en">'), "#{path} html[lang] 应为 en")
@@ -376,9 +394,18 @@ en_article_paths.each do |file|
   assert!(posts.size == 1 && posts.first["url"] == origin + path && posts.first["inLanguage"] == "en",
           "#{path} 英文 BlogPosting 缺失、重复或语言错误")
   check_author!(posts.first["author"], path)
-  check_share!(doc, default_image, origin, build_dir, path)
+  expected_image = en_share_by_path.fetch(path)
+  check_share!(doc, expected_image, origin, build_dir, path)
+  schema_image = posts.first["image"]
+  schema_image = schema_image["url"] if schema_image.is_a?(Hash)
+  assert!(schema_image == origin + expected_image, "#{path} BlogPosting 图片与分享图不一致")
   prose = doc.at_css("article.post .prose")
   assert!(prose && doc.css("h1").size == 1, "#{path} 英文文章应有且仅有一个 H1")
+  check_body_images.call(prose, path)
+  prose.css('a[href^="/en/posts/"], a[href^="/posts/"]').each do |link|
+    href = link["href"].split(/[?#]/).first
+    assert!(en_paths.include?(href), "#{path} 英文正文应链接到有效译文：#{href}")
+  end
   level = 1
   prose.css("h1,h2,h3,h4,h5,h6").each do |heading|
     next_level = heading.name[1].to_i
@@ -387,20 +414,48 @@ en_article_paths.each do |file|
   end
   assert!(!raw.include?("{%") && !raw.include?("{{"), "#{path} 存在未渲染 Liquid")
   related_links = doc.css('.post-related-posts a[href]').map { |a| a["href"] }
-  assert!(!related_links.empty? && related_links.all? { |h| h.start_with?("/en/posts/") }, "#{path} 英文延伸阅读应全部指向英文文章")
+  assert!((en_paths.size == 1 || !related_links.empty?) && related_links.all? { |h| en_paths.include?(h) }, "#{path} 英文延伸阅读应全部指向英文文章")
   nav_links = doc.css('.post-nav a[href]').map { |a| a["href"] }
-  assert!(!nav_links.empty? && nav_links.all? { |h| h.start_with?("/en/posts/") }, "#{path} 英文上下篇导航应全部指向英文文章")
+  assert!((en_paths.size == 1 || !nav_links.empty?) && nav_links.all? { |h| en_paths.include?(h) }, "#{path} 英文上下篇导航应全部指向英文文章")
 
   zh_doc = Nokogiri::HTML(File.read(File.join(build_dir, zh_path, "index.html"), encoding: "UTF-8"))
   assert!(zh_doc.at_css(%Q(article.post[data-alt-url-en="#{path}"])), "#{zh_path} 缺少英文配对属性")
   assert!(zh_doc.at_css(%Q(link[rel="alternate"][hreflang="en"][href="#{origin + path}"])), "#{zh_path} 缺少英文 hreflang")
   assert!(!zh_doc.at_css('.post-lang-switch'), "#{zh_path} 文章元信息栏不应重复显示语言切换链接")
 end
-assert!(home_doc.css('a.featured-card[data-href-en^="/en/posts/"]').size == 2, "首页精选卡片缺少英文切换链接")
-assert!(home_doc.css('a.post-card[data-href-en^="/en/posts/"]').size == 5, "首页最新文章卡片缺少英文切换链接")
+if ARGV[1] == "--update-images"
+  rows = image_sizes.sort.map { |src, size| "#{src.to_json}: #{size.to_json}" }
+  File.write("_data/post_images.yml", (["# Generated by ./check --update-images"] + rows).join("\n") + "\n")
+  puts "已刷新正文图片尺寸表，请再运行 ./check 验证最终产物"
+  exit
+end
+assert!(stale_images.empty?, "正文图片尺寸不匹配，请运行 ./check --update-images 后重新检查：#{stale_images.uniq.join(', ')}")
+puts "✓ 首页与 #{article_paths.size + en_article_paths.size} 篇中英文文章的 OG / Twitter 分享图与源文件一致"
+puts "✓ 文章标题层级、参考来源及 #{image_sizes.size} 张本地正文图片尺寸正常"
+
+def check_article_cards!(doc, en_paths)
+  doc.css("a.featured-card, a.post-card, a.archive-card").each do |card|
+    path = card["href"]
+    title = card.at_css(".featured-card-title, .post-card-title, .archive-title")
+    if en_paths.include?("/en" + path)
+      assert!(card["data-href-zh"] == path && card["data-href-en"] == "/en" + path &&
+              !title.at_css(".lang-en[hidden]")&.text.to_s.strip.empty?, "#{path} 缺少双语链接或英文标题")
+    else
+      zh = title.element_children.first
+      assert!(!card["data-href-en"] && zh["lang"] == "zh" && !zh["hidden"] && !zh.classes.include?("lang-zh") &&
+              !zh.text.strip.empty? && title.at_css(".lang-en.post-lang-badge[hidden]")&.text == "中文", "#{path} 缺少中文标题或语言提示")
+    end
+  end
+end
+check_article_cards!(home_doc, en_paths)
+assert!(home_doc.css('a.post-card').size == 5, "首页最新文章应有 5 篇")
 cmd_posts_data = JSON.parse(home_doc.at_css("#cmd-index").text).fetch("posts")
-assert!(cmd_posts_data.size == en_article_paths.size && cmd_posts_data.all? { |row| row["url_en"].to_s.start_with?("/en/posts/") && !row["title_en"].to_s.empty? },
-        "快捷搜索索引缺少英文文章数据")
+cmd_posts_data.each do |row|
+  paired = en_paths.include?("/en" + row.fetch("url"))
+  assert!(row["url_en"] == (paired ? "/en" + row["url"] : "") && !row["title_en"].to_s.empty? == paired,
+          "#{row['url']} 快捷搜索译文信息错误")
+end
+assert!(cmd_posts_data.map { |row| row["url_en"] }.reject(&:empty?).sort == en_paths, "快捷搜索索引缺少英文文章")
 puts "✓ #{en_article_paths.size} 篇英文文章与中文文章双向配对、hreflang、BlogPosting 及双语切换正常"
 article = File.read(article_paths.max, encoding: "UTF-8")
 assert!(article.include?('<html lang="zh">'), "文章页 html[lang] 不是 zh")
@@ -616,6 +671,8 @@ tools_schemas = tools_doc.css('script[type="application/ld+json"]').map { |n| JS
 tools_collection = tools_schemas.find { |s| s["@type"] == "CollectionPage" }
 assert!(tools_collection && tools_collection.dig("mainEntity", "itemListElement")&.size.to_i >= 3, "tools 目录页缺少 CollectionPage/ItemList 结构化数据")
 archive_doc = Nokogiri::HTML(archive)
+check_article_cards!(archive_doc, en_paths)
+assert!(cmd_posts_data.map { |row| row["url"] }.sort == archive_doc.css("a.archive-card").map { |a| a["href"] }.sort, "快捷搜索与公开归档不一致")
 assert!(archive_doc.at_css('.archive-series-bar .archive-series-chip[data-series]'), "归档页缺少系列筛选栏")
 cmd_pages = JSON.parse(archive_doc.at_css("#cmd-index").text).fetch("pages").map { |row| row.fetch("url") }
 topics = {"investing" => ["投资", "investment-checklist"], "poker" => ["德州", "preflop-range"]}
@@ -626,6 +683,7 @@ topics.each do |slug, (series, tool_id)|
   doc = Nokogiri::HTML(File.read(File.join(build_dir, path, "index.html"), encoding: "UTF-8"))
   assert!(doc.css("h1").size == 1 && doc.at_css('meta[name="description"]') && doc.at_css('meta[property="og:image"]'), "#{path} 缺少标题、摘要或分享图")
   links = doc.css(".topic-section a.archive-card").map { |a| a["href"] }
+  check_article_cards!(doc, en_paths)
   assert!(doc.css('.topic-section a.archive-card[data-track-cta][data-cta-type="topic_article"]').size == links.size, "#{path} 专题文章埋点缺失")
   config = YAML.safe_load(File.read("_pages/#{slug}.html").split(/^---$/, 3)[1])
   picks = doc.css('a[data-placement="topic_picks"]').map { |a| File.basename(a["href"]) }

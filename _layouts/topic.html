@@ -53,8 +53,7 @@ layout: default
             <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
             <span class="archive-card-main">
               <strong class="archive-title">
-                <span class="lang-zh">{% include list-title.html title=post.title %}</span>
-                {% if en_post %}<span class="lang-en" hidden>{{ en_post.title | escape }}</span>{% endif %}
+                {% include article-card-title.html title=post.title translation=en_post %}
               </strong>
               {% if post.subtitle %}<span class="archive-subtitle"{% if en_post and en_post.subtitle %} data-zh="{{ post.subtitle | escape }}" data-en="{{ en_post.subtitle | escape }}"{% endif %}>{{ post.subtitle | escape }}</span>{% endif %}
             </span>

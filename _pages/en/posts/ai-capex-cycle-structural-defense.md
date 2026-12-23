@@ -106,17 +106,17 @@ Once capital spending exceeds quarterly operating cash flow, expansion relies mu
 
 ## One Detail I Keep Checking in My Own Portfolio
 
-After the pullback, forward earnings multiples across several major tech and chip stocks have compressed well below the Cisco setup of 2000.
+After the pullback, [forward earnings multiples](/en/posts/2026/08/08/ai-investment-three-gates/) across several major tech and chip stocks have compressed well below the Cisco setup of 2000.
 
 That comparison only holds if next-twelve-month earnings estimates do not get cut sharply. If earnings estimates roll over while interest rates remain elevated, stocks stop looking cheap quickly.
 
-Rather than debating whether to sell everything, one portfolio detail matters more to me. An account can hold a long list of different tickers across chips, networking, and power, yet if you trace customers up the chain and every one of them relies on the same handful of cloud buyers raising capex, how diversified is that risk really?
+Rather than debating whether to sell everything, one portfolio detail matters more to me. An account can hold a long list of different tickers across chips, networking, and power, yet if you trace customers up the chain and every one of them relies on the same handful of cloud buyers raising capex, [how diversified is that risk really](/en/posts/2026/09/10/portfolio-diversification-common-factor/)?
 
 In a period of tighter cash flow and higher rates, compute operators running persistent negative free cash flow on external credit carry the most risk, so I skip them first.
 
 Inside the AI supply chain, balance-sheet resilience also varies widely. Microsoft still posted positive $18.6 billion in quarterly free cash flow, and Alphabet backs its long-term inference economics with custom in-house chips. They cannot be treated as one trade.
 
-Outside compute hardware, valuation discipline still applies. Cybersecurity sits high on enterprise budgets as companies roll out AI tools, yet sturdy industry demand does not automatically make category leaders cheap, which is why I ran the numbers separately on CrowdStrike.
+Outside compute hardware, valuation discipline still applies. Cybersecurity sits high on enterprise budgets as companies roll out AI tools, yet sturdy industry demand does not automatically make category leaders cheap, which is why I [ran the numbers separately on CrowdStrike](/en/posts/2026/12/16/crowdstrike-valuation-analysis/).
 
 ## Four Public Signals Over the Next Six Months
 
@@ -127,6 +127,10 @@ In the FY2026 Form 10-K footnotes across all four giants, I am checking server a
 In upcoming quarterly Form 10-Qs, I am comparing cloud segment operating margins against depreciation and amortization. Two straight quarters of sequential operating margin compression at major cloud units while depreciation growth stays faster than cloud revenue growth would show that demand growth is not yet absorbing the capital base.
 
 The one easing signal sits in public bond markets, looking past single-day spikes. If the [10-year Treasury yield](https://fred.stlouisfed.org/series/DGS10) settles back below 4.5% while credit spreads for AI infrastructure issuers tighten alongside it, rate and credit pressure would finally start to ease.
+
+![My checks include flat or below 20% capex growth guidance for 2027 at any of the four firms, a second firm shortening equipment lives after Amazon, two consecutive quarterly declines in cloud operating margin with depreciation still outgrowing cloud revenue, and a 10-year Treasury yield settling below 4.5% as AI infrastructure credit spreads narrow.](/assets/images/posts/ai-capex-cycle-structural-defense/four-signals-en-v3.png "Four signals to watch")
+
+*These are my review criteria for the six months starting in December 2026. Each bracket joins two conditions I look for together.*
 
 Useful-life footnotes, finance lease principal lines, and off-balance-sheet commitments usually sit inside Form 10-Ks, 10-Qs, and 8-Ks, which I check directly against primary SEC filings in [Thesisee](https://thesisee.com).
 

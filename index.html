@@ -72,8 +72,7 @@ image: "/assets/images/blog-home-og-editorial-v3.jpg"
               {% endif %}
             </div>
             <h3 class="featured-card-title">
-              <span class="lang-zh">{% include editorial-title.html title=post.title %}</span>
-              {% if en_post %}<span class="lang-en" hidden>{{ en_post.title | escape }}</span>{% endif %}
+              {% include article-card-title.html title=post.title translation=en_post featured=true %}
             </h3>
             {% assign zh_desc = post.subtitle | default: post.description %}
             {% assign en_desc = en_post.subtitle | default: en_post.description %}
@@ -131,8 +130,7 @@ image: "/assets/images/blog-home-og-editorial-v3.jpg"
               {% endif %}
             </div>
             <h3 class="post-card-title">
-              <span class="lang-zh">{% include list-title.html title=post.title %}</span>
-              {% if en_post %}<span class="lang-en" hidden>{{ en_post.title | escape }}</span>{% endif %}
+              {% include article-card-title.html title=post.title translation=en_post %}
             </h3>
             {% assign zh_sub = post.subtitle | default: post.description %}
             {% assign en_sub = en_post.subtitle | default: en_post.description %}

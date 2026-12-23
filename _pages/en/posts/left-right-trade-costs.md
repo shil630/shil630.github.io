@@ -25,6 +25,10 @@ One investor, two completely opposite entries. It looks contradictory on the sur
 
 Buying into weakness buys a discount and pays in waiting time. Buying into strength buys market confirmation and pays in price premium.
 
+![Buying into weakness may mean a lower price and a longer wait. Waiting for market confirmation may mean paying more and missing the first part of a rally.](/assets/images/posts/left-right-trade-costs/entry-tradeoffs-en-v3.png "Two entry costs")
+
+*This is a sketch of two entries. Price and volume alone cannot confirm a change in the business.*
+
 ## Scaling Into Weakness Trades Waiting Time and a Hard Cap for a Discount
 
 When planning around SpaceX, I treated it as a long-term core allocation meant to be verified over years. Nobody reliably calls exact bottoms, so setting preset review levels like 110 and 105 was simply a way to schedule my checkpoints ahead of time.

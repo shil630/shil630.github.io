@@ -40,7 +40,7 @@ In the [Q3 FY27 earnings release](https://www.sec.gov/Archives/edgar/data/153552
 
 Looking only at the first number, CrowdStrike reads like an asset-light software leader generating abundant cash. Quarterly revenue reached $1,583.419 million, up roughly 28% year over year, with a quarterly free cash flow margin around 30%. Adding revenue growth and free cash flow margin for the exact same quarter puts headline Rule of 40 near 58%.
 
-Across the September 2026 quarter, combined free cash flow for Microsoft, Alphabet, Amazon, and Meta under each company's own definition fell to negative $26.04 billion under heavy AI data center spending. Against that backdrop, CrowdStrike's cash flow profile stands out.
+Across the September 2026 quarter, combined free cash flow for Microsoft, Alphabet, Amazon, and Meta under each company's own definition fell to negative $26.04 billion under [heavy AI data center spending](/en/posts/2026/12/12/ai-capex-cycle-structural-defense/). Against that backdrop, CrowdStrike's cash flow profile stands out.
 
 Then you look at the second line, and the valuation pressure shows up immediately. Quarterly stock-based compensation of $350.095 million equals roughly 22.1% of revenue. Deducting that full amount from $474.4 million leaves about $124.3 million for the quarter, pulling same-quarter Rule of 40 down to roughly 36%.
 
@@ -67,7 +67,7 @@ Nine-month cumulative stock-based compensation reached $1,024.712 million, which
 
 Headline free cash flow is operating cash flow minus capital expenditures, which is not the same line as non-GAAP operating income. Stock-based compensation is not cash leaving the company's bank account during the quarter either. Deducting the entire $1.37 billion is a conservative stress test rather than the only valid measure of cash generation, and once you subtract it in full, you cannot double-count routine employee equity dilution from the same period.
 
-Even so, stock-based compensation still lands on existing shareholders over time, either through steady dilution drag or through real cash spent on buybacks to offset it. Against an approximate $240.5 billion valuation, the $1.82 billion headline assumption implies an FCF yield around 0.76%, while the ex-SBC column leaves roughly 0.19%. Just like I found when studying S&P Global, business durability and today's margin of safety have to be underwritten separately.
+Even so, stock-based compensation still lands on existing shareholders over time, either through steady dilution drag or through real cash spent on buybacks to offset it. Against an approximate $240.5 billion valuation, the $1.82 billion headline assumption implies an FCF yield around 0.76%, while the ex-SBC column leaves roughly 0.19%. Just like I found when [studying S&P Global](/en/posts/2026/09/04/spgi-company-stock-position/), business durability and today's margin of safety have to be underwritten separately.
 
 ## Business Support, the Proposed Deal, Commitments, and Litigation
 

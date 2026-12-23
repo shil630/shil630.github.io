@@ -84,13 +84,17 @@ Take my own personal review log for an 8- to 9-handed game above 200BB, sitting 
 
 Combining raises and calls puts my continue range near 2.9% of all starting hands. Again, that is strictly my personal benchmark under those stated table assumptions, not a chart to copy blindly regardless of sizing, rake, or opponent profile.
 
+![In my small blind review, I four-bet QQ or better and AK suited, call TT, JJ and AQ suited, and fold the rest, including AQ offsuit. That leaves 38 combinations, about 2.9%.](/assets/images/posts/preflop-range-ev/sb-range-en-v3.png "My small blind range")
+
+*My own notes for a game with eight or nine players and more than 200 big blinds. The public tool covers unopened pots only.*
+
 When a post-session check shows AQo sneaking back into my live actions, the diagnosis is obvious. My baseline did not change overnight. Attachment just made me loosen my rules at the table. Written ranges are not meant to make you play scared. They exist so you stop inventing new rules mid-hand.
 
 ## Expected Value Is Not About Tonight's Runout
 
-Expected value gets distorted fast by single-hand results. EV asks what a play earns over thousands of repetitions under similar conditions, not whether tonight's board happened to hit you.
+[Expected value](/en/posts/2026/07/09/poker-market-decision-system/) gets distorted fast by single-hand results. EV asks what a play earns over thousands of repetitions under similar conditions, not whether tonight's board happened to hit you.
 
-Folding AQo in the small blind and watching an Ace hit the flop always stings for a second, yet that single flop card only tells you what came off the deck, not that folding was wrong. Similarly, J9o turning a straight never proves limping preflop was right. The runout only reports tonight's cards. Your preflop range reminds you why you were in the pot in the first place.
+Folding AQo in the small blind and watching an Ace hit the flop always stings for a second, yet that single flop card only tells you what came off the deck, not that folding was wrong. Similarly, [J9o turning a straight never proves limping preflop was right](/en/posts/2026/07/23/winning-streak-illusion/). The runout only reports tonight's cards. Your preflop range reminds you why you were in the pot in the first place.
 
 ## You Do Not Need to Memorize All 169 Starting Hands
 

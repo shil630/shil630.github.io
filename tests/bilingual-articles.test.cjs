@@ -227,3 +227,16 @@ test('command palette surfaces English titles and /en/posts/ links in EN mode wh
   assert.equal(linkNodes[0].lang, 'en');
   assert.equal(linkNodes[0].children[0].children[0].textContent, cmdIndex.posts[0].title_en);
 });
+
+test('EN search keeps an untranslated post readable and links to its Chinese URL', () => {
+  const post = { title: '仅有中文的文章', lang: 'zh', url: '/posts/2026/12/20/example/', date: '2026-12-20', title_en: '', url_en: '' };
+  const ctx = runMain({ initialLang: 'en', cmdIndex: { posts: [post] } });
+  ctx.cmdTrigger.dispatchEvent('click');
+  ctx.cmdInput.value = '仅有中文';
+  ctx.cmdInput.dispatchEvent('input');
+  const link = ctx.cmdResults.children.find(el => el.tagName === 'A');
+  assert.equal(link.href, post.url);
+  assert.equal(link.lang, 'zh');
+  assert.equal(link.children[0].children[0].textContent, post.title);
+  assert.equal(link.children[1].textContent, '中文 · 2026-12-20');
+});

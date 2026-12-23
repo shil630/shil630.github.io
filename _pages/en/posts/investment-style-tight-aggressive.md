@@ -79,7 +79,7 @@ Watching half my portfolio move randomly against the other half made it obvious 
 
 Copying someone else's stock picks without copying their risk constraints creates more trouble than help. Instead, I started sorting my own capital into core compounders, growth offense, defensive ballast, and small starter bets. First define goals and drawdown tolerance, assign each holding a role and target weight band, separate noise from thesis-changing facts, trim when weights drift too far, and exit when the thesis breaks or the role disappears.
 
-Across my US and China accounts, the individual holdings look different, yet the underlying operating rules stay the same. Those rules did not turn me into a market wizard overnight. My portfolio still leans heavily toward tech and growth and needs ongoing pruning, yet now I can pinpoint exactly where discipline slipped instead of shrugging it off as bad luck.
+Across [my US and China accounts](/en/posts/2026/07/19/account-separation/), the individual holdings look different, yet the underlying operating rules stay the same. Those rules did not turn me into a market wizard overnight. My portfolio still leans heavily toward tech and growth and needs ongoing pruning, yet now I can pinpoint exactly where discipline slipped instead of shrugging it off as bad luck.
 
 ## Still Bullish on Micron, Yet Over My Position Cap
 
@@ -95,6 +95,10 @@ Those disclosures explained why I remained a holder, though they neither proved 
 
 Fundamentals looked intact, yet single-stock concentration had crossed my limit. Following my preset rules, I began trimming the excess weight into strength. Several tranches later, shares kept climbing. Watching a winner run after you sell always stings a little. Yet letting one stock swell unchecked just because momentum feels good puts you right back under the control of the tape. Before, price drops dictated my mood. Now price rallies would be doing the exact same thing.
 
+![The share price keeps rising while I trim my position in stages after its weight exceeds my cap. The shaded band is my target range.](/assets/images/posts/investment-style-tight-aggressive/position-trim-en-v3.png "Price and position weight")
+
+*I was managing the size of the position. The curves illustrate the decision, not actual prices, weights or trade dates.*
+
 > **Trimming was not because I suddenly turned bearish on Micron. The position simply outgrew the risk budget my portfolio allows.**
 
 Selling down a winner you still like is often harder than admitting a mistake on a loser. Hard position caps exist to protect overall portfolio durability, not to help you top-tick a single stock.
@@ -107,7 +111,7 @@ So I have not transformed into a textbook tight-aggressive investor. I simply us
 
 ## Set Your Pre-Trade Boundaries First
 
-Looking back, what I lacked most was a default pre-trade boundary. Just like preflop discipline in poker, you decide ahead of time which spots to fold by default, which setups deserve entry, and what conditions justify putting more capital at risk.
+Looking back, what I lacked most was [a default pre-trade boundary](/en/posts/2026/07/15/paypal-value-trap-checklist/). Just like preflop discipline in poker, you decide ahead of time which spots to fold by default, which setups deserve entry, and what conditions justify putting more capital at risk.
 
 Before clicking buy, I try to answer four baseline questions.
 

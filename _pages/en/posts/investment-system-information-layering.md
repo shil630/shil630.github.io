@@ -37,7 +37,7 @@ Real-money investing often drops that safeguard.
 
 Financial news feeds fight for attention with urgent headlines, and brokerage apps place price alerts right beside the buy and sell buttons. Put those two incentives together, and routine market chatter starts feeling like an emergency that demands an immediate trade.
 
-Going from an anonymous screenshot to a sell order in under a minute hands your position over to whatever mood you happen to be in. When I can tell my heart rate is up and my hand is itching to click, I step away for five minutes before putting the headline through any filter.
+Going from an anonymous screenshot to a sell order in under a minute hands your position over to whatever mood you happen to be in. When I can tell my heart rate is up and my hand is itching to click, [I step away for five minutes](/en/posts/2026/09/01/investment-tilt-reset/) before putting the headline through any filter.
 
 ## Four Layers Between a Headline and a Trade
 
@@ -49,7 +49,11 @@ I set one rule for myself. No external headline is allowed to jump straight to a
 
 **Second, test confirmed facts against your original thesis, and stop when evidence falls short.** Even when a report turns out to be accurate, a quarter hurt by currency swings or a shipment delayed by two weeks does not break a multi-year business case. More often, primary filings are not out yet, or different sources contradict each other. You do not need to guess whether everything is fine or the story is dead. Writing down that evidence is insufficient and leaving the thesis unchanged is a completely valid outcome.
 
-**Third, keep reviewing separate from trading.** Many investors assume that once they spend an hour digging into a piece of news, they owe themselves a trade. A serious review can easily end with holding your original view and doing nothing. Only when hard evidence rewrites a core pillar you wrote before buying, or when price moves well outside your risk-reward threshold, do you move to the fourth layer and decide whether to change the position.
+**Third, keep reviewing separate from trading.** Many investors assume that once they spend an hour digging into a piece of news, they owe themselves a trade. A serious review can easily end with holding your original view and doing nothing. Only when hard evidence rewrites [a core pillar you wrote before buying](/en/posts/2026/07/15/paypal-value-trap-checklist/), or when price moves well outside your risk-reward threshold, do you move to the fourth layer and decide whether to change the position.
+
+![I check the original source and test verified facts against my thesis. If evidence falls short, I leave the thesis unchanged and wait for a primary disclosure. A review need not lead to a trade.](/assets/images/posts/investment-system-information-layering/evidence-check-en-v3.png "Checking a claim")
+
+*In the opening example, the screenshot and the price drop left the claim unverified. I logged it and waited.*
 
 ## Running That Opening Rumor Through a Three-Column Filter
 
@@ -67,7 +71,7 @@ I log the rumor with today's date in my notes and write down the next primary ch
 
 ---
 
-Finding a good company and deciding whether it fits your portfolio are two separate decisions. Handling daily market news works the same way. Seeing an alert, checking the facts, and placing an order belong in separate steps.
+Finding a good company and [deciding whether it fits your portfolio](/en/posts/2026/09/10/portfolio-diversification-common-factor/) are two separate decisions. Handling daily market news works the same way. Seeing an alert, checking the facts, and placing an order belong in separate steps.
 
 I first wrote this piece in October 2026 while building a thesis-tracking workspace to cut down market chatter for my own holdings, originally codenamed ThesisFlow and later named [Thesisee](https://thesisee.com). Whether you use a dedicated tool or a plain notes app on your phone, putting a few layers of friction between a headline and your brokerage screen changes how you react when the market gets loud.
 

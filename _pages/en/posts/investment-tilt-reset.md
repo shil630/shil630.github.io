@@ -40,7 +40,7 @@ Emotion usually bends one of those four rules first and turns into an order seco
 
 ## Winning Streaks Loosen Sizing Discipline Too
 
-Many investors think tilt only shows up after losses, yet winning streaks can drop your guard just as fast. I once reviewed a contrarian position that rebounded strongly to fresh highs with sizable unrealized gains, and I kept adding shares near the top. After the stock later pulled back, I had to admit that those extra buys did not come solely from fresh company evidence. A big share came from confidence built on the rally itself.
+Many investors think tilt only shows up after losses, yet [winning streaks can drop your guard](/en/posts/2026/07/23/winning-streak-illusion/) just as fast. I once reviewed a contrarian position that rebounded strongly to fresh highs with sizable unrealized gains, and I kept adding shares near the top. After the stock later pulled back, I had to admit that those extra buys did not come solely from fresh company evidence. A big share came from confidence built on the rally itself.
 
 Filling out the reset card after the fact for that experience looks roughly like this.
 
@@ -57,7 +57,11 @@ After enough trade reviews, I noticed that regardless of what triggers the mood,
 
 Six familiar poker tilt triggers map neatly onto those investing errors. Feeling robbed when a well-researched stock drops, trying to make the next trade earn back the last loss, mistaking a hot market for personal skill, dumping winners out of fear of giving back gains, chasing a missed move without doing homework, or refusing to update a thesis because you spent weeks researching it all end up letting mood override prior rules.
 
-When the trigger is a breaking headline or an unverified rumor during market hours, separating primary filings from chatter before doing anything else keeps emotion from acting on bad information.
+![Bad beats, revenge and a winning streak can change size and scope. Fear and ego can change timing and exits. FOMO can change scope and timing.](/assets/images/posts/investment-tilt-reset/tilt-triggers-en-v3.png "Tilt and trading rules")
+
+*The dots mark the rules I would check first. They do not measure how often each reaction occurs.*
+
+When the trigger is a breaking headline or an unverified rumor during market hours, [separating primary filings from chatter](/en/posts/2026/10/16/investment-system-information-layering/) before doing anything else keeps emotion from acting on bad information.
 
 Both poker and investing are probabilistic games played under uncertainty, where short-term results frequently disappoint. Stopping to complete a four-line reset card will not change the outcome of a single trade, yet it creates space before the click to check whether your action comes from business fundamentals and risk-reward, or simply from emotion rewriting your rules.
 

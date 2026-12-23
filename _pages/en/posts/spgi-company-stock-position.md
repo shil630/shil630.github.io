@@ -47,6 +47,10 @@ Sizing up aggressively on unproven AI upside would mean paying upfront for growt
 
 Mapping that view onto a simple matrix of company strength versus price expectations put S&P Global in the top-left corner, where the business looks strong while the stock already carries high expectations.
 
+![Top left: I saw a strong company with high expectations already in the price. The other cases compare a margin of safety, a weakening business that looks cheap, and an unclear business with a volatile price.](/assets/images/posts/spgi-company-stock-position/company-stock-en-v3.png "Business and price")
+
+*In September 2026 I put S&P Global in the upper left. I liked the business but saw little room for error in the price.*
+
 So I kept it to a small starter position. Having a modest stake gives me real skin in the game to follow quarterly filings closely. Until the risk-reward improves, though, I am not willing to put heavy capital behind a hunch that my optimistic read will play out.
 
 ## What Would Make Me Revisit, and Two Separate Sheets of Paper
@@ -63,7 +67,7 @@ The company sheet keeps just two questions. How does this business keep earning 
 
 The stock sheet keeps two questions as well. How much optimism is already built into today's price, and if operating progress only turns out half as strong as hoped, does my margin of safety still hold?
 
-Getting clear on the company and the price separately before setting position size and exit boundaries makes the whole process cleaner. Respecting a great franchise and waiting patiently for an attractive entry multiple do not have to happen on the same day.
+Getting clear on the company and the price separately before [setting position size and exit boundaries](/en/posts/2026/07/15/paypal-value-trap-checklist/) makes the whole process cleaner. Respecting a great franchise and waiting patiently for an attractive entry multiple do not have to happen on the same day.
 
 ---
 

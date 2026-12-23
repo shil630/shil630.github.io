@@ -88,7 +88,7 @@ The third case is when new evidence disproves the thesis. Earlier I mentioned ho
 
 Expected value governs whether to play, bet sizing governs how much to commit, and folding discipline governs when to skip or exit. Earlier on, I looked only at the first step, and did even that loosely, much like playing Hold'em by staring solely at my two hole cards while ignoring position, stack depth, and opponent ranges.
 
-This piece is not a stock-picking manual. It serves as the map behind the rest of my writing, covering preflop ranges, investment styles, pre-trade checklists, and handling tilt when emotions flare up.
+This piece is not a stock-picking manual. It serves as the map behind the rest of my writing, covering [preflop ranges](/en/posts/2026/08/01/preflop-range-ev/), [investment styles](/en/posts/2026/07/10/investment-style-tight-aggressive/), [pre-trade checklists](/en/posts/2026/07/15/paypal-value-trap-checklist/), and [handling tilt when emotions flare up](/en/posts/2026/09/01/investment-tilt-reset/).
 
 ---
 

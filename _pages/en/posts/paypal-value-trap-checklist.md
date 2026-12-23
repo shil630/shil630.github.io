@@ -41,7 +41,7 @@ The trouble starts the moment real capital is on the line. Once you own shares, 
 
 In Texas Hold'em, strong players do not wait until they are dealt cards at the table to invent a plan from scratch. They study preflop ranges away from the table and adjust once live information arrives. I eventually built a pre-trade decision checklist for myself. It does not pick stocks or spit out a buy score. All it does is put the questions I am most tempted to skip right in front of me before price swings and emotion take over.
 
-In my poker-and-markets framework, every trade comes down to three pieces, namely EV, SIZE, and EXIT. Inside a checklist, that simply means answering three things before clicking buy, whether the bet is worth taking, how much capital belongs on it, and what new evidence will make me change course.
+In my [poker-and-markets framework](/en/posts/2026/07/09/poker-market-decision-system/), every trade comes down to three pieces, namely EV, SIZE, and EXIT. Inside a checklist, that simply means answering three things before clicking buy, whether the bet is worth taking, how much capital belongs on it, and what new evidence will make me change course.
 
 ## Start by Proving the Bet Is Worth Taking
 
@@ -55,7 +55,7 @@ In my longer checklist, I break that into five bullish points, five core risks, 
 
 The second mistake with PayPal was pairing a rough thesis with a large position. My sizing signaled high conviction that my evidence did not support.
 
-Under the SIZE section, only two questions matter. Why does this stock deserve this exact role and weight, and if I am wrong, what else breaks besides taking a dollar loss?
+Under the SIZE section, only two questions matter. Why does this stock deserve [this exact role and weight](/en/posts/2026/07/10/investment-style-tight-aggressive/), and if I am wrong, what else breaks besides taking a dollar loss?
 
 Buying a small starter position to keep watching is not automatically disciplined. Often it just means your thumb clicked buy before your thinking finished. Scaling in also does not mean blindly averaging down on every dip. Each add has to clear two bars together, landing inside the planned price zone while the original operating thesis stays intact.
 

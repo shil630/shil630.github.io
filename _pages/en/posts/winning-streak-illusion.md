@@ -41,6 +41,10 @@ That question hit a nerve. What pushed me to size up was not purely long-term co
 
 Poker and Tesla look unrelated on the surface, yet both followed the exact same arc. Good outcomes arrive first, you credit your own skill, conviction hardens around your existing habits, and you widen your range or press position size until the regime shifts and exposes how fragile the process was.
 
+![Opponents folded and Tesla rose. As my confidence grew, I played more hands or added shares. Calls and a pullback exposed the risks.](/assets/images/posts/winning-streak-illusion/winning-streak-en-v3.png "Poker and Tesla")
+
+*I can still ask what changed in my decisions before I knew how either bet would turn out.*
+
 Losses naturally force a post-mortem. Wins make you want to bottle your secret sauce. Every profit blends your own underwriting, market and sector tailwinds, and random variance, and your brokerage statement never breaks those three out onto separate lines. At the table, opponents folding repeatedly tricks you into thinking your ranges and bet sizes are sound. In markets, a rising stock quietly rewrites "this trade made money" into "my process is proven."
 
 Open profits tend to drive subtle shifts all at once. Starting ranges widen, bet sizes grow heavier, trading frequency picks up, position limits loosen, and fresh fundamental checks quietly get replaced by green P&L on screen.
@@ -79,13 +83,13 @@ After giving chips back at the poker table, I forced myself to tighten preflop r
 
 In investing, I am nowhere near finished with that same overhaul. Tesla's pullback did not hand me a neat black-and-white verdict either. Whether the long-term business case still holds and whether current position weight fits my risk budget still have to be checked against operating evidence and portfolio limits.
 
-Even so, I want to put three checks in front of any future add to a winner.
+Even so, I want to put [three checks](/en/posts/2026/07/15/paypal-value-trap-checklist/) in front of any future add to a winner.
 
 - What new operating or financial evidence actually showed up since my last buy?
 - Without unrealized gains cushioning my cost basis, would I still add at this price and in this size?
 - After adding, how much portfolio flexibility do I give up in a severe drawdown?
 
-Those three lines will not tell me what Tesla does next, nor will they keep me mistake-free. They simply break vague confidence back down into evidence and risk limits I can verify. Losses show you where it hurts. Winning streaks deserve an equally blunt question, which is what habits this run is quietly training into you.
+Those three lines will not tell me what Tesla does next, nor will they keep me mistake-free. They simply [break vague confidence back down into evidence and risk limits](/en/posts/2026/09/01/investment-tilt-reset/) I can verify. Losses show you where it hurts. Winning streaks deserve an equally blunt question, which is what habits this run is quietly training into you.
 
 ---
 

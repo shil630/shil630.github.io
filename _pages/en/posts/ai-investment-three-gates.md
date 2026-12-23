@@ -39,11 +39,15 @@ To stop treating AI as one blurry theme, I borrow Jensen Huang's [five-layer AI 
 
 Naming five layers is only a starting point. Underwriting a specific stock means tracing how macro AI demand actually reaches its income statement and cash flows. Take infrastructure providers. The standard chain runs from rising model and application usage to higher hyperscaler capex, then to leases or equipment orders, and finally to recognized revenue and operating cash flow once power and facilities come online.
 
+![From power to chips, infrastructure, models and applications, I check grid capacity, valuation, payback, profits and lasting customer value.](/assets/images/posts/ai-investment-three-gates/ai-stack-en-v3.png "Five layers of AI")
+
+*I adapted Jensen Huang’s five layers to show the question I ask about each business.*
+
 Working backward down that chain makes bear-case triggers concrete. If hyperscalers slow capex growth, or if large customers face tighter financing and delay signings, companies reliant on greenfield buildouts can feel order pressure first.
 
 Even with backlog on paper, multi-year grid interconnection queues and equipment bottlenecks can delay revenue recognition while depreciation and financing costs outpace lease returns, squeezing free cash flow. The macro AI thesis can remain intact while a single company's original underwriting breaks down.
 
-False diversification is another trap. Buying a little power, a little silicon, and a little infrastructure feels balanced by sector label, yet all three can hinge on the exact same single-factor premise, namely hyperscalers continuing to ramp AI capex. Before adding another AI ticker, check whether you are adding a new return driver or simply doubling up on the same underlying bet.
+[False diversification](/en/posts/2026/09/10/portfolio-diversification-common-factor/) is another trap. Buying a little power, a little silicon, and a little infrastructure feels balanced by sector label, yet all three can hinge on the exact same single-factor premise, namely [hyperscalers continuing to ramp AI capex](/en/posts/2026/12/12/ai-capex-cycle-structural-defense/). Before adding another AI ticker, check whether you are adding a new return driver or simply doubling up on the same underlying bet.
 
 ## Gate Two, SIZE: Do Not Let Position Weight Hijack Your Judgment
 
