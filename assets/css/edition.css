@@ -7,7 +7,7 @@
   --ev-pen: rgba(229,193,95,.35);
 }
 ::selection { color: var(--bg); background: var(--fg); }
-.site-header { border-color: var(--border); }
+.site-header { border-bottom-color: transparent; }
 .site-header .site-wordmark { font-family: var(--font-serif); font-size: 18px; letter-spacing: .025em; font-weight: 700; }
 .site-header.is-collapsed .site-wordmark { font-size: 17px; }
 .site-wordmark-ev { font: 700 1em Georgia,serif; letter-spacing: -.055em; }
@@ -527,7 +527,7 @@ html:has(body[data-content-slug="about"]) { scroll-padding-top: 64px; }
   .decision-step-head { justify-content: flex-start; }
   .prose img.decision-figure { grid-row: 1 / 3; width: 100%; margin: 0; align-self: center; }
   .decision-step-desc { grid-column: 2; max-width: none; text-wrap: pretty; }
-  .about-contact-grid,.about-resume-grid { grid-template-columns: 1fr; }
+  .about-contact-grid { grid-template-columns: 1fr; }
   .about-name-row { flex-wrap: wrap; }
   .about-profile { gap: 18px; }
   .about-name-row .about-name { font-size: 29px; }

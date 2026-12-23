@@ -2214,7 +2214,7 @@ html[data-ui-lang="en"] :is(.tool-callout-desc, .post-author-bio, .subscribe-des
 /* ---------- About Resume 2-Column Timeline ---------- */
 .about-resume-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
   gap: 28px;
   margin: 8px 0 40px;
 }
@@ -2251,13 +2251,38 @@ ul.resume-timeline {
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .resume-card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 4px 14px;
+  padding: 15px 17px;
   background: color-mix(in srgb, var(--bg-soft) 55%, var(--bg));
-  border: 1px solid var(--border);
   border-radius: 10px;
+}
+.resume-card--ubiquiti { --org-logo: url("../images/resume/ubiquiti.svg"); }
+.resume-card--bytedance { --org-logo: url("../images/resume/bytedance.png"); }
+.resume-card--parsons { --org-logo: url("../images/resume/the-new-school.svg"); }
+.resume-card--sjtu { --org-logo: url("../images/resume/sjtu.png"); }
+.resume-card::before {
+  content: "";
+  grid-row: 1 / 4;
+  align-self: center;
+  aspect-ratio: 1;
+  width: 100%;
+  background: var(--fg);
+  -webkit-mask: var(--org-logo) center / contain no-repeat;
+  mask: var(--org-logo) center / contain no-repeat;
+}
+.resume-card--ubiquiti::before,
+.resume-card--bytedance::before {
+  mask-size: 76%;
+}
+@media (max-width: 480px) {
+  .resume-card {
+    grid-template-columns: 32px minmax(0, 1fr);
+    column-gap: 10px;
+    padding-inline: 12px;
+  }
+  .resume-meta-row { flex-wrap: wrap; }
 }
 .resume-meta-row {
   display: flex;
@@ -3575,7 +3600,6 @@ dialog.cmd-dialog[open]:where(:not([data-closing]))::backdrop {
   .about-framework { grid-template-columns: 1fr; gap: 10px; }
   .about-focus-grid { grid-template-columns: 1fr; row-gap: 12px; }
   .about-focus-card { grid-row: auto; display: flex; flex-direction: column; gap: 6px; }
-  .about-resume-grid { grid-template-columns: 1fr; gap: 28px; }
   .about-contact-grid { grid-template-columns: 1fr; }
   .decision-framework { gap: 7px; }
   .decision-step { flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px; }
