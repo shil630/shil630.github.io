@@ -150,6 +150,25 @@ test('about keeps both sections visible without taking over scrolling', () => {
   }
 });
 
+test('the invisible header divider still reserves one pixel for cover and focus geometry', () => {
+  assert.match(read('assets/css/main.css'), /\.site-header\s*\{[^}]*border-bottom:\s*1px solid/);
+  assert.match(css, /\.site-header\s*\{[^}]*border-bottom-color:\s*transparent/);
+});
+
+test('every About mark references its own local mask', () => {
+  const main = read('assets/css/main.css');
+  const cards = [...read('_pages/about.html').matchAll(/class="resume-card resume-card--([\w-]+)"/g)];
+  const masks = new Map([...main.matchAll(/\.resume-card--([\w-]+)\s*\{\s*--org-logo:\s*url\("([^"]+)"\)/g)]
+    .map(([, org, file]) => [org, file]));
+  assert.deepEqual(cards.map(([, org]) => org), ['ubiquiti', 'bytedance', 'parsons', 'sjtu']);
+  const files = cards.map(([, org]) => masks.get(org));
+  assert.equal(new Set(files).size, cards.length);
+  for (const file of files) {
+    assert.match(file, /^\.\.\/images\/resume\/[\w-]+\.(png|svg)$/);
+    assert.ok(existsSync(join(__dirname, '../assets/css', file)), file);
+  }
+});
+
 test('about reserves focus space for both header sizes without stretching details', () => {
   assert.match(css, /html:has\([^{}]*"about"[^{}]*\)\s*\{[^}]*scroll-padding-top:\s*64px/);
   assert.match(css, /html:has\([^{}]*"about"[^{}]*:not\(\.is-collapsed\)\)\s*\{[^}]*scroll-padding-top:\s*84px/);

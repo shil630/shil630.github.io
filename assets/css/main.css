@@ -2214,7 +2214,8 @@ html[data-ui-lang="en"] :is(.tool-callout-desc, .post-author-bio, .subscribe-des
 /* ---------- About Resume 2-Column Timeline ---------- */
 .about-resume-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+  /* Leave room for the full English role before switching to two columns. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
   gap: 28px;
   margin: 8px 0 40px;
 }
@@ -2251,41 +2252,62 @@ ul.resume-timeline {
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .resume-card {
+  --logo-size: 38px;
+  --logo-gap: 14px;
   display: grid;
-  grid-template-columns: 38px minmax(0, 1fr);
-  gap: 4px 14px;
+  grid-template-columns: auto minmax(0, 1fr);
+  row-gap: 4px;
   padding: 15px 17px;
   background: color-mix(in srgb, var(--bg-soft) 55%, var(--bg));
   border-radius: 10px;
 }
+.resume-card > * { grid-column: 2; }
 .resume-card--ubiquiti { --org-logo: url("../images/resume/ubiquiti.svg"); }
 .resume-card--bytedance { --org-logo: url("../images/resume/bytedance.png"); }
 .resume-card--parsons { --org-logo: url("../images/resume/the-new-school.svg"); }
 .resume-card--sjtu { --org-logo: url("../images/resume/sjtu.png"); }
+/* Only known marks reserve a column; text-only cards use the full width. */
+@supports (mask-image: none) or (-webkit-mask-image: none) {
+  :is(.resume-card--ubiquiti, .resume-card--bytedance, .resume-card--parsons, .resume-card--sjtu)::before {
+    content: "";
+  }
+}
 .resume-card::before {
-  content: "";
-  grid-row: 1 / 4;
+  grid-area: 1 / 1 / 4 / 2;
   align-self: center;
-  aspect-ratio: 1;
-  width: 100%;
+  width: var(--logo-size);
+  height: var(--logo-size);
+  margin-inline-end: var(--logo-gap);
   background: var(--fg);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
   -webkit-mask: var(--org-logo) center / contain no-repeat;
   mask: var(--org-logo) center / contain no-repeat;
 }
 .resume-card--ubiquiti::before,
 .resume-card--bytedance::before {
+  -webkit-mask-size: 76%;
   mask-size: 76%;
+}
+@media (forced-colors: active) {
+  .resume-card::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+@media print {
+  .resume-card::before { background: black; }
 }
 @media (max-width: 480px) {
   .resume-card {
-    grid-template-columns: 32px minmax(0, 1fr);
-    column-gap: 10px;
+    --logo-size: 32px;
+    --logo-gap: 10px;
     padding-inline: 12px;
   }
-  .resume-meta-row { flex-wrap: wrap; }
 }
 .resume-meta-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -2307,6 +2329,7 @@ ul.resume-timeline {
 }
 .prose a.resume-work-link,
 .resume-work-link {
+  white-space: nowrap;
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--accent);
